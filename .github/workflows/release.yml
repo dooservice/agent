@@ -4,6 +4,12 @@ on:
   push:
     tags:
       - "[0-9]*.[0-9]*.[0-9]*"
+  # Manual fallback: a tag push is a webhook, and webhooks are the first thing GitHub
+  # throttles during an Actions incident — a release can then be tagged with no run
+  # ever created, which is how 1.10.0 was left unbuilt. This dispatches through the
+  # REST API instead. Run it against the tag, never a branch: the version comes from
+  # GITHUB_REF_NAME.
+  workflow_dispatch:
 
 permissions:
   contents: write
