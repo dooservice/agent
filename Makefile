@@ -89,10 +89,15 @@ bump: ## Release a specific version: make bump VERSION=1.2.0
 	@[ "$(VERSION)" != "" ] || { echo "$(RED)Set VERSION: make bump VERSION=1.2.0$(NC)"; exit 1; }
 	@grep -q "## \[$(VERSION)\]" CHANGELOG.md || { \
 	    echo "$(RED)Add ## [$(VERSION)] section to CHANGELOG.md before releasing$(NC)"; exit 1; }
+	@git fetch -q origin main
+	@[ -z "$$(git rev-list origin/main..HEAD)" ] || { \
+	    echo "$(RED)Local branch is ahead of origin/main; a release must add nothing but its own bump:$(NC)" ; \
+	    git log --oneline origin/main..HEAD ; \
+	    echo "$(RED)Push or drop those commits, then release.$(NC)" ; exit 1 ; }
 	sed -i 's/^version = .*/version = "$(VERSION)"/' pyproject.toml
 	git add pyproject.toml
 	git diff --cached --quiet || git commit -m "chore: bump agent to $(VERSION)"
 	git tag $(VERSION)
-	git push origin HEAD
+	git push origin HEAD:main
 	git push origin $(VERSION)
 	@echo "$(GREEN)✓ Agent v$(VERSION) tagged — CI will build and publish the binary$(NC)"
