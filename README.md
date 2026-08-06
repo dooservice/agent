@@ -58,6 +58,31 @@ The installer will:
 
 ---
 
+## Enrollment — running the agent on your own server
+
+The orchestrator registers any agent that heartbeats, but leaves it **unclaimed**: a
+heartbeat proves an agent exists, never who owns it. An unclaimed agent hosts nothing.
+
+To claim this server for your organization:
+
+1. In the dashboard, under your organization, issue an enrollment token. It is single
+   use and expires in 24 hours.
+2. Put it in `agent.toml` as `enrollment_token`, along with `orchestrator_url`, and
+   start the agent — or enroll without waiting for a restart:
+
+   ```bash
+   dooservice-agent enroll --token <token>
+   ```
+
+The result is recorded in `{data_dir}/enrollment.json`, so restarts never replay the
+spent token. Enrollment never blocks startup: if it fails, the agent still runs and
+stays unclaimed until you enroll it with a fresh token.
+
+Set `agent_id` explicitly here — it defaults to the OS hostname, and two customers can
+easily both run an `ubuntu-server`. The orchestrator refuses to hand one organization
+an agent id another already owns.
+
+
 ## Configuration
 
 Config is loaded from `/var/lib/dooservice/agent.toml` (created by the installer). See [`agent.example.toml`](agent.example.toml) for all options with inline comments.
@@ -71,6 +96,10 @@ nats_password          = "secret"
 region                 = "us-east"
 heartbeat_interval     = 30    # seconds
 max_concurrent_backups = 3
+
+agent_id         = ""          # identity in the orchestrator; OS hostname when empty
+orchestrator_url = ""          # only needed to enroll — see below
+enrollment_token = ""          # one-time token from the dashboard
 
 [sdk]
 data_dir = "/var/lib/dooservice"   # stores agent.db, pgdog/, letsencrypt/, projects/

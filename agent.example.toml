@@ -9,6 +9,18 @@ region        = "eu-west"
 heartbeat_interval     = 30
 max_concurrent_backups = 3
 
+# Identity in the orchestrator's registry. Defaults to the OS hostname when empty.
+# Set it explicitly on your own server: two customers can both run an "ubuntu-server".
+agent_id = ""
+
+# ── Enrollment (servers you own) ───────────────────────────────────────────────
+# Claims this server for your organization. Issue the token in the dashboard under
+# Organization → Agents. It is single use and expires in 24 h; the agent spends it on
+# its next start and records the result in {sdk.data_dir}/enrollment.json.
+# Leave both empty on servers the platform runs.
+orchestrator_url = "https://app.example.com"
+enrollment_token = ""
+
 [sdk]
 data_dir           = "/var/lib/dooservice"
 debug              = false

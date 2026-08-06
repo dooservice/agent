@@ -20,7 +20,8 @@ from dooservice_sdk.jobs.dispatcher import WorkflowDispatcher
 from dooservice_models import BackupStatus
 from dooservice_db_agent.repositories import BackupRepository
 
-from ..config import AgentConfig, resolve_agent_id
+from ..config import AgentConfig
+from ..enrollment import AgentEnrollment
 from .scheduler import BackupScheduler
 
 log = logging.getLogger(__name__)
@@ -95,7 +96,7 @@ def run(config_path: Path | None = None) -> None:
         stream=sys.stdout,
     )
 
-    agent_id = resolve_agent_id()
+    agent_id = config.resolve_agent_id()
     log.info("Agent ID: %s  Region: %s", agent_id, config.region or "(none)")
 
     with contextlib.suppress(KeyboardInterrupt):
@@ -103,6 +104,10 @@ def run(config_path: Path | None = None) -> None:
 
 
 async def serve(config: AgentConfig, agent_id: str) -> None:
+    # Claim this server for its organization before anything else. Never fatal: an
+    # agent that cannot enroll still runs, and the orchestrator holds it unclaimed.
+    await AgentEnrollment(config.orchestrator_url, config.enrollment_token, config.sdk.data_dir).run(agent_id)
+
     sdk       = DooServiceSDK(config.sdk)
     transport = AgentTransport(
         nats_url=config.nats_url,

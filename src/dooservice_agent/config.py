@@ -26,7 +26,18 @@ class AgentConfig(msgspec.Struct, frozen=True):
     region:                 str = ""
     heartbeat_interval:     int = 30
     max_concurrent_backups: int = 3
+    # Identifies this server in the orchestrator's registry. Empty means the OS
+    # hostname, which is fine for servers this platform runs, but two customers can
+    # easily both own an "ubuntu-server" — set it explicitly on a self-hosted agent.
+    agent_id:               str = ""
+    # Only needed to enroll: the HTTP address of the orchestrator, and the one-time
+    # token the owning organization issued in the dashboard.
+    orchestrator_url:       str = ""
+    enrollment_token:       str = ""
     sdk: Config = msgspec.field(default_factory=Config)
+
+    def resolve_agent_id(self) -> str:
+        return self.agent_id or resolve_agent_id()
 
     @classmethod
     def from_toml(cls, path: Path) -> AgentConfig:
@@ -39,6 +50,9 @@ class AgentConfig(msgspec.Struct, frozen=True):
             region=data.get("region", ""),
             heartbeat_interval=data.get("heartbeat_interval", 30),
             max_concurrent_backups=data.get("max_concurrent_backups", 3),
+            agent_id=data.get("agent_id", ""),
+            orchestrator_url=data.get("orchestrator_url", ""),
+            enrollment_token=data.get("enrollment_token", ""),
             sdk=Config.from_dict(data.get("sdk", {})),
         )
 

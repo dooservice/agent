@@ -168,6 +168,15 @@ collect_nats_config() {
     ask        "Agent region (e.g. eu-west)"                   REGION
 }
 
+# Only for servers the customer owns. Leave both empty on platform-run servers: the
+# orchestrator then holds this agent as unclaimed until staff adds it to the pool.
+collect_enrollment_config() {
+    section "Enrollment (skip on platform-run servers)"
+    ask "Agent name in the orchestrator"                    AGENT_ID "$(hostname)"
+    ask "Orchestrator URL (e.g. https://app.example.com)"   ORCHESTRATOR_URL ""
+    ask "Enrollment token from the dashboard"               ENROLLMENT_TOKEN ""
+}
+
 collect_proxy_config() {
     section "Proxy & TLS"
     ask "Base domain (e.g. clientes.example.com)" BASE_DOMAIN
@@ -295,6 +304,10 @@ nats_password = "${NATS_PASSWORD}"
 region        = "${REGION}"
 heartbeat_interval     = 30
 max_concurrent_backups = 3
+
+agent_id         = "${AGENT_ID}"
+orchestrator_url = "${ORCHESTRATOR_URL}"
+enrollment_token = "${ENROLLMENT_TOKEN}"
 
 [sdk]
 data_dir = "${DATA_DIR}"
@@ -445,6 +458,7 @@ main() {
     setup_system
 
     collect_nats_config
+    collect_enrollment_config
     collect_proxy_config
     collect_dns_credentials
     collect_s3_config

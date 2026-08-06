@@ -2,6 +2,33 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.10.0] — 2026-08-06
+
+### Added
+- **`dooservice-agent enroll`** and startup enrollment: exchanges a one-time token,
+  issued by the owning organization in the dashboard, for ownership of this agent. The
+  orchestrator leaves every newly seen agent `unclaimed` — a heartbeat proves an agent
+  exists, never who owns it — and an unclaimed agent hosts no projects.
+- `orchestrator_url` and `enrollment_token` in `agent.toml`; the installer asks for both
+  and skips them on platform-run servers.
+- `agent_id` in `agent.toml`. It still defaults to the OS hostname, but self-hosted
+  servers should set it: two customers can easily both own an `ubuntu-server`, and the
+  orchestrator refuses to hand one organization an agent id another already owns.
+- `tests/` with the enrollment suite (this repo had no tests before).
+
+### Changed
+- The daemon enrolls before connecting to NATS, once, recording the result in
+  `{data_dir}/enrollment.json` so a restart never replays a spent token. A failed or
+  unreachable enrollment is logged and startup continues: an agent that exits instead
+  would be a server nobody can reach to fix.
+
+### Compatibility
+- Nothing changes for agents this platform runs: leave `enrollment_token` empty and the
+  agent behaves exactly as before.
+- Requires an orchestrator that serves `POST /api/v2/agents/enroll`.
+
+---
+
 ## [1.9.0] — 2026-06-21
 
 ### Changed
