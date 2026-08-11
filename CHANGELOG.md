@@ -2,6 +2,28 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.12.0] — 2026-08-11
+
+### Added
+- **`dedicated` config flag.** Set it on a server the customer owns. Such an agent
+  takes only the work addressed to it: the region inbox is a queue shared by every
+  agent in that region, so joining it would mean consuming other tenants' jobs. Under
+  operator mode the agent's own credentials deny that subject outright — the flag keeps
+  it from asking for something it will be refused, and must agree with what the
+  orchestrator issued. Defaults to `false`, so nothing changes for the existing fleet.
+
+### Changed
+- **The daemon prefers issued credentials.** If a file exists at
+  `{data_dir}/nats.creds` the agent connects with it and takes its own reply-inbox
+  prefix; otherwise it uses the shared user and password exactly as before. The
+  orchestrator delivers that file over NATS while the old credentials still work, so an
+  agent picks its identity up on the next restart with nobody logging into the server.
+- Updated `dooservice/core` to `1.12.0` — brings the `nats_credentials.set` job handler
+  that stores the file, and `subjects.agent_inbox_prefix()`, which both sides derive the
+  prefix from.
+
+---
+
 ## [1.11.0] — 2026-08-11
 
 ### Changed

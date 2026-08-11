@@ -34,6 +34,13 @@ class AgentConfig(msgspec.Struct, frozen=True):
     # token the owning organization issued in the dashboard.
     orchestrator_url:       str = ""
     enrollment_token:       str = ""
+    # True on a server the customer owns. Such an agent takes only the work addressed
+    # to it: the region inbox is a queue shared by every agent in that region, so
+    # joining it would mean consuming other tenants' jobs. Under operator mode its
+    # credentials deny that subject outright — this flag keeps the agent from asking
+    # for something it will be refused, and must agree with what the orchestrator
+    # issued.
+    dedicated:              bool = False
     sdk: Config = msgspec.field(default_factory=Config)
 
     def resolve_agent_id(self) -> str:
@@ -53,6 +60,7 @@ class AgentConfig(msgspec.Struct, frozen=True):
             agent_id=data.get("agent_id", ""),
             orchestrator_url=data.get("orchestrator_url", ""),
             enrollment_token=data.get("enrollment_token", ""),
+            dedicated=data.get("dedicated", False),
             sdk=Config.from_dict(data.get("sdk", {})),
         )
 

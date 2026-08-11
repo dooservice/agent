@@ -12,6 +12,7 @@ import sys
 import psutil
 
 from dooservice_transport.agent import AgentTransport
+from dooservice_transport.subjects import agent_inbox_prefix
 from dooservice_transport.protocol.messages import JobSubmit
 
 from dooservice_sdk import DooServiceSDK
@@ -108,7 +109,16 @@ async def serve(config: AgentConfig, agent_id: str) -> None:
     # agent that cannot enroll still runs, and the orchestrator holds it unclaimed.
     await AgentEnrollment(config.orchestrator_url, config.enrollment_token, config.sdk.data_dir).run(agent_id)
 
-    sdk       = DooServiceSDK(config.sdk)
+    sdk = DooServiceSDK(config.sdk)
+
+    # An identity the orchestrator issued outranks the shared password. It arrives
+    # over NATS itself while the old credentials still work, so an agent picks one
+    # up on its next restart without anyone logging into the server.
+    creds = config.sdk.nats_creds_path
+    creds_path = str(creds) if creds.exists() else ""
+    if creds_path:
+        log.info("Using issued NATS credentials at %s", creds)
+
     transport = AgentTransport(
         nats_url=config.nats_url,
         agent_id=agent_id,
@@ -117,6 +127,11 @@ async def serve(config: AgentConfig, agent_id: str) -> None:
         password=config.nats_password,
         base_domain=config.sdk.proxy.base_domain,
         secondary_domains=config.sdk.proxy.secondary_domains,
+        creds_path=creds_path,
+        # Only meaningful once credentials are in play: the prefix has to match what
+        # the issued JWT allows, and the shared password permits `_INBOX.>` anyway.
+        inbox_prefix=agent_inbox_prefix(agent_id) if creds_path else "",
+        dedicated=config.dedicated,
     )
     scheduler = BackupScheduler(sdk, max_concurrent=config.max_concurrent_backups)
     sender    = HeartbeatSender(transport, config.heartbeat_interval)
