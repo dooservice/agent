@@ -2,6 +2,17 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.11.0] — 2026-08-11
+
+### Changed
+- Updated `dooservice/core` dependencies to `1.11.0` — picks up phase 1 of the NATS
+  operator-mode migration: `auth_options()` in `dooservice-transport` plus the new
+  `creds_path`, `inbox_prefix` and `dedicated` options on `AgentTransport`. Nothing
+  changes for the agent yet; it still connects with the shared user and password until
+  the server config and the orchestrator's `nats.mode` flip together.
+
+---
+
 ## [1.10.0] — 2026-08-06
 
 ### Added
