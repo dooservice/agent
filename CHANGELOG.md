@@ -2,6 +2,18 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.13.0] — 2026-08-11
+
+### Added
+- **Credential rescue on startup.** If the NATS credentials on disk are spent — or
+  within a day of it — the agent asks the orchestrator for replacements over HTTPS
+  before connecting. Renewals normally arrive over NATS weeks ahead of expiry, so this
+  is for the agent that was powered off through every window: it cannot use NATS to
+  ask, because its credentials are exactly what NATS is refusing. The lapsed
+  credential authenticates the request; the private seed never leaves the machine,
+  only the JWT half is sent. A failure is never fatal and leaves the existing file
+  untouched, which may still have hours on it.
+
 ## [1.12.0] — 2026-08-11
 
 ### Added

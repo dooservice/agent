@@ -22,6 +22,7 @@ from dooservice_models import BackupStatus
 from dooservice_db_agent.repositories import BackupRepository
 
 from ..config import AgentConfig
+from ..credentials import refresh_if_needed
 from ..enrollment import AgentEnrollment
 from .scheduler import BackupScheduler
 
@@ -115,6 +116,10 @@ async def serve(config: AgentConfig, agent_id: str) -> None:
     # over NATS itself while the old credentials still work, so an agent picks one
     # up on its next restart without anyone logging into the server.
     creds = config.sdk.nats_creds_path
+    # Renewals normally arrive over NATS weeks ahead of expiry. This is the way back
+    # for an agent that was off through every window: it cannot use NATS to ask,
+    # because its credentials are what NATS is refusing.
+    await refresh_if_needed(creds, config.orchestrator_url)
     creds_path = str(creds) if creds.exists() else ""
     if creds_path:
         log.info("Using issued NATS credentials at %s", creds)
