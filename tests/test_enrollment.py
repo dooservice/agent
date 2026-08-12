@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import stat
 
 import httpx
 import pytest
@@ -47,10 +48,10 @@ async def test_enrolling_returns_the_claim() -> None:
     orchestrator = Orchestrator.accepting()
     client = EnrollmentClient(ORCHESTRATOR, transport=orchestrator.transport())
 
-    state = await client.enroll("token-abc", "vps-1")
+    answer = await client.enroll("token-abc", "vps-1")
 
-    assert state.agent_pk == AGENT_PK
-    assert state.org_id == ORG_ID
+    assert answer.state.agent_pk == AGENT_PK
+    assert answer.state.org_id == ORG_ID
     request = orchestrator.requests[0]
     assert str(request.url) == f"{ORCHESTRATOR}/api/v2/agents/enroll"
     assert json.loads(request.read()) == {"token": "token-abc", "agent_id": "vps-1"}
@@ -132,3 +133,44 @@ async def test_a_renamed_agent_enrolls_again(tmp_path: Path) -> None:
     assert state is not None
     assert state.agent_id == "new-name"
     assert len(orchestrator.requests) == 1
+
+
+# ── The credential that comes with the claim ─────────────────────────────────
+#
+# Under operator mode enrollment is the only chance a fresh server has to receive
+# one. With no credential it cannot reach NATS, NATS is where every later one
+# arrives, and the token that would fetch another is already spent.
+
+async def test_the_credential_that_comes_with_the_claim_is_stored(tmp_path: Path) -> None:
+    creds = "-----BEGIN NATS USER JWT-----\nabc\n------END NATS USER JWT------\n"
+    orchestrator = Orchestrator(
+        httpx.Response(200, json={
+            "agent_id": "vps-1", "agent_pk": AGENT_PK, "org_id": ORG_ID, "nats_creds": creds,
+        })
+    )
+    enrollment = AgentEnrollment(ORCHESTRATOR, "token-abc", tmp_path, transport=orchestrator.transport())
+
+    await enrollment.run("vps-1")
+
+    stored = tmp_path / "nats.creds"
+    assert stored.read_text() == creds
+    assert stat.S_IMODE(stored.stat().st_mode) == 0o600
+
+
+async def test_enrolling_without_a_credential_still_records_the_claim(tmp_path: Path) -> None:
+    """`nats.mode` is still `password`: the shared user works, so none is issued."""
+    orchestrator = Orchestrator.accepting()
+    enrollment = AgentEnrollment(ORCHESTRATOR, "token-abc", tmp_path, transport=orchestrator.transport())
+
+    state = await enrollment.run("vps-1")
+
+    assert state is not None
+    assert not (tmp_path / "nats.creds").exists()
+
+
+async def test_a_refused_enrollment_writes_nothing(tmp_path: Path) -> None:
+    orchestrator = Orchestrator.refusing(401, "enrollment_token_invalid", "nope")
+    enrollment = AgentEnrollment(ORCHESTRATOR, "token-abc", tmp_path, transport=orchestrator.transport())
+
+    assert await enrollment.run("vps-1") is None
+    assert not (tmp_path / "nats.creds").exists()

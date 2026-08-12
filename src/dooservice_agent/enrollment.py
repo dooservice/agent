@@ -17,6 +17,7 @@ from pathlib import Path
 import httpx
 import msgspec
 
+from .credentials import write_private
 from .errors import (
     AgentAlreadyOwnedError,
     EnrollmentRejectedError,
@@ -55,6 +56,13 @@ class EnrollmentState(msgspec.Struct):
         self.path_for(data_dir).write_bytes(msgspec.json.encode(self))
 
 
+class Enrolled(msgspec.Struct):
+    """The answer to an enrollment: who this agent is, and how it talks to NATS."""
+
+    state: EnrollmentState
+    nats_creds: str | None = None
+
+
 class EnrollmentClient:
     """Talks to the orchestrator's HTTP API. This is the one exchange that does not go
     over NATS: the agent has no NATS identity to trust yet, and the token is the
@@ -70,7 +78,7 @@ class EnrollmentClient:
         self.timeout = timeout
         self.transport = transport
 
-    async def enroll(self, token: str, agent_id: str) -> EnrollmentState:
+    async def enroll(self, token: str, agent_id: str) -> Enrolled:
         if not self.orchestrator_url:
             raise OrchestratorUrlMissingError()
         url = f"{self.orchestrator_url}{ENROLL_PATH}"
@@ -81,14 +89,17 @@ class EnrollmentClient:
             raise OrchestratorUnreachableError(url, str(error)) from error
         return self.read_reply(response, agent_id)
 
-    def read_reply(self, response: httpx.Response, agent_id: str) -> EnrollmentState:
+    def read_reply(self, response: httpx.Response, agent_id: str) -> Enrolled:
         if response.is_success:
             body = response.json()
-            return EnrollmentState(
-                agent_id=body["agent_id"],
-                agent_pk=body["agent_pk"],
-                org_id=body["org_id"],
-                enrolled_at=datetime.now(UTC).isoformat(),
+            return Enrolled(
+                state=EnrollmentState(
+                    agent_id=body["agent_id"],
+                    agent_pk=body["agent_pk"],
+                    org_id=body["org_id"],
+                    enrolled_at=datetime.now(UTC).isoformat(),
+                ),
+                nats_creds=body.get("nats_creds"),
             )
         detail = self.describe(response)
         match response.status_code:
@@ -138,10 +149,19 @@ class AgentEnrollment:
             log.info("Agent %s already enrolled with organization %s", agent_id, enrolled.org_id)
             return enrolled
         try:
-            state = await self.client.enroll(self.token, agent_id)
+            answer = await self.client.enroll(self.token, agent_id)
         except Exception as error:
             log.error("Enrollment failed, starting unclaimed: %s", error)
             return None
-        state.save(self.data_dir)
-        log.info("Agent %s enrolled with organization %s", agent_id, state.org_id)
-        return state
+
+        if answer.nats_creds:
+            write_private(self.creds_path, answer.nats_creds)
+            log.info("Received NATS credentials, stored at %s", self.creds_path)
+
+        answer.state.save(self.data_dir)
+        log.info("Agent %s enrolled with organization %s", agent_id, answer.state.org_id)
+        return answer.state
+
+    @property
+    def creds_path(self) -> Path:
+        return self.data_dir / "nats.creds"

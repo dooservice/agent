@@ -2,6 +2,27 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.14.0] — 2026-08-12
+
+### Added
+- **The credential that comes with the claim.** `POST /agents/enroll` now answers with
+  a NATS identity, and the agent stores it before recording the enrollment. Under
+  operator mode this is the only chance a fresh server has to receive one: without a
+  credential it cannot reach NATS, NATS is where every later one arrives, and the
+  one-time token that would fetch another is already spent. Ordering matters — an
+  enrollment recorded without the credential leaves an agent that believes it is
+  claimed and can never connect.
+- Requires an orchestrator that serves `nats_creds` on enrollment (8.5.0). Older ones
+  simply omit the field and the agent behaves as before.
+
+### Changed
+- `EnrollmentClient.enroll()` returns `Enrolled` — the claim plus the credential —
+  rather than the claim alone.
+- The private-write helper is shared between enrollment and renewal instead of
+  duplicated: create the file already private, then swap it into place.
+
+---
+
 ## [1.13.1] — 2026-08-12
 
 ### Fixed

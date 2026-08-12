@@ -99,12 +99,18 @@ async def refresh_if_needed(
         log.error("Could not renew NATS credentials: %s", error)
         return False
 
-    _write_private(creds_path, renewed)
+    write_private(creds_path, renewed)
     log.info("NATS credentials renewed")
     return True
 
 
-def _write_private(path: Path, contents: str) -> None:
+def write_private(path: Path, contents: str) -> None:
+    """Create private, write, then swap into place.
+
+    Never briefly world-readable, and never briefly truncated: an agent
+    interrupted mid-write would otherwise hold half a credentials file, which
+    is an agent that cannot reconnect and cannot be reached to be fixed.
+    """
     staged = path.with_name(f"{path.name}.new")
     descriptor = os.open(staged, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     try:
