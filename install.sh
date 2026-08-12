@@ -252,9 +252,6 @@ collect_settings() {
     [ -n "${NATS_URL}" ] || ask "NATS URL" NATS_URL "nats://nats.dooservice.sh:4222"
     [ -n "${REGION}" ]   || ask "Region" REGION "eu-west"
 
-    # The domain is asked here rather than left to the dashboard: it is a property of
-    # the machine, like its address, and the proxy cannot come up without one — an
-    # install that ends with nothing serving is not an install.
     step "Your domain"
     info "Instances on this server answer on subdomains of it."
     [ -n "${BASE_DOMAIN}" ] || ask "Base domain (e.g. clientes.example.com)" BASE_DOMAIN
@@ -267,9 +264,10 @@ collect_settings() {
     [ -n "${ACME_EMAIL}" ] || ask "Email for certificate notices" ACME_EMAIL
 
     # Everything a server runs on is answered here, on a pool machine and a dedicated
-    # one alike. The proxy asks for certificates the moment it starts, so a machine
-    # whose records it cannot create greets its owner with a certificate that will
-    # not issue — and a dashboard reaching it afterwards is reaching it too late.
+    # one alike: the proxy asks for certificates the moment it starts, so a machine
+    # whose DNS records it cannot create greets its owner with a certificate that
+    # will not issue. Both are offered, and both may be declined — declining DNS
+    # means HTTP-01 and no wildcards, declining S3 means backups stay on this disk.
     collect_dns
     collect_s3
 }
@@ -471,6 +469,13 @@ summary() {
     echo
     echo -e "${GREEN}${BOLD}Done.${RESET} This server is claimed and connected."
     echo
+    # The one decision that leaves no visible trace afterwards: which queue this
+    # agent listens on is in the config file and nowhere else.
+    if [ "${POOL}" = true ]; then
+        echo "  Runs                  work from any organization in ${REGION}"
+    else
+        echo "  Runs                  only work its owner sends it"
+    fi
     echo "  In the dashboard      ${AGENT_ID}"
     echo "  Instances answer on   *.${BASE_DOMAIN}"
     echo
