@@ -2,6 +2,16 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.19.2] — 2026-08-12
+
+### Changed
+- The installer no longer sets `DOOSERVICE_AGENT_CONFIG`. It pointed at
+  `/var/lib/dooservice/agent.toml`, which is already where every command looks and
+  where the installer writes — setting it said the default could not be trusted.
+  Dropping the `--config` flags in 1.19.1 was the whole fix.
+
+---
+
 ## [1.19.1] — 2026-08-12
 
 ### Fixed
