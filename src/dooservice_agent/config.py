@@ -21,14 +21,11 @@ def resolve_agent_id() -> str:
 
 class AgentConfig(msgspec.Struct, frozen=True):
     nats_url:               str = ""
-    nats_user:              str = "agent"
-    nats_password:          str = ""
     region:                 str = ""
     heartbeat_interval:     int = 30
     max_concurrent_backups: int = 3
     agent_id:               str = ""
     orchestrator_url:       str = ""
-    enrollment_token:       str = ""
     dedicated:              bool = False
     sdk: Config = msgspec.field(default_factory=Config)
 
@@ -41,14 +38,11 @@ class AgentConfig(msgspec.Struct, frozen=True):
             data = tomlkit.load(file).unwrap()
         return cls(
             nats_url=data.get("nats_url", ""),
-            nats_user=data.get("nats_user", "agent"),
-            nats_password=data.get("nats_password", ""),
             region=data.get("region", ""),
             heartbeat_interval=data.get("heartbeat_interval", 30),
             max_concurrent_backups=data.get("max_concurrent_backups", 3),
             agent_id=data.get("agent_id", ""),
             orchestrator_url=data.get("orchestrator_url", ""),
-            enrollment_token=data.get("enrollment_token", ""),
             dedicated=data.get("dedicated", False),
             sdk=Config.from_dict(data.get("sdk", {})),
         )

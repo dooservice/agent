@@ -2,6 +2,31 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.16.0] — 2026-08-12
+
+### Removed — breaking
+- **`nats_user`, `nats_password` and `enrollment_token` are gone from the config.**
+  The server accepts a credentials file or nothing, so the first two could not
+  connect. The token buys one enrollment and is refused ever after: it is an
+  argument to `dooservice-agent enroll`, never a stored setting.
+
+### Changed
+- **The installer takes `--token` and `--orchestrator`** and calls
+  `dooservice-agent enroll` between installing the unit and starting it. It no
+  longer asks for NATS credentials — there are none to give — and writes none.
+  Without a token it stays interactive as before.
+- Requires core `1.13.0`.
+
+### Fixed
+- **1.15.0 claimed the installer did all of the above. It did not.** None of those
+  edits reached `install.sh`, and the release went out describing behaviour that
+  was not in it. The installer in this release is the one that release described.
+- **`dooservice-agent enroll` was still broken.** 1.15.0 said it was fixed; the
+  command was still calling a name that no longer existed and would have raised on
+  every run. It is fixed and exercised here.
+
+---
+
 ## [1.15.0] — 2026-08-12
 
 Enrolling is a one-off act during install, not something the daemon redoes on

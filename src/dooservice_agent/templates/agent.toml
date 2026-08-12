@@ -2,8 +2,6 @@
 # Generated automatically. Edit the values below and restart the agent.
 
 nats_url      = ""
-nats_user     = "agent"
-nats_password = ""
 region        = ""
 heartbeat_interval     = 30
 max_concurrent_backups = 3
@@ -11,12 +9,13 @@ max_concurrent_backups = 3
 # Identity in the orchestrator's registry. Defaults to the OS hostname when empty.
 agent_id = ""
 
-# ── Enrollment (servers you own) ───────────────────────────────────────────────
-# Claims this server for your organization. Issue the token in the dashboard, paste it
-# here, and start the agent — or run: dooservice-agent enroll --token <token>
-# Single use, expires in 24 h. Leave empty on servers the platform runs.
+# ── Orchestrator ──────────────────────────────────────────────────────────────
+# Where this agent reaches the orchestrator over HTTP: to claim the server, and
+# afterwards to ask for new NATS credentials if its own lapsed.
+#
+# Claim it with:  dooservice-agent enroll --token <token>
+# The token comes from the dashboard, is single use, and is never stored here.
 orchestrator_url = ""
-enrollment_token = ""
 
 [sdk]
 # All subpaths derive from data_dir:

@@ -9,7 +9,7 @@ import sys
 import cyclopts
 
 from ...config import AgentConfig
-from ...enrollment import EnrollmentClient, EnrollmentState
+from ...enrollment import EnrollmentClient, EnrollmentState, claim
 from ...errors import EnrollmentError
 from ..errors import ExitCode
 from ..output import output
@@ -22,19 +22,18 @@ def enroll(*, token: str = "", config: Path | None = None, force: bool = False) 
     """Exchange a one-time enrollment token for ownership of this agent.
 
     Issue the token in the dashboard, under the organization that owns this server.
-    Without --token the one in agent.toml is used.
+    The installer does this for you; run it by hand to claim a server later.
 
     Args:
-        token: The enrollment token. Falls back to `enrollment_token` in agent.toml.
+        token: The enrollment token. It is spent here and never stored.
         config: Path to the agent.toml config file.
         force: Enroll again even if this server is already enrolled.
     """
     settings = AgentConfig.load(config)
     agent_id = settings.resolve_agent_id()
-    enrollment_token = token or settings.enrollment_token
 
-    if not enrollment_token:
-        output.error("No token given. Pass --token or set enrollment_token in agent.toml.")
+    if not token:
+        output.error("No token given. Pass --token with a token issued in the dashboard.")
         sys.exit(ExitCode.USAGE_ERROR)
 
     existing = EnrollmentState.load(settings.sdk.data_dir)
@@ -46,11 +45,11 @@ def enroll(*, token: str = "", config: Path | None = None, force: bool = False) 
     client = EnrollmentClient(settings.orchestrator_url)
     try:
         with output.status(f"Enrolling '{agent_id}'..."):
-            state = asyncio.run(client.enroll(enrollment_token, agent_id))
+            state = asyncio.run(claim(client, token, agent_id, settings.sdk.data_dir))
     except EnrollmentError as error:
         output.error(str(error))
         sys.exit(ExitCode.GENERAL_ERROR)
 
-    state.save(settings.sdk.data_dir)
     output.success(f"Agent '{agent_id}' enrolled with organization {state.org_id}.")
+    output.info(f"  NATS credentials stored at {settings.sdk.nats_creds_path}")
     output.info("  Restart the daemon to pick it up: dooservice-agent agent restart")

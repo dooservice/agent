@@ -121,13 +121,9 @@ async def serve(config: AgentConfig, agent_id: str) -> None:
         nats_url=config.nats_url,
         agent_id=agent_id,
         region=config.region,
-        user=config.nats_user,
-        password=config.nats_password,
         base_domain=config.sdk.proxy.base_domain,
         secondary_domains=config.sdk.proxy.secondary_domains,
         creds_path=creds_path,
-        # Only meaningful once credentials are in play: the prefix has to match what
-        # the issued JWT allows, and the shared password permits `_INBOX.>` anyway.
         inbox_prefix=agent_inbox_prefix(agent_id) if creds_path else "",
         dedicated=config.dedicated,
     )

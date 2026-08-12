@@ -4,6 +4,39 @@
 set -euo pipefail
 
 # ══════════════════════════════════════════════════════════════════════════════
+# Arguments
+# ══════════════════════════════════════════════════════════════════════════════
+# The dashboard hands out one command carrying the enrollment token, so a customer
+# never edits a config file:
+#
+#   curl -fsSL https://get.dooservice.sh | sudo bash -s -- \
+#     --token <token> --orchestrator https://api.example.com
+#
+# Anything not passed is asked for, so a bare run is interactive as before.
+ORCHESTRATOR_URL=""
+ENROLLMENT_TOKEN=""
+AGENT_ID=""
+REGION=""
+
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --token)        ENROLLMENT_TOKEN="$2"; shift 2 ;;
+        --orchestrator) ORCHESTRATOR_URL="$2";  shift 2 ;;
+        --name)         AGENT_ID="$2";          shift 2 ;;
+        --region)       REGION="$2";            shift 2 ;;
+        --help|-h)
+            echo "Usage: install.sh [--token TOKEN] [--orchestrator URL] [--name NAME] [--region REGION]"
+            exit 0 ;;
+        *) echo "Unknown option: $1" >&2; exit 1 ;;
+    esac
+done
+
+# A token means an organization invited this server. It will be issued its own NATS
+# identity at enrollment, so there is nothing shared to configure.
+ENROLLING=false
+[ -n "${ENROLLMENT_TOKEN}" ] && ENROLLING=true
+
+# ══════════════════════════════════════════════════════════════════════════════
 # Constants
 # ══════════════════════════════════════════════════════════════════════════════
 GITHUB_REPO="dooservice/dooservice-agent"
@@ -162,15 +195,20 @@ setup_system() {
 # ══════════════════════════════════════════════════════════════════════════════
 collect_nats_config() {
     section "NATS connection"
-    ask        "NATS URL (e.g. nats://nats.example.com:4222)" NATS_URL
-    ask        "NATS user"                                     NATS_USER "agent"
-    ask_secret "NATS password"                                 NATS_PASSWORD
-    ask        "Agent region (e.g. eu-west)"                   REGION
+    ask "NATS URL (e.g. nats://nats.example.com:4222)" NATS_URL
+    # No user or password to ask for: the server accepts neither. Every client
+    # carries its own credentials, and this agent is issued them at enrollment.
+    [ -n "${REGION}" ] || ask "Agent region (e.g. eu-west)" REGION
 }
 
 # Only for servers the customer owns. Leave both empty on platform-run servers: the
 # orchestrator then holds this agent as unclaimed until staff adds it to the pool.
 collect_enrollment_config() {
+    if [ "${ENROLLING}" = true ]; then
+        AGENT_ID="${AGENT_ID:-$(hostname)}"
+        return
+    fi
+
     section "Enrollment (skip on platform-run servers)"
     ask "Agent name in the orchestrator"                    AGENT_ID "$(hostname)"
     ask "Orchestrator URL (e.g. https://app.example.com)"   ORCHESTRATOR_URL ""
@@ -299,15 +337,13 @@ write_config() {
 # Server: ${CPU_CORES} CPU cores, ${TOTAL_RAM_GB} GB RAM
 
 nats_url      = "${NATS_URL}"
-nats_user     = "${NATS_USER}"
-nats_password = "${NATS_PASSWORD}"
 region        = "${REGION}"
 heartbeat_interval     = 30
 max_concurrent_backups = 3
 
 agent_id         = "${AGENT_ID}"
 orchestrator_url = "${ORCHESTRATOR_URL}"
-enrollment_token = "${ENROLLMENT_TOKEN}"
+dedicated        = ${ENROLLING}
 
 [sdk]
 data_dir = "${DATA_DIR}"
@@ -407,6 +443,23 @@ TOML
 # ══════════════════════════════════════════════════════════════════════════════
 # Phase 9 — Install service and bootstrap infrastructure
 # ══════════════════════════════════════════════════════════════════════════════
+# The token is spent here and written nowhere: it buys one enrollment and is
+# refused ever after. What the agent keeps is the NATS identity it gets back.
+# `dooservice-agent enroll` owns this exchange — the installer should not carry a
+# second copy of it in shell.
+enrol_agent() {
+    [ "${ENROLLING}" = true ] || return 0
+
+    section "Enrollment"
+    if "${INSTALL_DIR}/${BINARY_NAME}" enroll --token "${ENROLLMENT_TOKEN}"; then
+        success "Server claimed"
+    else
+        warn "Enrollment failed. The agent has no credentials and cannot connect."
+        warn "Issue a fresh token in the dashboard, then run:"
+        warn "  ${BINARY_NAME} enroll --token <token>"
+    fi
+}
+
 install_service() {
     section "Installing systemd service"
     "${INSTALL_DIR}/${BINARY_NAME}" agent install --config "${CONFIG_PATH}"
@@ -471,6 +524,7 @@ main() {
 
     write_config
     install_service
+    enrol_agent
     bootstrap_infrastructure
     start_agent
     print_summary

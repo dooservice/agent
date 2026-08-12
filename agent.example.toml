@@ -8,11 +8,6 @@ region        = "eu-west"
 heartbeat_interval     = 30
 max_concurrent_backups = 3
 
-# Only for a server the platform itself runs, and only while its NATS is still on
-# shared passwords. An enrolled server has no use for these: it is issued its own
-# credentials, which outrank anything set here.
-# nats_user     = "agent"
-# nats_password = "CHANGE_ME"
 
 # Identity in the orchestrator's registry. Defaults to the OS hostname when empty.
 # Set it explicitly on your own server: two customers can both run an "ubuntu-server".
@@ -24,11 +19,9 @@ agent_id = ""
 # to lapse. Leave empty on servers the platform runs.
 orchestrator_url = "https://app.example.com"
 
-# Normally absent. The installer takes the token as an argument and spends it
-# there — it buys one enrollment, expires in 24 h, and is refused ever after, so a
-# config file is the wrong place for it. Set it only to enroll a server by hand
-# with `dooservice-agent enroll`, which also accepts --token directly.
-# enrollment_token = ""
+# Claim the server with:  dooservice-agent enroll --token <token>
+# The token comes from the dashboard, buys a single enrollment, and is never
+# stored — what the agent keeps is the NATS identity it gets back.
 
 # True on a server the customer owns: the agent then takes only the work addressed to
 # it, never the shared region queue that carries other tenants' jobs.
