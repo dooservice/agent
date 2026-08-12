@@ -2,6 +2,15 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.25.1] — 2026-08-12
+
+### Changed
+- **The install summary says which queue the agent joined.** `--pool` decides one
+  thing, and it is the one thing the install leaves no visible trace of: whether the
+  daemon subscribes to `workers-<region>`, the shared queue every pool machine pulls
+  from. The domain ends up in DNS and the credentials in the file, but that
+  subscription lived only in `dedicated = …`.
+
 ## [1.25.0] — 2026-08-12
 
 ### Changed
