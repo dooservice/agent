@@ -2,6 +2,23 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.21.0] — 2026-08-12
+
+### Added
+- **`update.sh`**, published beside the installer:
+
+      curl -fsSL https://get.dooservice.sh/update.sh | sudo bash
+
+  There was no way to move a running server to a newer release short of curling a
+  file over the binary by hand. This downloads, proves the new binary runs, replaces
+  it in one move and restarts the daemon — a truncated download used to install
+  happily and fail later with an error about anything but the download.
+
+  Bash rather than a subcommand of the agent: the file being replaced is the one that
+  would be doing the replacing.
+
+---
+
 ## [1.20.0] — 2026-08-12
 
 ### Changed

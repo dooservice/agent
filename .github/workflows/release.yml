@@ -73,6 +73,7 @@ jobs:
       # cannot carry one.
       #
       #   get.dooservice.sh/install.sh
+      #                          /update.sh
       #                         /agent/<version>/dooservice-agent
       #                         /agent/latest/dooservice-agent
       #
@@ -120,6 +121,19 @@ jobs:
             --file install.sh
             --content-type text/x-shellscript
 
+      - name: Publish the updater
+        uses: cloudflare/wrangler-action@v3
+        with:
+          # Pinned: this workflow's flags are the ones this version accepts, and
+          # `--remote` — which a later wrangler wants — does not exist here.
+          wranglerVersion: "3.90.0"
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: >-
+            r2 object put ${{ vars.R2_BUCKET }}/update.sh
+            --file update.sh
+            --content-type text/x-shellscript
+
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
@@ -137,4 +151,10 @@ jobs:
             ```
 
             Pin this version with `--agent-version ${{ steps.tag.outputs.version }}`.
+
+            Already installed? Update in place:
+
+            ```bash
+            curl -fsSL https://get.dooservice.sh/update.sh | sudo bash
+            ```
           files: dist/dooservice-agent
