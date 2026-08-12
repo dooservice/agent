@@ -2,6 +2,23 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.24.0] — 2026-08-12
+
+### Fixed
+- **The agent could read its database and not write it.** The installer handed
+  `/var/lib/dooservice` to the service user right after enrollment, then ran
+  `bootstrap configure` and `bootstrap start` as root — which is where the database is
+  created. So it ended up owned by root, while the daemon runs as `dooservice`.
+
+  Readable but not writable is the worst shape for it: the agent started, connected
+  and reported in as healthy, then failed the first time anything asked it to
+  remember something. Saving settings from the dashboard came back as `attempt to
+  write a readonly database`. The handover now happens after everything root does.
+
+### Changed
+- **`update.sh` repairs that ownership on the way past.** Every server installed
+  before this version has it, and every server passes through an update eventually.
+
 ## [1.23.0] — 2026-08-12
 
 ### Fixed
