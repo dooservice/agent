@@ -65,6 +65,15 @@ checkout_timeout  = 10000
 idle_timeout      = 300000
 server_lifetime   = 3600000
 
+# Proxy, DNS and S3 below seed this agent's database the first time it boots, and
+# are not read again. After that they are what the agent stores — a server an
+# organization owns is configured from the dashboard, and this file is only where it
+# started. Editing it later on a running agent changes nothing.
+#
+# On a shared pool machine, which the platform operates, this file is the only place
+# these are set: the dashboard does not offer them, because one tenant changing them
+# would be changing them for every other tenant on the same server.
+
 # ── Proxy / Traefik ────────────────────────────────────────────────────────────
 [sdk.proxy]
 base_domain       = ""

@@ -2,6 +2,23 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.20.0] — 2026-08-12
+
+### Changed
+- **`agent.toml` seeds the agent's settings, and stops there.** Proxy, DNS and S3 are
+  copied into the agent's own database on first boot and are not read from the file
+  again. A server an organization owns is configured from the dashboard after that;
+  editing the file on a running agent changes nothing.
+
+  On a shared pool machine the file remains the only place these are set. The
+  dashboard does not offer them, because one tenant changing the proxy would be
+  changing it for every other tenant on the same server.
+
+### Requires
+- core 1.15.0 and orchestrator 11.2.0.
+
+---
+
 ## [1.19.2] — 2026-08-12
 
 ### Changed
