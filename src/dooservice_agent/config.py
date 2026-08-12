@@ -26,20 +26,9 @@ class AgentConfig(msgspec.Struct, frozen=True):
     region:                 str = ""
     heartbeat_interval:     int = 30
     max_concurrent_backups: int = 3
-    # Identifies this server in the orchestrator's registry. Empty means the OS
-    # hostname, which is fine for servers this platform runs, but two customers can
-    # easily both own an "ubuntu-server" — set it explicitly on a self-hosted agent.
     agent_id:               str = ""
-    # Only needed to enroll: the HTTP address of the orchestrator, and the one-time
-    # token the owning organization issued in the dashboard.
     orchestrator_url:       str = ""
     enrollment_token:       str = ""
-    # True on a server the customer owns. Such an agent takes only the work addressed
-    # to it: the region inbox is a queue shared by every agent in that region, so
-    # joining it would mean consuming other tenants' jobs. Under operator mode its
-    # credentials deny that subject outright — this flag keeps the agent from asking
-    # for something it will be refused, and must agree with what the orchestrator
-    # issued.
     dedicated:              bool = False
     sdk: Config = msgspec.field(default_factory=Config)
 

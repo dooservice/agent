@@ -3,23 +3,32 @@
 # Override path: DOOSERVICE_AGENT_CONFIG=/custom/path/agent.toml
 
 nats_url      = "nats://nats.example.com:4222"
-nats_user     = "agent"
-nats_password = "CHANGE_ME"
 region        = "eu-west"
+
 heartbeat_interval     = 30
 max_concurrent_backups = 3
+
+# Only for a server the platform itself runs, and only while its NATS is still on
+# shared passwords. An enrolled server has no use for these: it is issued its own
+# credentials, which outrank anything set here.
+# nats_user     = "agent"
+# nats_password = "CHANGE_ME"
 
 # Identity in the orchestrator's registry. Defaults to the OS hostname when empty.
 # Set it explicitly on your own server: two customers can both run an "ubuntu-server".
 agent_id = ""
 
 # ── Enrollment (servers you own) ───────────────────────────────────────────────
-# Claims this server for your organization. Issue the token in the dashboard under
-# Organization → Agents. It is single use and expires in 24 h; the agent spends it on
-# its next start and records the result in {sdk.data_dir}/enrollment.json.
-# Leave both empty on servers the platform runs.
+# Where this agent reaches the orchestrator: to claim the server at install, and
+# afterwards to ask for new NATS credentials if it was off long enough for its own
+# to lapse. Leave empty on servers the platform runs.
 orchestrator_url = "https://app.example.com"
-enrollment_token = ""
+
+# Normally absent. The installer takes the token as an argument and spends it
+# there — it buys one enrollment, expires in 24 h, and is refused ever after, so a
+# config file is the wrong place for it. Set it only to enroll a server by hand
+# with `dooservice-agent enroll`, which also accepts --token directly.
+# enrollment_token = ""
 
 # True on a server the customer owns: the agent then takes only the work addressed to
 # it, never the shared region queue that carries other tenants' jobs.

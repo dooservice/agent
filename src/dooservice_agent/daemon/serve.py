@@ -5,25 +5,22 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import logging
-import time
 from pathlib import Path
 import sys
-
-import psutil
+import time
 
 from dooservice_transport.agent import AgentTransport
-from dooservice_transport.subjects import agent_inbox_prefix
 from dooservice_transport.protocol.messages import JobSubmit
+from dooservice_transport.subjects import agent_inbox_prefix
+import psutil
 
+from dooservice_db_agent.repositories import BackupRepository
+from dooservice_models import BackupStatus
 from dooservice_sdk import DooServiceSDK
 from dooservice_sdk.jobs.dispatcher import WorkflowDispatcher
 
-from dooservice_models import BackupStatus
-from dooservice_db_agent.repositories import BackupRepository
-
 from ..config import AgentConfig
 from ..credentials import refresh_if_needed
-from ..enrollment import AgentEnrollment
 from .scheduler import BackupScheduler
 
 log = logging.getLogger(__name__)
@@ -106,10 +103,6 @@ def run(config_path: Path | None = None) -> None:
 
 
 async def serve(config: AgentConfig, agent_id: str) -> None:
-    # Claim this server for its organization before anything else. Never fatal: an
-    # agent that cannot enroll still runs, and the orchestrator holds it unclaimed.
-    await AgentEnrollment(config.orchestrator_url, config.enrollment_token, config.sdk.data_dir).run(agent_id)
-
     sdk = DooServiceSDK(config.sdk)
 
     # An identity the orchestrator issued outranks the shared password. It arrives

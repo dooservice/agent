@@ -2,6 +2,37 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.15.0] — 2026-08-12
+
+Enrolling is a one-off act during install, not something the daemon redoes on
+every boot. Moving it there left the old path behind; this removes it.
+
+### Changed
+- **The installer claims the server.** `install.sh` takes `--token` and
+  `--orchestrator`, and calls `dooservice-agent enroll` between installing the unit
+  and starting it. The token is never written anywhere: it buys one enrollment, is
+  refused ever after, and what the agent keeps is the NATS identity it gets back.
+  Without a token the installer is interactive exactly as before.
+- **The installer no longer asks for NATS credentials when enrolling.** There are
+  none to give — an enrolled server is issued its own.
+- `AgentEnrollment` is replaced by `claim()`, which the `enroll` command drives.
+  Unlike the daemon path it raises rather than starting unclaimed: it runs in front
+  of someone who can read the reason and retry.
+
+### Fixed
+- **`dooservice-agent enroll` was broken in 1.14.0.** `EnrollmentClient.enroll()`
+  began returning `Enrolled` and the command still treated it as the claim alone. It
+  had no test, so 28 of them stayed green over a command that raised on every run;
+  the path is covered now.
+- `agent.example.toml` documented `nats_user`, `nats_password` and an
+  `enrollment_token` the agent spent at startup. None of that had been true since
+  1.13.0 — following the example produced an agent that could not connect.
+
+### Removed
+- The daemon no longer enrols at startup.
+
+---
+
 ## [1.14.0] — 2026-08-12
 
 ### Added

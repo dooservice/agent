@@ -30,6 +30,7 @@ log = logging.getLogger(__name__)
 ENROLL_PATH = "/api/v2/agents/enroll"
 ENROLL_TIMEOUT_SECONDS = 30
 STATE_FILENAME = "enrollment.json"
+CREDS_FILENAME = "nats.creds"
 
 
 class EnrollmentState(msgspec.Struct):
@@ -117,51 +118,28 @@ class EnrollmentClient:
         return problem.get("detail") or problem.get("title") or f"HTTP {response.status_code}"
 
 
-class AgentEnrollment:
-    """The startup step: enroll once, remember it, and never block the daemon.
+async def claim(
+    client: EnrollmentClient,
+    token: str,
+    agent_id: str,
+    data_dir: Path,
+) -> EnrollmentState:
+    """Spend the token and keep what it bought.
 
-    A rejected or unreachable enrollment is logged and the agent starts anyway — it
-    still connects and heartbeats, and the orchestrator holds it as `unclaimed` until
-    someone enrolls it with a fresh token or staff claims it. Exiting instead would
-    leave a server that cannot be reached to be fixed.
+    The credential is written before the enrollment is recorded. The other order
+    leaves a server that believes it is claimed, holds nothing to connect with, and
+    has spent the token that would have fetched another.
+
+    Raises rather than swallowing: this runs from a terminal during install, where
+    a failure someone can read and retry beats a server that quietly came up
+    unclaimed.
     """
+    answer = await client.enroll(token, agent_id)
 
-    def __init__(
-        self,
-        orchestrator_url: str,
-        token: str,
-        data_dir: Path,
-        transport: httpx.AsyncBaseTransport | None = None,
-    ) -> None:
-        self.client = EnrollmentClient(orchestrator_url, transport=transport)
-        self.token = token
-        self.data_dir = data_dir
+    if answer.nats_creds:
+        write_private(data_dir / CREDS_FILENAME, answer.nats_creds)
+        log.info("Received NATS credentials, stored at %s", data_dir / CREDS_FILENAME)
 
-    def already_enrolled(self, agent_id: str) -> EnrollmentState | None:
-        state = EnrollmentState.load(self.data_dir)
-        return state if state is not None and state.agent_id == agent_id else None
-
-    async def run(self, agent_id: str) -> EnrollmentState | None:
-        if not self.token:
-            return None
-        enrolled = self.already_enrolled(agent_id)
-        if enrolled is not None:
-            log.info("Agent %s already enrolled with organization %s", agent_id, enrolled.org_id)
-            return enrolled
-        try:
-            answer = await self.client.enroll(self.token, agent_id)
-        except Exception as error:
-            log.error("Enrollment failed, starting unclaimed: %s", error)
-            return None
-
-        if answer.nats_creds:
-            write_private(self.creds_path, answer.nats_creds)
-            log.info("Received NATS credentials, stored at %s", self.creds_path)
-
-        answer.state.save(self.data_dir)
-        log.info("Agent %s enrolled with organization %s", agent_id, answer.state.org_id)
-        return answer.state
-
-    @property
-    def creds_path(self) -> Path:
-        return self.data_dir / "nats.creds"
+    answer.state.save(data_dir)
+    log.info("Agent %s enrolled with organization %s", agent_id, answer.state.org_id)
+    return answer.state

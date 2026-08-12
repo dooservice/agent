@@ -7,7 +7,7 @@ import stat
 import httpx
 import pytest
 
-from dooservice_agent.enrollment import AgentEnrollment, EnrollmentClient, EnrollmentState
+from dooservice_agent.enrollment import EnrollmentClient, claim
 from dooservice_agent.errors import (
     AgentAlreadyOwnedError,
     EnrollmentRejectedError,
@@ -88,89 +88,60 @@ async def test_enrolling_without_a_url_is_refused_before_any_request() -> None:
         await EnrollmentClient("").enroll("token-abc", "vps-1")
 
 
-async def test_startup_records_the_claim_and_never_replays_it(tmp_path: Path) -> None:
-    orchestrator = Orchestrator.accepting()
-    enrollment = AgentEnrollment(ORCHESTRATOR, "token-abc", tmp_path, transport=orchestrator.transport())
 
-    first = await enrollment.run("vps-1")
-    assert first is not None
-    assert EnrollmentState.load(tmp_path) is not None
-
-    second = await enrollment.run("vps-1")
-    assert second is not None
-    assert second.org_id == ORG_ID
-    # The token is single use: a restart must not spend it again.
-    assert len(orchestrator.requests) == 1
-
-
-async def test_startup_without_a_token_does_nothing(tmp_path: Path) -> None:
-    orchestrator = Orchestrator.accepting()
-    enrollment = AgentEnrollment(ORCHESTRATOR, "", tmp_path, transport=orchestrator.transport())
-
-    assert await enrollment.run("vps-1") is None
-    assert orchestrator.requests == []
-
-
-async def test_a_failed_enrollment_lets_the_agent_start(tmp_path: Path) -> None:
-    """An agent that cannot enroll still runs — it lands unclaimed, and exiting would
-    leave a server nobody can reach to fix it."""
-    orchestrator = Orchestrator.refusing(401, "enrollment_token_invalid", "this enrollment token is not valid")
-    enrollment = AgentEnrollment(ORCHESTRATOR, "spent", tmp_path, transport=orchestrator.transport())
-
-    assert await enrollment.run("vps-1") is None
-    assert EnrollmentState.load(tmp_path) is None
-
-
-async def test_a_renamed_agent_enrolls_again(tmp_path: Path) -> None:
-    EnrollmentState(agent_id="old-name", agent_pk=AGENT_PK, org_id=ORG_ID, enrolled_at="2026-01-01T00:00:00Z").save(
-        tmp_path
-    )
-    orchestrator = Orchestrator.accepting(agent_id="new-name")
-    enrollment = AgentEnrollment(ORCHESTRATOR, "token-abc", tmp_path, transport=orchestrator.transport())
-
-    state = await enrollment.run("new-name")
-
-    assert state is not None
-    assert state.agent_id == "new-name"
-    assert len(orchestrator.requests) == 1
-
-
-# ── The credential that comes with the claim ─────────────────────────────────
+# ── Spending the token ───────────────────────────────────────────────────────
 #
-# Under operator mode enrollment is the only chance a fresh server has to receive
-# one. With no credential it cannot reach NATS, NATS is where every later one
-# arrives, and the token that would fetch another is already spent.
+# This is what `dooservice-agent enroll` drives, and what the installer calls
+# during setup. It runs once, in front of someone, so it fails loudly.
 
-async def test_the_credential_that_comes_with_the_claim_is_stored(tmp_path: Path) -> None:
-    creds = "-----BEGIN NATS USER JWT-----\nabc\n------END NATS USER JWT------\n"
-    orchestrator = Orchestrator(
+CREDS = "-----BEGIN NATS USER JWT-----\nabc\n------END NATS USER JWT------\n"
+
+
+def accepting_with_creds() -> Orchestrator:
+    return Orchestrator(
         httpx.Response(200, json={
-            "agent_id": "vps-1", "agent_pk": AGENT_PK, "org_id": ORG_ID, "nats_creds": creds,
+            "agent_id": "vps-1", "agent_pk": AGENT_PK, "org_id": ORG_ID, "nats_creds": CREDS,
         })
     )
-    enrollment = AgentEnrollment(ORCHESTRATOR, "token-abc", tmp_path, transport=orchestrator.transport())
-
-    await enrollment.run("vps-1")
-
-    stored = tmp_path / "nats.creds"
-    assert stored.read_text() == creds
-    assert stat.S_IMODE(stored.stat().st_mode) == 0o600
 
 
-async def test_enrolling_without_a_credential_still_records_the_claim(tmp_path: Path) -> None:
-    """`nats.mode` is still `password`: the shared user works, so none is issued."""
-    orchestrator = Orchestrator.accepting()
-    enrollment = AgentEnrollment(ORCHESTRATOR, "token-abc", tmp_path, transport=orchestrator.transport())
+async def test_claiming_stores_the_credential_and_the_claim(tmp_path: Path) -> None:
+    orchestrator = accepting_with_creds()
+    client = EnrollmentClient(ORCHESTRATOR, transport=orchestrator.transport())
 
-    state = await enrollment.run("vps-1")
+    state = await claim(client, "token-abc", "vps-1", tmp_path)
 
-    assert state is not None
+    assert state.org_id == ORG_ID
+    assert (tmp_path / "nats.creds").read_text() == CREDS
+    assert (tmp_path / "enrollment.json").exists()
+
+
+async def test_the_credential_is_private(tmp_path: Path) -> None:
+    client = EnrollmentClient(ORCHESTRATOR, transport=accepting_with_creds().transport())
+
+    await claim(client, "token-abc", "vps-1", tmp_path)
+
+    assert stat.S_IMODE((tmp_path / "nats.creds").stat().st_mode) == 0o600
+
+
+async def test_claiming_against_an_older_orchestrator_still_records_it(tmp_path: Path) -> None:
+    """No `nats_creds` means the server is still on shared passwords."""
+    client = EnrollmentClient(ORCHESTRATOR, transport=Orchestrator.accepting().transport())
+
+    state = await claim(client, "token-abc", "vps-1", tmp_path)
+
+    assert state.org_id == ORG_ID
     assert not (tmp_path / "nats.creds").exists()
 
 
-async def test_a_refused_enrollment_writes_nothing(tmp_path: Path) -> None:
-    orchestrator = Orchestrator.refusing(401, "enrollment_token_invalid", "nope")
-    enrollment = AgentEnrollment(ORCHESTRATOR, "token-abc", tmp_path, transport=orchestrator.transport())
+async def test_a_refused_token_writes_nothing_and_raises(tmp_path: Path) -> None:
+    """Loud on purpose: someone is watching an installer, and can retry."""
+    client = EnrollmentClient(
+        ORCHESTRATOR, transport=Orchestrator.refusing(401, "enrollment_token_invalid", "nope").transport()
+    )
 
-    assert await enrollment.run("vps-1") is None
+    with pytest.raises(EnrollmentRejectedError):
+        await claim(client, "token-abc", "vps-1", tmp_path)
+
     assert not (tmp_path / "nats.creds").exists()
+    assert not (tmp_path / "enrollment.json").exists()
