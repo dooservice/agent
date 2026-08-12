@@ -200,11 +200,7 @@ setup_system() {
     if id "${SERVICE_USER}" >/dev/null 2>&1; then
         success "'${SERVICE_USER}' already exists"
     else
-        # No --system: it warns on every install because 1500 is above
-        # SYS_UID_MAX, and the fixed uid is deliberate — files in Docker volumes
-        # keep one owner across rebuilds. --no-create-home and a nologin shell
-        # already give what --system was there for.
-        useradd --uid "${SERVICE_UID}" --no-create-home \
+        useradd --uid "${SERVICE_UID}" --home-dir "${DATA_DIR}" \
             --shell /usr/sbin/nologin "${SERVICE_USER}"
         success "Created '${SERVICE_USER}'"
     fi
