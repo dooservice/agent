@@ -2,6 +2,17 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.17.0] — 2026-08-12
+
+### Changed
+- The `.creds` format is read from `dooservice_transport.credentials` instead of a
+  local copy. The orchestrator writes these documents from a release that ships
+  separately, so both sides now read the layout from one module. This agent keeps
+  the part that is actually its own: when to ask for a replacement.
+- Requires core `1.14.0`.
+
+---
+
 ## [1.16.0] — 2026-08-12
 
 ### Removed — breaking

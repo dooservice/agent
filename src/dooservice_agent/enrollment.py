@@ -17,7 +17,7 @@ from pathlib import Path
 import httpx
 import msgspec
 
-from .credentials import write_private
+from dooservice_transport import credentials
 from .errors import (
     AgentAlreadyOwnedError,
     EnrollmentRejectedError,
@@ -137,7 +137,7 @@ async def claim(
     answer = await client.enroll(token, agent_id)
 
     if answer.nats_creds:
-        write_private(data_dir / CREDS_FILENAME, answer.nats_creds)
+        credentials.write(data_dir / CREDS_FILENAME, answer.nats_creds)
         log.info("Received NATS credentials, stored at %s", data_dir / CREDS_FILENAME)
 
     answer.state.save(data_dir)
