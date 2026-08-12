@@ -2,6 +2,37 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.18.0] — 2026-08-12
+
+### Changed
+- **The installer rewritten.** It claims the server first, so a spent or mistyped
+  token costs seconds instead of a filled-in questionnaire, and everything after
+  runs on a server that already has an identity. Then it asks only for what is
+  genuinely the customer's: the domain their instances answer on, the public IP —
+  detected, and offered as the default — and an email for certificate notices.
+- **DNS and S3 are optional, and say so.** They were nine-provider menus in the
+  middle of the flow; TLS works over HTTP-01 with no credentials at all, and
+  backups stay on local disk unless asked otherwise. Both take flags for an
+  unattended install.
+- Every setting has a flag, so a fully non-interactive install is possible.
+- `dooservice-agent enroll` takes `--orchestrator`, which is what lets the
+  installer claim a server before writing any config.
+
+### Fixed
+- **The download never worked.** It pointed at `dooservice/dooservice-agent`,
+  which is not the repository, over an unauthenticated `curl` against a private
+  one. Both give 404. It now takes a URL, and refuses to install a file that does
+  not run — a truncated download used to install happily and fail later with an
+  error that said nothing about downloading.
+- **Credentials were left owned by root.** Enrollment runs as root and the daemon
+  does not, so the agent could not read its own identity. The data directory is
+  handed over after enrolling.
+- **The summary claimed success over a broken install.** A failed enrollment only
+  warned, and the run ended in green on a server that could never connect. Each
+  step now stops on failure and says what to run to recover.
+
+---
+
 ## [1.17.0] — 2026-08-12
 
 ### Changed
