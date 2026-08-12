@@ -132,7 +132,7 @@ jobs:
             ## Install
 
             ```bash
-            curl -fsSL https://app.dooservice.sh/install.sh | sudo bash -s -- \
+            curl -fsSL https://get.dooservice.sh/install.sh | sudo bash -s -- \
               --token <token> --orchestrator https://api.dooservice.sh
             ```
 
