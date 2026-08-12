@@ -70,10 +70,10 @@ confirm() {
 TOKEN=""; ORCHESTRATOR_URL=""; NATS_URL=""; AGENT_ID=""; REGION=""
 BASE_DOMAIN=""; SERVER_IP=""; ACME_EMAIL=""; DNS_PROVIDER=""; S3_ENDPOINT=""
 
-# A pool machine belongs to the platform and is configured here, in the file, because
-# no dashboard offers its settings: it hosts several organizations at once, and one of
-# them changing its proxy would be changing it for the rest. A server an organization
-# brought is configured from the dashboard afterwards, so this asks it nothing.
+# Whether this machine belongs to the platform's shared pool or to the organization
+# that installed it. Both are configured here — the only difference is who may place
+# work on it: a pool server takes projects from any organization that picks its
+# region, a dedicated one only from its owner, who chooses it by name.
 POOL=false
 
 usage() {
@@ -93,10 +93,9 @@ Usage: install.sh [options]
                        Omit for HTTP-01, which needs no DNS credentials.
   --s3-endpoint URL    Off-site backups. Omit to keep them on local disk.
   --agent-version V    Install a specific version instead of the latest
-  --pool               A machine the platform runs. Asks for the domain, DNS and S3
-                       here, because a pool server has no dashboard to set them in.
-                       Without it, the server is configured from the dashboard once
-                       it is claimed.
+  --pool               A machine the platform runs, taking work from any organization
+                       that picks its region. Without it the server is its owner's,
+                       and only they can place projects on it.
 
 Anything omitted is asked for.
 USAGE
