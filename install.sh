@@ -4,7 +4,7 @@
 #
 # From the dashboard, one line:
 #
-#   curl -fsSL https://app.dooservice.sh/install.sh | sudo bash -s -- \
+#   curl -fsSL https://get.dooservice.sh/install.sh | sudo bash -s -- \
 #     --token <token> --orchestrator https://api.dooservice.sh
 #
 # It claims the server first, so a spent or mistyped token costs seconds rather
@@ -26,8 +26,11 @@ CONFIG_PATH="${DATA_DIR}/agent.toml"
 SERVICE_USER="dooservice"
 SERVICE_UID=1500
 
-# Overridable so a staging install can point elsewhere without editing this file.
-BINARY_URL="${DOOSERVICE_BINARY_URL:-https://get.dooservice.sh/dooservice-agent}"
+# Where releases live. Every version stays at its own path, and `latest` moves —
+# so an install can be pinned by passing --agent-version, and a machine rebuilt a
+# year from now gets the same binary it had.
+RELEASES_URL="${DOOSERVICE_RELEASES_URL:-https://get.dooservice.sh}"
+AGENT_VERSION="${DOOSERVICE_AGENT_VERSION:-latest}"
 
 # ══════════════════════════════════════════════════════════════════════════════
 # Output
@@ -83,6 +86,7 @@ Usage: install.sh [options]
                        digitalocean | hetzner | linode | godaddy | namecheap
                        Omit for HTTP-01, which needs no DNS credentials.
   --s3-endpoint URL    Off-site backups. Omit to keep them on local disk.
+  --agent-version V    Install a specific version instead of the latest
 
 Anything omitted is asked for.
 USAGE
@@ -100,6 +104,7 @@ while [ $# -gt 0 ]; do
         --acme-email)   ACME_EMAIL="$2";       shift 2 ;;
         --dns-provider) DNS_PROVIDER="$2";     shift 2 ;;
         --s3-endpoint)  S3_ENDPOINT="$2";      shift 2 ;;
+        --agent-version) AGENT_VERSION="$2";    shift 2 ;;
         --help|-h)      usage; exit 0 ;;
         *)              echo "Unknown option: $1" >&2; usage >&2; exit 1 ;;
     esac
@@ -169,11 +174,12 @@ SOURCES
 # ══════════════════════════════════════════════════════════════════════════════
 install_binary() {
     step "Agent"
-    local staged="/tmp/${BINARY_NAME}.download"
+    local staged="/tmp/${BINARY_NAME}.staged"
+    local url="${RELEASES_URL}/agent/${AGENT_VERSION}/${BINARY_NAME}"
 
-    info "Downloading..."
-    curl -fsSL --retry 3 "${BINARY_URL}" -o "${staged}" \
-        || error "Could not download the agent from ${BINARY_URL}"
+    info "Downloading ${AGENT_VERSION}..."
+    curl -fsSL --retry 3 "${url}" -o "${staged}" \
+        || error "Could not download the agent from ${url}"
 
     # A truncated download installs happily and dies later with an error that
     # says nothing about downloading. Prove it runs before replacing anything.

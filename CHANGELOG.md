@@ -2,6 +2,31 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.19.0] — 2026-08-12
+
+### Changed
+- **Releases are published to R2**, under `get.dooservice.sh`:
+
+      install.sh
+      agent/<version>/dooservice-agent
+      agent/latest/dooservice-agent
+
+  Every version keeps its own path, so an install can be pinned with
+  `--agent-version` and a machine rebuilt next year gets the same binary; `latest`
+  is the copy that moves. The installer is published from there too, beside the
+  binary it installs — the two are one artefact, and someone running the current
+  installer should never end up with last month's agent.
+
+  This replaces the GitHub release as the download path. The repository is
+  private, so a release asset needs a token an installer piped from curl cannot
+  carry.
+
+### Requires
+- Repository variable `R2_BUCKET`, and secrets `CLOUDFLARE_API_TOKEN` (with
+  Workers R2 Storage: Edit) and `CLOUDFLARE_ACCOUNT_ID`.
+
+---
+
 ## [1.18.0] — 2026-08-12
 
 ### Changed

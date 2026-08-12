@@ -55,6 +55,52 @@ jobs:
           echo "$BODY" >> "$GITHUB_OUTPUT"
           echo "EOF" >> "$GITHUB_OUTPUT"
 
+      # Where a customer's server actually fetches this from. The repo is private,
+      # so a GitHub release is not downloadable without a token and the installer
+      # cannot carry one.
+      #
+      #   get.dooservice.sh/install.sh
+      #                         /agent/<version>/dooservice-agent
+      #                         /agent/latest/dooservice-agent
+      #
+      # Every version keeps its own path so an install can be pinned and a machine
+      # rebuilt next year gets the same binary; `latest` is the copy that moves.
+      # The installer is published from here too, beside the binary it installs —
+      # the two are one artefact, and a customer running the current installer
+      # should never get last month's agent.
+      - name: Publish to R2
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: >-
+            r2 object put ${{ vars.R2_BUCKET }}/agent/${{ steps.tag.outputs.version }}/dooservice-agent
+            --file dist/dooservice-agent
+            --content-type application/octet-stream
+            --remote
+
+      - name: Point `latest` at it
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: >-
+            r2 object put ${{ vars.R2_BUCKET }}/agent/latest/dooservice-agent
+            --file dist/dooservice-agent
+            --content-type application/octet-stream
+            --remote
+
+      - name: Publish the installer
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: >-
+            r2 object put ${{ vars.R2_BUCKET }}/install.sh
+            --file install.sh
+            --content-type text/x-shellscript
+            --remote
+
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
@@ -67,8 +113,9 @@ jobs:
             ## Install
 
             ```bash
-            curl -fsSL https://raw.githubusercontent.com/${{ github.repository }}/main/install.sh | sudo bash
+            curl -fsSL https://app.dooservice.sh/install.sh | sudo bash -s -- \
+              --token <token> --orchestrator https://api.dooservice.sh
             ```
 
-            Or download the binary below and place it in `/usr/local/bin/dooservice-agent`.
+            Pin this version with `--agent-version ${{ steps.tag.outputs.version }}`.
           files: dist/dooservice-agent
