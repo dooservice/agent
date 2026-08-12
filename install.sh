@@ -26,10 +26,6 @@ CONFIG_PATH="${DATA_DIR}/agent.toml"
 SERVICE_USER="dooservice"
 SERVICE_UID=1500
 
-# Read by every agent command. Only some of them take --config, so this is the
-# one way to say it that all of them honour.
-export DOOSERVICE_AGENT_CONFIG="${CONFIG_PATH}"
-
 # Where releases live. Every version stays at its own path, and `latest` moves —
 # so an install can be pinned by passing --agent-version, and a machine rebuilt a
 # year from now gets the same binary it had.

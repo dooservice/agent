@@ -10,9 +10,8 @@ All notable changes to `dooservice-agent` are documented here.
   that had already claimed the server, written its config and installed the unit
   ended on `Unknown option: --config`.
 
-  The installer exports `DOOSERVICE_AGENT_CONFIG` once instead. Every command
-  reads the config through it, including the ones that also accept the flag, so
-  there is one answer rather than a flag that works on three commands out of four.
+  The flag is simply gone: `/var/lib/dooservice/agent.toml` is where the installer
+  writes and where every command already looks.
 - `useradd` warned on every install that uid 1500 is above `SYS_UID_MAX`. The fixed
   uid is deliberate — files in Docker volumes keep one owner across rebuilds — and
   `--no-create-home` with a nologin shell already gives what `--system` was there
