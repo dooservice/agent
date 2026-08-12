@@ -2,6 +2,24 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.22.0] — 2026-08-12
+
+### Changed
+- **The installer only asks about the domain, DNS and S3 with `--pool`.** Those are
+  the dashboard's on a server an organization owns, so asking during install means
+  asking someone to decide over SSH what they are about to be shown a screen for —
+  and to hand over a DNS token before anyone has explained why.
+
+  A pool machine still answers all of it here. It belongs to the platform, hosts
+  several organizations at once, and has no dashboard to set them in: one tenant
+  changing its proxy would be changing it for the rest.
+
+- `dedicated` follows from the same flag rather than being hardcoded true. A pool
+  machine pulls from its region's shared queue; a server an organization brought
+  hears only what is addressed to it.
+
+---
+
 ## [1.21.0] — 2026-08-12
 
 ### Added

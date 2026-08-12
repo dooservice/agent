@@ -70,6 +70,12 @@ confirm() {
 TOKEN=""; ORCHESTRATOR_URL=""; NATS_URL=""; AGENT_ID=""; REGION=""
 BASE_DOMAIN=""; SERVER_IP=""; ACME_EMAIL=""; DNS_PROVIDER=""; S3_ENDPOINT=""
 
+# A pool machine belongs to the platform and is configured here, in the file, because
+# no dashboard offers its settings: it hosts several organizations at once, and one of
+# them changing its proxy would be changing it for the rest. A server an organization
+# brought is configured from the dashboard afterwards, so this asks it nothing.
+POOL=false
+
 usage() {
     cat <<USAGE
 Usage: install.sh [options]
@@ -87,6 +93,10 @@ Usage: install.sh [options]
                        Omit for HTTP-01, which needs no DNS credentials.
   --s3-endpoint URL    Off-site backups. Omit to keep them on local disk.
   --agent-version V    Install a specific version instead of the latest
+  --pool               A machine the platform runs. Asks for the domain, DNS and S3
+                       here, because a pool server has no dashboard to set them in.
+                       Without it, the server is configured from the dashboard once
+                       it is claimed.
 
 Anything omitted is asked for.
 USAGE
@@ -105,6 +115,7 @@ while [ $# -gt 0 ]; do
         --dns-provider) DNS_PROVIDER="$2";     shift 2 ;;
         --s3-endpoint)  S3_ENDPOINT="$2";      shift 2 ;;
         --agent-version) AGENT_VERSION="$2";    shift 2 ;;
+        --pool)         POOL=true;             shift ;;
         --help|-h)      usage; exit 0 ;;
         *)              echo "Unknown option: $1" >&2; usage >&2; exit 1 ;;
     esac
@@ -245,15 +256,24 @@ collect_settings() {
     [ -n "${NATS_URL}" ] || ask "NATS URL" NATS_URL "nats://nats.dooservice.sh:4222"
     [ -n "${REGION}" ]   || ask "Region" REGION "eu-west"
 
+    if [ -z "${SERVER_IP}" ]; then
+        SERVER_IP="$(curl -fsS --max-time 5 https://api.ipify.org 2>/dev/null || true)"
+    fi
+
+    # Everything below is the dashboard's on a server an organization owns. Asking
+    # here would be asking someone to decide over SSH what they are about to be shown
+    # a screen for — and to hand over a DNS token before anyone has explained why.
+    if [ "${POOL}" != true ]; then
+        [ -n "${SERVER_IP}" ] && info "Public IP: ${SERVER_IP}"
+        info "The domain, certificates and backups are set from the dashboard once this"
+        info "server is claimed."
+        return 0
+    fi
+
     step "Your domain"
     info "Instances on this server answer on subdomains of it."
     [ -n "${BASE_DOMAIN}" ] || ask "Base domain (e.g. clientes.example.com)" BASE_DOMAIN
-
-    if [ -z "${SERVER_IP}" ]; then
-        local detected
-        detected="$(curl -fsS --max-time 5 https://api.ipify.org 2>/dev/null || true)"
-        ask "Public IP" SERVER_IP "${detected}"
-    fi
+    [ -n "${SERVER_IP}" ] || ask "Public IP" SERVER_IP
     [ -n "${ACME_EMAIL}" ] || ask "Email for certificate notices" ACME_EMAIL
 
     collect_dns
@@ -326,8 +346,13 @@ write_config() {
     local wildcard=false
     [ -n "${DNS_PROVIDER}" ] && wildcard=true
 
-    # Private from the moment it exists: it carries a database password and,
-    # if you gave one, a DNS token.
+    # A pool machine takes work from its region's shared queue; a server an
+    # organization brought hears only what is addressed to it.
+    local dedicated=true
+    [ "${POOL}" = true ] && dedicated=false
+
+    # Private from the moment it exists: it carries a database password and, if you
+    # gave one, a DNS token.
     umask 077
     cat > "${CONFIG_PATH}" <<TOML
 # dooservice agent — written by the installer on $(date -u +"%Y-%m-%dT%H:%M:%SZ")
@@ -343,7 +368,7 @@ orchestrator_url = "${ORCHESTRATOR_URL}"
 
 # This server belongs to an organization, so it takes only the work addressed to
 # it — never the shared queue carrying other tenants' jobs.
-dedicated = true
+dedicated = ${dedicated}
 
 heartbeat_interval     = 30
 max_concurrent_backups = 3

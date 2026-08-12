@@ -73,7 +73,7 @@ jobs:
       # cannot carry one.
       #
       #   get.dooservice.sh/install.sh
-      #                          /update.sh
+      #                         /update.sh
       #                         /agent/<version>/dooservice-agent
       #                         /agent/latest/dooservice-agent
       #
