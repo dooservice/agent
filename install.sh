@@ -267,17 +267,21 @@ collect_settings() {
     fi
     [ -n "${ACME_EMAIL}" ] || ask "Email for certificate notices" ACME_EMAIL
 
-    # Credentials are different. A DNS token and a bucket key are secrets with their
-    # own screen, and asking for them over SSH means asking before anyone has
-    # explained why — so on a server an organization owns they wait for the dashboard.
-    # A pool machine has no dashboard offering them: it hosts several organizations,
-    # and one of them changing these would change them for the rest.
+    # DNS belongs here with the domain, for the same reason: the proxy asks for
+    # certificates as soon as it starts, and on a server whose records it cannot
+    # create, the first thing anyone sees is a certificate that will not issue.
+    collect_dns
+
+    # Backups are the exception. Nothing depends on them at boot, and where they go
+    # is a decision about storage the organization owns — so on a server they own,
+    # it waits for the dashboard. A pool machine has no dashboard offering it: it
+    # hosts several organizations, and one of them changing this would change it for
+    # the rest.
     if [ "${POOL}" != true ]; then
-        info "Certificates and backups are set from the dashboard once this server is claimed."
+        info "Backups are set from the dashboard once this server is claimed."
         return 0
     fi
 
-    collect_dns
     collect_s3
 }
 
