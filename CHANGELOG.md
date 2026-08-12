@@ -2,6 +2,31 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.23.0] — 2026-08-12
+
+### Fixed
+- **A dedicated install ended without an agent running.** 1.22.0 stopped asking for
+  the base domain, but `bootstrap configure` requires one, so the installer aborted
+  there — before it ever started the daemon. The server enrolled, appeared in the
+  dashboard, and then went offline.
+
+  The domain is asked again. It is a property of the machine, like its address, and
+  the proxy cannot come up without one: an install that ends with nothing serving is
+  not an install.
+
+### Changed
+- `--pool` now decides only what it should: whether to ask for DNS and S3
+  credentials. Those are secrets with their own screen, and asking for them over SSH
+  means asking before anyone has explained why — so a server an organization owns
+  waits for the dashboard. A pool machine has no dashboard offering them, because it
+  hosts several organizations and one of them changing these would change them for
+  the rest.
+
+### Requires
+- core 1.16.0.
+
+---
+
 ## [1.22.0] — 2026-08-12
 
 ### Changed

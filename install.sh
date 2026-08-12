@@ -256,25 +256,29 @@ collect_settings() {
     [ -n "${NATS_URL}" ] || ask "NATS URL" NATS_URL "nats://nats.dooservice.sh:4222"
     [ -n "${REGION}" ]   || ask "Region" REGION "eu-west"
 
-    if [ -z "${SERVER_IP}" ]; then
-        SERVER_IP="$(curl -fsS --max-time 5 https://api.ipify.org 2>/dev/null || true)"
-    fi
-
-    # Everything below is the dashboard's on a server an organization owns. Asking
-    # here would be asking someone to decide over SSH what they are about to be shown
-    # a screen for — and to hand over a DNS token before anyone has explained why.
-    if [ "${POOL}" != true ]; then
-        [ -n "${SERVER_IP}" ] && info "Public IP: ${SERVER_IP}"
-        info "The domain, certificates and backups are set from the dashboard once this"
-        info "server is claimed."
-        return 0
-    fi
-
+    # The domain is asked here rather than left to the dashboard: it is a property of
+    # the machine, like its address, and the proxy cannot come up without one — an
+    # install that ends with nothing serving is not an install.
     step "Your domain"
     info "Instances on this server answer on subdomains of it."
     [ -n "${BASE_DOMAIN}" ] || ask "Base domain (e.g. clientes.example.com)" BASE_DOMAIN
-    [ -n "${SERVER_IP}" ] || ask "Public IP" SERVER_IP
+
+    if [ -z "${SERVER_IP}" ]; then
+        local detected
+        detected="$(curl -fsS --max-time 5 https://api.ipify.org 2>/dev/null || true)"
+        ask "Public IP" SERVER_IP "${detected}"
+    fi
     [ -n "${ACME_EMAIL}" ] || ask "Email for certificate notices" ACME_EMAIL
+
+    # Credentials are different. A DNS token and a bucket key are secrets with their
+    # own screen, and asking for them over SSH means asking before anyone has
+    # explained why — so on a server an organization owns they wait for the dashboard.
+    # A pool machine has no dashboard offering them: it hosts several organizations,
+    # and one of them changing these would change them for the rest.
+    if [ "${POOL}" != true ]; then
+        info "Certificates and backups are set from the dashboard once this server is claimed."
+        return 0
+    fi
 
     collect_dns
     collect_s3
