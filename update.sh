@@ -85,11 +85,6 @@ if [ "${RESTART}" != true ]; then
     exit 0
 fi
 
-# Installs made before 1.24.0 left ${DATA_DIR} owned by root, because the bootstrap
-# ran as root after the only chown. The daemon could read its database and not write
-# it. Repair it here: every server passes through an update eventually.
-[ -d "${DATA_DIR}" ] && chown -R "${SERVICE_USER}:${SERVICE_USER}" "${DATA_DIR}"
-
 systemctl restart "${SERVICE_NAME}"
 for _ in $(seq 1 10); do
     systemctl is-active --quiet "${SERVICE_NAME}" && break
