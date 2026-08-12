@@ -26,6 +26,10 @@ CONFIG_PATH="${DATA_DIR}/agent.toml"
 SERVICE_USER="dooservice"
 SERVICE_UID=1500
 
+# Read by every agent command. Only some of them take --config, so this is the
+# one way to say it that all of them honour.
+export DOOSERVICE_AGENT_CONFIG="${CONFIG_PATH}"
+
 # Where releases live. Every version stays at its own path, and `latest` moves —
 # so an install can be pinned by passing --agent-version, and a machine rebuilt a
 # year from now gets the same binary it had.
@@ -200,7 +204,11 @@ setup_system() {
     if id "${SERVICE_USER}" >/dev/null 2>&1; then
         success "'${SERVICE_USER}' already exists"
     else
-        useradd --uid "${SERVICE_UID}" --system --no-create-home \
+        # No --system: it warns on every install because 1500 is above
+        # SYS_UID_MAX, and the fixed uid is deliberate — files in Docker volumes
+        # keep one owner across rebuilds. --no-create-home and a nologin shell
+        # already give what --system was there for.
+        useradd --uid "${SERVICE_UID}" --no-create-home \
             --shell /usr/sbin/nologin "${SERVICE_USER}"
         success "Created '${SERVICE_USER}'"
     fi
@@ -418,9 +426,9 @@ install_service() {
 
 bootstrap_infrastructure() {
     step "Infrastructure"
-    "${INSTALL_DIR}/${BINARY_NAME}" bootstrap configure --config "${CONFIG_PATH}"
+    "${INSTALL_DIR}/${BINARY_NAME}" bootstrap configure
     info "Starting Postgres, PgDog and Traefik..."
-    "${INSTALL_DIR}/${BINARY_NAME}" bootstrap start --config "${CONFIG_PATH}"
+    "${INSTALL_DIR}/${BINARY_NAME}" bootstrap start
     success "Running"
 }
 
