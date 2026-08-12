@@ -2,6 +2,18 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.13.1] — 2026-08-12
+
+### Fixed
+- **The binary could not use its credentials.** `nats-py` imports `nkeys` lazily, only
+  when connecting with a credentials file, so PyInstaller never saw it and nothing
+  declared it. The binary built and started fine and then died at connect with
+  `No module named 'nkeys'` — on a server where nothing can be installed. `nkeys` is now
+  declared by `dooservice-transport` (core 1.12.1) and listed in the spec's
+  `hiddenimports`.
+
+---
+
 ## [1.13.0] — 2026-08-11
 
 ### Added
