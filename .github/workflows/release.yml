@@ -57,7 +57,10 @@ jobs:
 
       - name: Check the release settings are present
         run: |
-          : "${R2_BUCKET:?Set the repository variable R2_BUCKET to your R2 bucket name}"
+          # A repository *variable*, not a secret: `vars` cannot see secrets, and an
+          # empty bucket produces `r2 object put /agent/...` — a failure that reads
+          # as a wrangler problem rather than a missing setting.
+          : "${R2_BUCKET:?Set the repository VARIABLE R2_BUCKET (Settings → Secrets and variables → Actions → Variables)}"
           : "${CLOUDFLARE_ACCOUNT_ID:?Set the secret CLOUDFLARE_ACCOUNT_ID (R2 → Overview)}"
           : "${CLOUDFLARE_API_TOKEN:?Set the secret CLOUDFLARE_API_TOKEN with Workers R2 Storage: Edit}"
         env:
