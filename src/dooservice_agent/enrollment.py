@@ -14,10 +14,10 @@ from datetime import UTC, datetime
 import logging
 from pathlib import Path
 
+from dooservice_transport import credentials
 import httpx
 import msgspec
 
-from dooservice_transport import credentials
 from .errors import (
     AgentAlreadyOwnedError,
     EnrollmentRejectedError,
