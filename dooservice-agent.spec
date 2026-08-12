@@ -105,10 +105,6 @@ a = Analysis(
         'nats.aio.client',
         'nats.js',
         'nats.js.client',
-        # nats-py imports nkeys lazily, only when connecting with a credentials
-        # file, so PyInstaller's static analysis never sees it. Left out, the
-        # binary builds and starts fine and then dies at connect with
-        # "No module named 'nkeys'" — on a server where nothing can be installed.
         'nkeys',
         # ── APScheduler ──────────────────────────────────────────────────
         'apscheduler',
