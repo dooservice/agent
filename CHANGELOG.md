@@ -2,6 +2,19 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.25.0] — 2026-08-12
+
+### Changed
+- **The installer asks for everything again, on every server.** DNS and S3 were held
+  back on a dedicated install, to be set from the dashboard once the server was
+  claimed. That put the DNS account out of reach until after the proxy had already
+  tried to use it: Traefik asks for certificates the moment it starts, so the first
+  thing an owner saw was a certificate that would not issue, for a record nothing had
+  created.
+
+  A server is configured where it is installed now, pool or dedicated. The dashboard
+  shows what a server is and lets its owner remove it.
+
 ## [1.24.0] — 2026-08-12
 
 ### Fixed

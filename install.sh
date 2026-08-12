@@ -267,21 +267,11 @@ collect_settings() {
     fi
     [ -n "${ACME_EMAIL}" ] || ask "Email for certificate notices" ACME_EMAIL
 
-    # DNS belongs here with the domain, for the same reason: the proxy asks for
-    # certificates as soon as it starts, and on a server whose records it cannot
-    # create, the first thing anyone sees is a certificate that will not issue.
+    # Everything a server runs on is answered here, on a pool machine and a dedicated
+    # one alike. The proxy asks for certificates the moment it starts, so a machine
+    # whose records it cannot create greets its owner with a certificate that will
+    # not issue — and a dashboard reaching it afterwards is reaching it too late.
     collect_dns
-
-    # Backups are the exception. Nothing depends on them at boot, and where they go
-    # is a decision about storage the organization owns — so on a server they own,
-    # it waits for the dashboard. A pool machine has no dashboard offering it: it
-    # hosts several organizations, and one of them changing this would change it for
-    # the rest.
-    if [ "${POOL}" != true ]; then
-        info "Backups are set from the dashboard once this server is claimed."
-        return 0
-    fi
-
     collect_s3
 }
 
