@@ -17,6 +17,8 @@ set -euo pipefail
 BINARY_NAME="dooservice-agent"
 INSTALL_DIR="/usr/local/bin"
 SERVICE_NAME="dooservice-agent"
+SERVICE_USER="dooservice"
+DATA_DIR="/var/lib/dooservice"
 
 RELEASES_URL="${DOOSERVICE_RELEASES_URL:-https://get.dooservice.sh}"
 AGENT_VERSION="${DOOSERVICE_AGENT_VERSION:-latest}"
@@ -82,6 +84,11 @@ if [ "${RESTART}" != true ]; then
     info "  systemctl restart ${SERVICE_NAME}"
     exit 0
 fi
+
+# Installs made before 1.24.0 left ${DATA_DIR} owned by root, because the bootstrap
+# ran as root after the only chown. The daemon could read its database and not write
+# it. Repair it here: every server passes through an update eventually.
+[ -d "${DATA_DIR}" ] && chown -R "${SERVICE_USER}:${SERVICE_USER}" "${DATA_DIR}"
 
 systemctl restart "${SERVICE_NAME}"
 for _ in $(seq 1 10); do

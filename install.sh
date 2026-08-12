@@ -243,9 +243,6 @@ enrol() {
         || error "Enrollment failed. Issue a fresh token, then run:
     ${BINARY_NAME} enroll --token <token> --orchestrator ${ORCHESTRATOR_URL}"
 
-    # The credentials were just written by root; the daemon reads them as
-    # ${SERVICE_USER}.
-    chown -R "${SERVICE_USER}:${SERVICE_USER}" "${DATA_DIR}"
 }
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -453,6 +450,14 @@ bootstrap_infrastructure() {
     success "Running"
 }
 
+# Everything up to here ran as root, and everything it wrote into ${DATA_DIR} —
+# credentials, the agent's database — is owned by root. The daemon runs as
+# ${SERVICE_USER}, which could read all of it and write none of it: an agent that
+# starts, connects, and fails the first time it is asked to remember anything.
+hand_over_data() {
+    chown -R "${SERVICE_USER}:${SERVICE_USER}" "${DATA_DIR}"
+}
+
 start_agent() {
     step "Agent"
     systemctl restart "${BINARY_NAME}"
@@ -493,6 +498,7 @@ main() {
     write_config
     install_service
     bootstrap_infrastructure
+    hand_over_data
     start_agent
     summary
 }
