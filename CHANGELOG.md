@@ -2,6 +2,19 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.26.0] — 2026-08-13
+
+### Added
+- **The heartbeat carries what each environment consumes**: workers, the Postgres
+  database, the container filestore, and backups by where they are kept. This is what
+  the platform will bill from, and it is reported rather than asked for — a server
+  that is switched off answers no questions, and its data is still occupying disk.
+
+  Sizes are measured hourly and repeated in between, because `du` walks every file in
+  a filestore. A failure collecting usage costs the usage and never the heartbeat: an
+  agent that went quiet over a filestore it could not measure would look offline,
+  which is a worse lie than a missing sample.
+
 ## [1.25.1] — 2026-08-12
 
 ### Changed
