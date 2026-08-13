@@ -2,6 +2,14 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.26.1] — 2026-08-13
+
+### Fixed
+- **1.26.0 would not start.** It carried core 1.18.0, whose `AgentTransport` had been
+  reverted to a state from before credentials-only authentication, so every agent
+  crash-looped with `auth_options() takes 1 positional argument but 3 were given`.
+  Fixed in core 1.18.1.
+
 ## [1.26.0] — 2026-08-13
 
 ### Added
