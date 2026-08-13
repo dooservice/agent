@@ -2,6 +2,13 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.27.0] — 2026-08-13
+
+### Added
+- **The heartbeat names each environment it measured.** Two development environments
+  on one project reported identically, so a storage breakdown could not tell them
+  apart.
+
 ## [1.26.1] — 2026-08-13
 
 ### Fixed
