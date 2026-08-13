@@ -10,7 +10,7 @@ import sys
 import time
 
 from dooservice_transport.agent import AgentTransport
-from dooservice_transport.protocol.messages import JobSubmit
+from dooservice_transport.protocol.messages import EnvironmentUsage, JobSubmit
 from dooservice_transport.subjects import agent_inbox_prefix
 import psutil
 
@@ -27,9 +27,10 @@ log = logging.getLogger(__name__)
 
 
 class HeartbeatSender:
-    def __init__(self, transport: AgentTransport, interval: int) -> None:
+    def __init__(self, transport: AgentTransport, interval: int, sdk: DooServiceSDK) -> None:
         self.transport  = transport
         self.interval   = interval
+        self.sdk        = sdk
         self.start_time = time.monotonic()
 
     async def run(self) -> None:
@@ -46,10 +47,24 @@ class HeartbeatSender:
                     mem_total_gb=mem_total,
                     disk_used_gb=disk_used,
                     disk_total_gb=disk_total,
+                    usage=await self.collect_usage(),
                 )
             except Exception:
                 log.exception("Failed to send heartbeat")
             await asyncio.sleep(self.interval)
+
+    async def collect_usage(self) -> list[EnvironmentUsage]:
+        """What the platform bills from. Reported on the heartbeat rather than asked
+        for, because a server that is switched off answers no questions and its data
+        is still occupying disk.
+
+        A failure here costs the usage, never the heartbeat: an agent that stopped
+        reporting because it could not measure a filestore would look offline."""
+        try:
+            return await self.sdk.usage.collect()
+        except Exception:
+            log.exception("Failed to collect usage for heartbeat")
+            return []
 
     async def collect_metrics(self) -> tuple[int, str | None, bool | None, float | None, float | None, float | None, float | None, float | None, float | None]:
         uptime_seconds = int(time.monotonic() - self.start_time)
@@ -128,7 +143,7 @@ async def serve(config: AgentConfig, agent_id: str) -> None:
         dedicated=config.dedicated,
     )
     scheduler = BackupScheduler(sdk, max_concurrent=config.max_concurrent_backups)
-    sender    = HeartbeatSender(transport, config.heartbeat_interval)
+    sender    = HeartbeatSender(transport, config.heartbeat_interval, sdk)
 
     async with sdk, scheduler:
         await transport.connect()
