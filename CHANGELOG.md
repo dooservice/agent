@@ -2,6 +2,13 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.28.0] — 2026-08-15
+
+### Added
+- **Core 1.20.0.** A submodule that refuses no longer takes the environment down with
+  it: the ones that come are checked out, the rest are reported, and the new
+  `submodule.sync` job finishes them once their keys are in place.
+
 ## [1.27.0] — 2026-08-13
 
 ### Added
