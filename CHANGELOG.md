@@ -2,6 +2,17 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.29.0] — 2026-08-16
+
+### Fixed
+- **Core 1.20.2.** A submodule pinned outside its default branch — anything with
+  `branch = v18.2` — failed the whole provision with `object not found - no match for
+  id`, taking the environment down with it. Submodules are left to `git` now, which
+  fetches the pinned commit shallowly instead of guessing at a branch tip.
+
+### Changed
+- `git` is required on the host, and the installer now installs it if missing.
+
 ## [1.28.0] — 2026-08-15
 
 ### Added

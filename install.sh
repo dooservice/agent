@@ -142,6 +142,7 @@ preflight() {
     step "Checking this machine"
     [[ $EUID -eq 0 ]]          || error "Run as root: sudo bash install.sh"
     command -v curl >/dev/null || error "curl is required"
+    command -v git  >/dev/null || apt-get install -y -qq git || error "git is required"
     grep -qi ubuntu /etc/os-release 2>/dev/null || error "Ubuntu is required"
 
     CPU_CORES=$(nproc)
