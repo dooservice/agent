@@ -70,12 +70,6 @@ confirm() {
 TOKEN=""; ORCHESTRATOR_URL=""; NATS_URL=""; AGENT_ID=""; REGION=""
 BASE_DOMAIN=""; SERVER_IP=""; ACME_EMAIL=""; DNS_PROVIDER=""; S3_ENDPOINT=""
 
-# Whether this machine belongs to the platform's shared pool or to the organization
-# that installed it. Both are configured here — the only difference is who may place
-# work on it: a pool server takes projects from any organization that picks its
-# region, a dedicated one only from its owner, who chooses it by name.
-POOL=false
-
 usage() {
     cat <<USAGE
 Usage: install.sh [options]
@@ -93,9 +87,6 @@ Usage: install.sh [options]
                        Omit for HTTP-01, which needs no DNS credentials.
   --s3-endpoint URL    Off-site backups. Omit to keep them on local disk.
   --agent-version V    Install a specific version instead of the latest
-  --pool               A machine the platform runs, taking work from any organization
-                       that picks its region. Without it the server is its owner's,
-                       and only they can place projects on it.
 
 Anything omitted is asked for.
 USAGE
@@ -114,7 +105,6 @@ while [ $# -gt 0 ]; do
         --dns-provider) DNS_PROVIDER="$2";     shift 2 ;;
         --s3-endpoint)  S3_ENDPOINT="$2";      shift 2 ;;
         --agent-version) AGENT_VERSION="$2";    shift 2 ;;
-        --pool)         POOL=true;             shift ;;
         --help|-h)      usage; exit 0 ;;
         *)              echo "Unknown option: $1" >&2; usage >&2; exit 1 ;;
     esac
@@ -264,7 +254,7 @@ collect_settings() {
     fi
     [ -n "${ACME_EMAIL}" ] || ask "Email for certificate notices" ACME_EMAIL
 
-    # Everything a server runs on is answered here, on a pool machine and a dedicated
+    # Everything a server runs on is answered here, on every machine
     # one alike: the proxy asks for certificates the moment it starts, so a machine
     # whose DNS records it cannot create greets its owner with a certificate that
     # will not issue. Both are offered, and both may be declined — declining DNS
@@ -339,11 +329,6 @@ write_config() {
     local wildcard=false
     [ -n "${DNS_PROVIDER}" ] && wildcard=true
 
-    # A pool machine takes work from its region's shared queue; a server an
-    # organization brought hears only what is addressed to it.
-    local dedicated=true
-    [ "${POOL}" = true ] && dedicated=false
-
     # Private from the moment it exists: it carries a database password and, if you
     # gave one, a DNS token.
     umask 077
@@ -358,10 +343,6 @@ agent_id = "${AGENT_ID}"
 # Where this agent reaches the orchestrator over HTTP: it claimed the server
 # through here, and asks here again if its NATS credentials ever lapse.
 orchestrator_url = "${ORCHESTRATOR_URL}"
-
-# This server belongs to an organization, so it takes only the work addressed to
-# it — never the shared queue carrying other tenants' jobs.
-dedicated = ${dedicated}
 
 heartbeat_interval     = 30
 max_concurrent_backups = 3
@@ -470,13 +451,7 @@ summary() {
     echo
     echo -e "${GREEN}${BOLD}Done.${RESET} This server is claimed and connected."
     echo
-    # The one decision that leaves no visible trace afterwards: which queue this
-    # agent listens on is in the config file and nowhere else.
-    if [ "${POOL}" = true ]; then
-        echo "  Runs                  work from any organization in ${REGION}"
-    else
-        echo "  Runs                  only work its owner sends it"
-    fi
+    echo "  Runs                  only work its owner sends it"
     echo "  In the dashboard      ${AGENT_ID}"
     echo "  Instances answer on   *.${BASE_DOMAIN}"
     echo

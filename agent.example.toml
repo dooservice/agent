@@ -23,10 +23,6 @@ orchestrator_url = "https://app.example.com"
 # The token comes from the dashboard, buys a single enrollment, and is never
 # stored — what the agent keeps is the NATS identity it gets back.
 
-# True on a server the customer owns: the agent then takes only the work addressed to
-# it, never the shared region queue that carries other tenants' jobs.
-dedicated = false
-
 [sdk]
 data_dir           = "/var/lib/dooservice"
 debug              = false

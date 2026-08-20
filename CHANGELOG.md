@@ -2,6 +2,26 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.30.0] — 2026-08-20
+
+### Removed
+- **`dedicated` in `agent.toml`, and `--pool` in the installer.** They chose between
+  taking work from a shared region queue and taking only what is addressed to this
+  server. There is no shared pool any more, so there is one behaviour left — and the
+  flag's default was the wrong one: an `agent.toml` that never mentioned it subscribed
+  to the region.
+
+  Orchestrator 15.0.0 stopped granting those subjects in the credentials it mints, so
+  **an agent still subscribing to them fails on its next restart**. Only a server
+  installed with `--pool` is affected; the installer has always written
+  `dedicated = true` otherwise.
+
+  Nothing has to be edited on an existing server: an unknown key in `agent.toml` is
+  ignored, so the old line can stay or go.
+
+### Changed
+- Core packages move to 1.21.0.
+
 ## [1.29.0] — 2026-08-16
 
 ### Fixed

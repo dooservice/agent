@@ -26,7 +26,6 @@ class AgentConfig(msgspec.Struct, frozen=True):
     max_concurrent_backups: int = 3
     agent_id:               str = ""
     orchestrator_url:       str = ""
-    dedicated:              bool = False
     sdk: Config = msgspec.field(default_factory=Config)
 
     def resolve_agent_id(self) -> str:
@@ -43,7 +42,6 @@ class AgentConfig(msgspec.Struct, frozen=True):
             max_concurrent_backups=data.get("max_concurrent_backups", 3),
             agent_id=data.get("agent_id", ""),
             orchestrator_url=data.get("orchestrator_url", ""),
-            dedicated=data.get("dedicated", False),
             sdk=Config.from_dict(data.get("sdk", {})),
         )
 

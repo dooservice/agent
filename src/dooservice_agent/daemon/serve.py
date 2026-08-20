@@ -140,7 +140,6 @@ async def serve(config: AgentConfig, agent_id: str) -> None:
         secondary_domains=config.sdk.proxy.secondary_domains,
         creds_path=creds_path,
         inbox_prefix=agent_inbox_prefix(agent_id) if creds_path else "",
-        dedicated=config.dedicated,
     )
     scheduler = BackupScheduler(sdk, max_concurrent=config.max_concurrent_backups)
     sender    = HeartbeatSender(transport, config.heartbeat_interval, sdk)
