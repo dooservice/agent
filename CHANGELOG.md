@@ -2,6 +2,14 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.31.0] — 2026-08-21
+
+### Added
+- **Core 1.22.0**, which brings `query.db_health`: the agent can now be asked what is
+  making an environment's Odoo database big — the heaviest tables, and the places Odoo
+  grows on its own. Read-only; nothing is deleted from a customer's database on our
+  say-so. The handler comes with the SDK, so there is nothing to configure here.
+
 ## [1.30.0] — 2026-08-20
 
 ### Removed
