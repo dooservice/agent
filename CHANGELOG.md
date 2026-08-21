@@ -2,6 +2,13 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.31.2] — 2026-08-21
+
+### Fixed
+- **Core 1.22.2**: the database health report's table query was ambiguous and came
+  back empty. It works now — the size, the heaviest tables and the Odoo bloat checks
+  all answer.
+
 ## [1.31.1] — 2026-08-21
 
 ### Fixed
