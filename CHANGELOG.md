@@ -2,6 +2,13 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.31.1] — 2026-08-21
+
+### Fixed
+- **Core 1.22.1**: the database health report now says why it could not read a
+  database instead of only that it could not, and still reports the size when the
+  database itself refuses a connection.
+
 ## [1.31.0] — 2026-08-21
 
 ### Added
