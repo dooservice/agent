@@ -2,6 +2,21 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.34.0] — 2026-08-26
+
+### Changed
+- **Un entorno conserva un histórico, no un solo backup.** El planificador retiraba
+  todos los programados anteriores en cuanto había uno nuevo, así que quien descubría
+  el lunes que algo se rompió el viernes solo tenía el de anoche — con el problema ya
+  dentro.
+
+  Ahora se guardan 7 diarios, 4 semanales y 3 mensuales, más los 3 últimos pre-deploy y
+  los 5 últimos manuales (core 1.25.0). Se aplica después de cada backup programado, y
+  el orchestrator puede pedirla a demanda con `backup-storage --prune`.
+
+  Un backup que un despliegue todavía necesita para revertir no se retira aunque le
+  toque por antigüedad: eso es lo que hace que una revisión reversible lo siga siendo.
+
 ## [1.33.1] — 2026-08-26
 
 ### Fixed

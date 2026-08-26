@@ -14,7 +14,6 @@ import time
 
 from dooservice_transport import credentials
 import httpx
-import pytest
 
 from dooservice_agent.credentials import RENEW_WITHIN_SECONDS, needs_renewal, refresh_if_needed
 

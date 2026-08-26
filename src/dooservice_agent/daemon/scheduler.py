@@ -9,7 +9,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 
-from dooservice_db_agent import BackupRepository, EnvironmentRepository
+from dooservice_db_agent import EnvironmentRepository
 from dooservice_models import BackupSource, BackupType, EnvironmentMode, LifecycleState
 
 log = logging.getLogger(__name__)
@@ -113,23 +113,26 @@ class BackupScheduler:
             log.exception("Backup FAILED for env %s", env_id)
             return
 
-        await self.drop_previous_backups(env_id, project.name, keep=backup.id)
+        await self.apply_retention(env_id, project.name)
 
-    async def drop_previous_backups(self, env_id: UUID, project_name: str, keep: UUID) -> None:
-        """Retire the earlier scheduled backups, once there is a newer one to keep.
+    async def apply_retention(self, env_id: UUID, project_name: str) -> None:
+        """Let go of the backups the policy no longer keeps, once the new one is in.
 
-        After, never before. This used to run first, so an environment whose fresh
-        backup then failed was left holding none at all — the one moment it most
-        needed the old one. The record survives either way; only the file goes.
+        After, never before. This used to retire every earlier scheduled backup before
+        taking the new one, so an environment whose fresh backup then failed was left
+        holding none at all — the one moment it most needed the old one.
+
+        What it keeps now is a week of days, a month of weeks and a quarter of months,
+        which is what somebody asks for when they call about something that broke on
+        Friday.
         """
-        for backup in await BackupRepository.list_completed_scheduled(env_id):
-            if backup.id == keep:
-                continue
-            try:
-                await self.sdk.backups.drop(backup, project_name)
-                log.info("Dropped previous backup %s for env %s", backup.id, env_id)
-            except Exception:
-                log.warning("Failed to drop backup %s for env %s", backup.id, env_id, exc_info=True)
+        try:
+            retired = await self.sdk.backups.apply_retention(env_id, project_name)
+        except Exception:
+            log.exception("Retention failed for env %s", env_id)
+            return
+        if retired:
+            log.info("Retired %d backups for env %s", len(retired), env_id)
 
     @staticmethod
     def job_id(env_id: UUID) -> str:
