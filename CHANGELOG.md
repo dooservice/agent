@@ -2,6 +2,18 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.34.3] — 2026-08-26
+
+### Fixed
+- **Clonar un entorno seguía sin neutralizar sus módulos propios** (core 1.26.2). El
+  arreglo de 1.34.2 montaba el directorio de addons, pero en un clonado ese directorio
+  todavía no existe cuando se importan los datos: el repositorio se clona treinta pasos
+  después.
+
+  Un clonado neutraliza ahora dos veces: al importar, que desactiva de inmediato los cron
+  y el correo de los módulos base, y otra vez tras clonar el repositorio, que es la que
+  aplica el `neutralize.sql` de cada módulo propio y de la OCA.
+
 ## [1.34.2] — 2026-08-26
 
 ### Fixed
