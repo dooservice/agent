@@ -2,6 +2,31 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.33.1] — 2026-08-26
+
+### Fixed
+- **Un servidor podía quedarse guardando los backups en su disco sin decir por qué.**
+  Si le faltaba el `orchestrator_url`, o no encontraba su identidad de NATS, no pedía
+  destinos y no registraba nada. Un backup que se queda en el servidor porque así lo
+  decide el plan y otro que se queda por un fallo de configuración se veían idénticos,
+  y la diferencia solo aparecía al intentar descargarlo. Ahora lo dice en el log, con
+  el motivo concreto (core 1.24.1).
+
+- **`orchestrator_url` se lee de un solo sitio.** Va en el nivel raíz del `agent.toml`,
+  el mismo que se usa para enrolar y renovar credenciales. El SDK dejó de leerlo
+  también de la tabla `[sdk]`, donde TOML lo asignaba si la línea quedaba por debajo de
+  la cabecera de sección — y donde el agente lo sobrescribía después con el valor vacío
+  de la raíz (core 1.24.2).
+
+### Upgrading
+Comprueba que la clave está **antes** de `[sdk]`. Este comando lo dice:
+
+    awk '/^\[/{s=$0} /orchestrator_url/{print NR": "(s==""?"RAIZ (correcto)":"dentro de "s" (mover arriba)")}' /var/lib/dooservice/agent.toml
+
+Y para ver a dónde va un backup, o por qué no va a ninguna parte:
+
+    sudo journalctl -u dooservice-agent --since "10 min ago" | grep -i backup
+
 ## [1.33.0] — 2026-08-26
 
 ### Changed
