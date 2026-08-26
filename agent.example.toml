@@ -33,7 +33,8 @@ server_ip = ""
 data_dir           = "/var/lib/dooservice"
 debug              = false
 capture_api_secret = "CHANGE_ME"
-capture_hostname   = "server1"   # this agent's subdomain under the platform domain. Defaults to OS hostname if empty.
+# capture_hostname is set from agent_id at startup — the orchestrator publishes the
+# record under that name, so this is not a choice this machine gets to make.
 
 # ── PostgreSQL ─────────────────────────────────────────────────────────────────
 [sdk.postgres]

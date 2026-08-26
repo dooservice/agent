@@ -119,6 +119,12 @@ def run(config_path: Path | None = None) -> None:
 
 
 async def serve(config: AgentConfig, agent_id: str) -> None:
+    # Capture answers on this server's own subdomain, and the orchestrator is what
+    # creates the record for it — from the agent id, because that is the name it
+    # knows this server by. Deriving it from anything else here would leave the
+    # service answering on a hostname nobody published.
+    config.sdk.capture_hostname = agent_id
+
     sdk = DooServiceSDK(config.sdk)
 
     # An identity the orchestrator issued outranks the shared password. It arrives

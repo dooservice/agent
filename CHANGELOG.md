@@ -2,6 +2,16 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.32.1] — 2026-08-26
+
+### Fixed
+- **Capture's subdomain is now the agent id, so the record published for it matches.**
+  The orchestrator publishes this server's own name from the id it knows the server by;
+  capture derived its hostname separately, from `capture_hostname` or the OS hostname.
+  They agree on every real install — both fall back to the same hostname — but nothing
+  made them, and where they diverged the service answered on a name nobody had
+  published. It is now set from the agent id at startup.
+
 ## [1.32.0] — 2026-08-26
 
 ### Changed
