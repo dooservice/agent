@@ -2,6 +2,21 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.34.2] — 2026-08-26
+
+### Fixed
+- **Neutralizar dejaba intactos todos los módulos que no son de Odoo** (core 1.26.1). Un
+  entorno clonado desde producción decía haberse neutralizado, y sus módulos propios y de
+  la OCA seguían con las credenciales, los cron y los servidores de correo de producción.
+
+  El contenedor efímero que neutraliza montaba el `odoo.conf`, que nombra
+  `/mnt/extra-addons`, pero no montaba ese volumen. Odoo descarta con un aviso —no con un
+  error— cualquier ruta de `addons_path` que no exista en disco, así que neutralizaba solo
+  los módulos base sin fallar en ningún punto.
+
+  Afecta a los dos caminos: el neutralize suelto y el del clonado. Los entornos clonados
+  antes de esta versión siguen sin neutralizar y hay que volver a neutralizarlos.
+
 ## [1.34.1] — 2026-08-26
 
 ### Changed
