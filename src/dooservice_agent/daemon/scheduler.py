@@ -102,7 +102,6 @@ class BackupScheduler:
 
         try:
             project = await self.sdk.projects.get_by_id(project_id)
-            await self.drop_previous_backups(env_id, project.name)
             backup = await self.sdk.backups.create(
                 env, project.name,
                 backup_type=BackupType.FULL,
@@ -112,10 +111,20 @@ class BackupScheduler:
             log.info("Backup completed for env %s (id=%s, size=%d bytes)", env_id, backup.id, backup.size_bytes)
         except Exception:
             log.exception("Backup FAILED for env %s", env_id)
+            return
 
-    async def drop_previous_backups(self, env_id: UUID, project_name: str) -> None:
-        # Drops file (S3 or local) and marks record DROPPED — record is never deleted
+        await self.drop_previous_backups(env_id, project.name, keep=backup.id)
+
+    async def drop_previous_backups(self, env_id: UUID, project_name: str, keep: UUID) -> None:
+        """Retire the earlier scheduled backups, once there is a newer one to keep.
+
+        After, never before. This used to run first, so an environment whose fresh
+        backup then failed was left holding none at all — the one moment it most
+        needed the old one. The record survives either way; only the file goes.
+        """
         for backup in await BackupRepository.list_completed_scheduled(env_id):
+            if backup.id == keep:
+                continue
             try:
                 await self.sdk.backups.drop(backup, project_name)
                 log.info("Dropped previous backup %s for env %s", backup.id, env_id)

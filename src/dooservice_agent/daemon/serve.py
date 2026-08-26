@@ -124,6 +124,9 @@ async def serve(config: AgentConfig, agent_id: str) -> None:
     # knows this server by. Deriving it from anything else here would leave the
     # service answering on a hostname nobody published.
     config.sdk.capture_hostname = agent_id
+    # Where to ask for somewhere to put a backup. The agent knows the orchestrator; the
+    # SDK is what talks to it, and holds no credentials of its own to get there with.
+    config.sdk.orchestrator_url = config.orchestrator_url
 
     sdk = DooServiceSDK(config.sdk)
 

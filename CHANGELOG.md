@@ -2,6 +2,31 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.33.0] — 2026-08-26
+
+### Changed
+- **Este servidor ya no guarda credenciales de almacenamiento.** `[sdk.s3]` desaparece
+  del `agent.toml` y el instalador deja de preguntar por S3. Era la última clave en
+  texto plano en una máquina que administra su cliente.
+
+  Los backups siguen subiéndose desde aquí, porque es donde están los ficheros: lo que
+  cambia es que el agente pregunta al orchestrator dónde ponerlos y sube con las URLs
+  firmadas que recibe. Sin orchestrator al que preguntar, o con una organización cuyo
+  plan mantiene los backups en su servidor, el fichero se queda en este disco — que es
+  donde vivían todos antes de que hubiera otro sitio.
+
+### Fixed
+- **Un backup automático que fallaba dejaba al entorno sin ninguno.** El planificador
+  borraba los backups programados anteriores *antes* de crear el nuevo, así que un
+  fallo se llevaba por delante la copia que quedaba, justo en el momento en que más
+  falta hacía. Ahora crea primero y retira después.
+
+### Upgrading
+Borra `[sdk.s3]` del `agent.toml` — se ignora, pero es donde está la clave. Comprueba
+que ya no queda ninguna:
+
+    sudo grep -n "secret_key\|access_key" /var/lib/dooservice/agent.toml
+
 ## [1.32.1] — 2026-08-26
 
 ### Fixed

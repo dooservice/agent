@@ -68,7 +68,7 @@ confirm() {
 # Arguments
 # ══════════════════════════════════════════════════════════════════════════════
 TOKEN=""; ORCHESTRATOR_URL=""; NATS_URL=""; AGENT_ID=""; REGION=""
-SERVER_IP=""; S3_ENDPOINT=""
+SERVER_IP=""
 
 usage() {
     cat <<USAGE
@@ -80,7 +80,6 @@ Usage: install.sh [options]
   --name NAME          This server's name in the dashboard (default: hostname)
   --region REGION      e.g. eu-west
   --ip ADDRESS         Public IP (default: detected)
-  --s3-endpoint URL    Off-site backups. Omit to keep them on local disk.
   --agent-version V    Install a specific version instead of the latest
 
 Anything omitted is asked for. The domain this server serves is not asked for at
@@ -96,7 +95,6 @@ while [ $# -gt 0 ]; do
         --name)         AGENT_ID="$2";         shift 2 ;;
         --region)       REGION="$2";           shift 2 ;;
         --ip)           SERVER_IP="$2";        shift 2 ;;
-        --s3-endpoint)  S3_ENDPOINT="$2";      shift 2 ;;
         --agent-version) AGENT_VERSION="$2";    shift 2 ;;
         --help|-h)      usage; exit 0 ;;
         *)              echo "Unknown option: $1" >&2; usage >&2; exit 1 ;;
@@ -244,6 +242,10 @@ collect_settings() {
         ask "Public IP" SERVER_IP "${detected}"
     fi
 
+    # Neither are the backups: where they are kept belongs to the orchestrator too,
+    # and the credentials for it never come down here. A server with no orchestrator
+    # to ask keeps its backups on its own disk.
+    #
     # The domain and the certificate email are not asked for. They belong to the
     # platform, not to this machine: the orchestrator holds one domain for every
     # server, and handed this one its share when the token above was spent.
@@ -251,22 +253,6 @@ collect_settings() {
     # Nor are DNS credentials, which is the point. The orchestrator creates the
     # records with a token that never leaves it, so this server gets certificates
     # over HTTP-01 and has nothing to keep secret but its own database password.
-    collect_s3
-}
-
-collect_s3() {
-    if [ -z "${S3_ENDPOINT}" ]; then
-        echo
-        info "Backups stay on this server's disk unless you point them at S3."
-        confirm "Send backups off-site?" || return 0
-        ask "S3 endpoint (e.g. https://s3.amazonaws.com)" S3_ENDPOINT
-    fi
-
-    [ -n "${S3_ENDPOINT}" ] || return 0
-    ask_secret "Access key" S3_KEY
-    ask_secret "Secret key" S3_SECRET
-    ask "Bucket" S3_BUCKET "dooservice-backups"
-    ask "Region" S3_REGION "us-east-1"
 }
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -329,12 +315,6 @@ workers           = ${pgdog_workers}
 pooler_mode       = "session"
 default_pool_size = 10
 
-[sdk.s3]
-endpoint   = "${S3_ENDPOINT:-}"
-access_key = "${S3_KEY:-}"
-secret_key = "${S3_SECRET:-}"
-bucket     = "${S3_BUCKET:-dooservice-backups}"
-region     = "${S3_REGION:-us-east-1}"
 TOML
     umask 022
 

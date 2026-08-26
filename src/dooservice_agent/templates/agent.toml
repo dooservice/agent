@@ -82,10 +82,8 @@ server_lifetime   = 3600000
 # exist and nothing else, and the orchestrator creates it before this server is asked
 # to serve the name.
 
-# ── S3 backups (leave empty to keep backups local) ─────────────────────────────
-[sdk.s3]
-endpoint   = ""
-access_key = ""
-secret_key = ""
-bucket     = "dooservice-backups"
-region     = "us-east-1"
+# Backups: nothing about where they are kept is set here either. The orchestrator
+# decides that — the destinations belong to the platform or to the organization, and
+# the credentials for them never leave it. This server asks where to put a backup and
+# uploads with the URLs it gets back, so there is no key on this machine to leak and
+# none to rotate. Without an orchestrator to ask, backups stay on this disk.
