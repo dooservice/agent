@@ -25,10 +25,8 @@ async def show(*, json: bool = False) -> None:
     output.info(f"  TLS:          {'enabled' if proxy_config.tls.enabled else 'disabled'}")
     if proxy_config.tls.enabled:
         output.info(f"  ACME email:   {proxy_config.tls.acme_email}")
-        output.info(f"  wildcard:     {proxy_config.tls.use_wildcard}")
+        output.info("  challenge:    HTTP-01")
         output.info(f"  staging:      {proxy_config.tls.staging}")
-        if proxy_config.tls.dns_provider:
-            output.info(f"  DNS provider: {type(proxy_config.tls.dns_provider).__name__}")
 
 
 @app.command

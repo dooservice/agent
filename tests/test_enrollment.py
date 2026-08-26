@@ -7,7 +7,7 @@ import stat
 import httpx
 import pytest
 
-from dooservice_agent.enrollment import EnrollmentClient, claim
+from dooservice_agent.enrollment import EnrollmentClient, EnrollmentState, ProxySettings, claim
 from dooservice_agent.errors import (
     AgentAlreadyOwnedError,
     EnrollmentRejectedError,
@@ -145,3 +145,70 @@ async def test_a_refused_token_writes_nothing_and_raises(tmp_path: Path) -> None
 
     assert not (tmp_path / "nats.creds").exists()
     assert not (tmp_path / "enrollment.json").exists()
+
+
+# ── The domain the orchestrator hands over ────────────────────────────────────
+# Enrollment is the cold start: this machine has no NATS identity yet, and its proxy
+# needs a hostname before it can ask for a certificate. So the reply carries the
+# domain — and, as the assertions below insist, nothing else.
+
+
+def accepting_with_proxy(proxy: dict | None) -> Orchestrator:
+    body: dict = {"agent_pk": AGENT_PK, "agent_id": "vps-1", "org_id": ORG_ID}
+    if proxy is not None:
+        body["proxy"] = proxy
+    return Orchestrator(httpx.Response(200, json=body))
+
+
+PROXY = {
+    "base_domain": "clientes.example.com",
+    "secondary_domains": ["otro.example.com"],
+    "acme_email": "ops@example.com",
+    "staging": False,
+    "dashboard_enabled": False,
+    "dashboard_domain": "",
+}
+
+
+async def test_the_domain_is_kept_for_bootstrap_to_read(tmp_path: Path) -> None:
+    """`bootstrap configure` runs minutes later in the installer, and again on every
+    reconfigure. It reads this file rather than asking, because there is no longer
+    anybody on this machine who gets to decide the answer."""
+    orchestrator = accepting_with_proxy(PROXY)
+    client = EnrollmentClient(ORCHESTRATOR, transport=orchestrator.transport())
+
+    await claim(client, "token-abc", "vps-1", tmp_path)
+
+    stored = ProxySettings.load(tmp_path)
+    assert stored is not None
+    assert stored.base_domain == "clientes.example.com"
+    assert stored.secondary_domains == ["otro.example.com"]
+    assert stored.acme_email == "ops@example.com"
+
+
+async def test_an_orchestrator_with_no_domain_configured_is_not_a_failure(tmp_path: Path) -> None:
+    """A development install has no platform domain. The server still enrols, still
+    connects, and serves over HTTP — refusing here would make the domain mandatory
+    for reasons that have nothing to do with owning a server."""
+    orchestrator = accepting_with_proxy(None)
+    client = EnrollmentClient(ORCHESTRATOR, transport=orchestrator.transport())
+
+    await claim(client, "token-abc", "vps-1", tmp_path)
+
+    assert ProxySettings.load(tmp_path) is None
+    assert EnrollmentState.load(tmp_path) is not None
+
+
+async def test_nothing_the_orchestrator_sends_is_a_dns_credential(tmp_path: Path) -> None:
+    """The reason the domain moved up in the first place. A credential added to this
+    reply would land in a file on hardware the customer administers, which is exactly
+    where it used to be."""
+    orchestrator = accepting_with_proxy(PROXY)
+    client = EnrollmentClient(ORCHESTRATOR, transport=orchestrator.transport())
+
+    await claim(client, "token-abc", "vps-1", tmp_path)
+
+    written = (tmp_path / "proxy.json").read_text().lower()
+    assert "token" not in written
+    assert "cloudflare" not in written
+    assert "api_key" not in written

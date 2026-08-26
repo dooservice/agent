@@ -68,7 +68,7 @@ confirm() {
 # Arguments
 # ══════════════════════════════════════════════════════════════════════════════
 TOKEN=""; ORCHESTRATOR_URL=""; NATS_URL=""; AGENT_ID=""; REGION=""
-BASE_DOMAIN=""; SERVER_IP=""; ACME_EMAIL=""; DNS_PROVIDER=""; S3_ENDPOINT=""
+SERVER_IP=""; S3_ENDPOINT=""
 
 usage() {
     cat <<USAGE
@@ -79,16 +79,12 @@ Usage: install.sh [options]
   --nats URL           e.g. nats://nats.dooservice.sh:4222
   --name NAME          This server's name in the dashboard (default: hostname)
   --region REGION      e.g. eu-west
-  --domain DOMAIN      Base domain for the instances on this server
   --ip ADDRESS         Public IP (default: detected)
-  --acme-email EMAIL   Where Let's Encrypt sends expiry notices
-  --dns-provider NAME  cloudflare_token | cloudflare_global_key | route53 |
-                       digitalocean | hetzner | linode | godaddy | namecheap
-                       Omit for HTTP-01, which needs no DNS credentials.
   --s3-endpoint URL    Off-site backups. Omit to keep them on local disk.
   --agent-version V    Install a specific version instead of the latest
 
-Anything omitted is asked for.
+Anything omitted is asked for. The domain this server serves is not asked for at
+all: the orchestrator owns it and hands it over when the server is claimed.
 USAGE
 }
 
@@ -99,10 +95,7 @@ while [ $# -gt 0 ]; do
         --nats)         NATS_URL="$2";         shift 2 ;;
         --name)         AGENT_ID="$2";         shift 2 ;;
         --region)       REGION="$2";           shift 2 ;;
-        --domain)       BASE_DOMAIN="$2";      shift 2 ;;
         --ip)           SERVER_IP="$2";        shift 2 ;;
-        --acme-email)   ACME_EMAIL="$2";       shift 2 ;;
-        --dns-provider) DNS_PROVIDER="$2";     shift 2 ;;
         --s3-endpoint)  S3_ENDPOINT="$2";      shift 2 ;;
         --agent-version) AGENT_VERSION="$2";    shift 2 ;;
         --help|-h)      usage; exit 0 ;;
@@ -243,55 +236,22 @@ collect_settings() {
     [ -n "${NATS_URL}" ] || ask "NATS URL" NATS_URL "nats://nats.dooservice.sh:4222"
     [ -n "${REGION}" ]   || ask "Region" REGION "eu-west"
 
-    step "Your domain"
-    info "Instances on this server answer on subdomains of it."
-    [ -n "${BASE_DOMAIN}" ] || ask "Base domain (e.g. clientes.example.com)" BASE_DOMAIN
-
+    step "This server's address"
+    info "Where the platform points the DNS records for the instances on this server."
     if [ -z "${SERVER_IP}" ]; then
         local detected
         detected="$(curl -fsS --max-time 5 https://api.ipify.org 2>/dev/null || true)"
         ask "Public IP" SERVER_IP "${detected}"
     fi
-    [ -n "${ACME_EMAIL}" ] || ask "Email for certificate notices" ACME_EMAIL
 
-    # Everything a server runs on is answered here, on every machine
-    # one alike: the proxy asks for certificates the moment it starts, so a machine
-    # whose DNS records it cannot create greets its owner with a certificate that
-    # will not issue. Both are offered, and both may be declined — declining DNS
-    # means HTTP-01 and no wildcards, declining S3 means backups stay on this disk.
-    collect_dns
+    # The domain and the certificate email are not asked for. They belong to the
+    # platform, not to this machine: the orchestrator holds one domain for every
+    # server, and handed this one its share when the token above was spent.
+    #
+    # Nor are DNS credentials, which is the point. The orchestrator creates the
+    # records with a token that never leaves it, so this server gets certificates
+    # over HTTP-01 and has nothing to keep secret but its own database password.
     collect_s3
-}
-
-# TLS works without any of this: HTTP-01 only needs the domain pointing here. A
-# DNS provider buys wildcard certificates and records created for you, and is the
-# only reason to hand over an API token.
-collect_dns() {
-    if [ -z "${DNS_PROVIDER}" ]; then
-        echo
-        info "A DNS provider lets the agent create records and issue wildcard certificates."
-        info "Without one it uses HTTP-01, which needs no credentials."
-        confirm "Configure a DNS provider?" || return 0
-        ask "Provider" DNS_PROVIDER "cloudflare_token"
-    fi
-
-    case "${DNS_PROVIDER}" in
-        cloudflare_token)      ask_secret "Cloudflare API token" CF_TOKEN ;;
-        cloudflare_global_key) ask "Cloudflare email" CF_EMAIL
-                               ask_secret "Cloudflare global key" CF_GLOBAL_KEY ;;
-        route53)               ask "Access key ID" R53_KEY
-                               ask_secret "Secret access key" R53_SECRET
-                               ask "Region" R53_REGION "us-east-1" ;;
-        digitalocean)          ask_secret "DigitalOcean API token" DO_TOKEN ;;
-        hetzner)               ask_secret "Hetzner API key" HZ_KEY ;;
-        linode)                ask_secret "Linode token" LN_TOKEN ;;
-        godaddy)               ask "GoDaddy API key" GD_KEY
-                               ask_secret "GoDaddy API secret" GD_SECRET ;;
-        namecheap)             ask "Namecheap API user" NC_USER
-                               ask_secret "Namecheap API key" NC_KEY ;;
-        "")                    ;;
-        *)                     error "Unknown DNS provider: ${DNS_PROVIDER}" ;;
-    esac
 }
 
 collect_s3() {
@@ -326,11 +286,8 @@ write_config() {
     [ "${maintenance_mem}" -lt 64 ]  && maintenance_mem=64
     [ "${max_connections}" -lt 100 ] && max_connections=100
 
-    local wildcard=false
-    [ -n "${DNS_PROVIDER}" ] && wildcard=true
-
-    # Private from the moment it exists: it carries a database password and, if you
-    # gave one, a DNS token.
+    # Private from the moment it exists: it carries a database password. It no
+    # longer carries a DNS token — there is none on this machine to carry.
     umask 077
     cat > "${CONFIG_PATH}" <<TOML
 # dooservice agent — written by the installer on $(date -u +"%Y-%m-%dT%H:%M:%SZ")
@@ -343,6 +300,10 @@ agent_id = "${AGENT_ID}"
 # Where this agent reaches the orchestrator over HTTP: it claimed the server
 # through here, and asks here again if its NATS credentials ever lapse.
 orchestrator_url = "${ORCHESTRATOR_URL}"
+
+# What DNS records for this server point at. The orchestrator creates them; this is
+# the one part of the address only this machine can know.
+server_ip = "${SERVER_IP}"
 
 heartbeat_interval     = 30
 max_concurrent_backups = 3
@@ -367,30 +328,6 @@ checkpoint_completion_target = "0.9"
 workers           = ${pgdog_workers}
 pooler_mode       = "session"
 default_pool_size = 10
-
-[sdk.proxy]
-base_domain       = "${BASE_DOMAIN}"
-secondary_domains = []
-server_ip         = "${SERVER_IP}"
-acme_email        = "${ACME_EMAIL}"
-dns_provider      = "${DNS_PROVIDER}"
-acme_staging      = false
-acme_use_wildcard = ${wildcard}
-
-[sdk.dns]
-cloudflare_api_token      = "${CF_TOKEN:-}"
-cloudflare_email          = "${CF_EMAIL:-}"
-cloudflare_global_key     = "${CF_GLOBAL_KEY:-}"
-route53_access_key_id     = "${R53_KEY:-}"
-route53_secret_access_key = "${R53_SECRET:-}"
-route53_region            = "${R53_REGION:-}"
-digitalocean_api_token    = "${DO_TOKEN:-}"
-hetzner_api_key           = "${HZ_KEY:-}"
-linode_token              = "${LN_TOKEN:-}"
-godaddy_api_key           = "${GD_KEY:-}"
-godaddy_api_secret        = "${GD_SECRET:-}"
-namecheap_api_user        = "${NC_USER:-}"
-namecheap_api_key         = "${NC_KEY:-}"
 
 [sdk.s3]
 endpoint   = "${S3_ENDPOINT:-}"
@@ -453,7 +390,7 @@ summary() {
     echo
     echo "  Runs                  only work its owner sends it"
     echo "  In the dashboard      ${AGENT_ID}"
-    echo "  Instances answer on   *.${BASE_DOMAIN}"
+    echo "  Domain                assigned by the orchestrator"
     echo
     echo "  Logs     journalctl -u ${BINARY_NAME} -f"
     echo "  Status   ${BINARY_NAME} agent status"

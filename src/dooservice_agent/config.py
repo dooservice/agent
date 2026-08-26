@@ -26,6 +26,10 @@ class AgentConfig(msgspec.Struct, frozen=True):
     max_concurrent_backups: int = 3
     agent_id:               str = ""
     orchestrator_url:       str = ""
+    #: Optional. Detected on each start when empty — see `network.resolve_server_ip`.
+    #: The one thing about this machine the orchestrator cannot work out for itself,
+    #: and what every DNS record it creates for this server points at.
+    server_ip:              str = ""
     sdk: Config = msgspec.field(default_factory=Config)
 
     def resolve_agent_id(self) -> str:
@@ -42,6 +46,7 @@ class AgentConfig(msgspec.Struct, frozen=True):
             max_concurrent_backups=data.get("max_concurrent_backups", 3),
             agent_id=data.get("agent_id", ""),
             orchestrator_url=data.get("orchestrator_url", ""),
+            server_ip=data.get("server_ip", ""),
             sdk=Config.from_dict(data.get("sdk", {})),
         )
 

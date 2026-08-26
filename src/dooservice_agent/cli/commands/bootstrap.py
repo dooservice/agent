@@ -6,6 +6,9 @@ import sys
 
 import cyclopts
 
+from ...config import AgentConfig
+from ...enrollment import ProxySettings
+from ...network import resolve_server_ip
 from ..context import open_sdk
 from ..errors import ExitCode
 from ..output import output
@@ -14,59 +17,45 @@ app = cyclopts.App(name="bootstrap", help="Manage the shared infrastructure stac
 
 
 @app.command
-async def configure(
-    *,
-    base_domain:      str | None  = None,
-    acme_email:       str | None  = None,
-    use_wildcard:     bool | None = None,
-    staging:          bool | None = None,
-    dashboard:        bool | None = None,
-    dashboard_domain: str | None  = None,
-    dns_provider:     str | None  = None,
-    server_ip:        str | None  = None,
-) -> None:
-    """Configure the proxy base domain, TLS and DNS provider.
+async def configure() -> None:
+    """Apply the domain and TLS settings the orchestrator handed this server.
 
-    This is the first step when setting up a new VPS. Run it once before
-    starting the stack with 'bootstrap start'.
+    They arrive when the server is enrolled and are kept in `proxy.json`, so this
+    reads rather than asks. Nothing here is a decision made on this machine any
+    more: the platform owns one domain, names every server under it, and holds the
+    DNS credentials that write the records — which is why there is no
+    --dns-provider flag to pass a token to.
 
-    Any omitted flag falls back to its DOOSERVICE_* environment variable.
-
-    Modes:
-      * HTTP only:              --base-domain
-      * TLS HTTP-01:            --base-domain --acme-email
-      * TLS DNS-01 wildcard:    --base-domain --acme-email --dns-provider X --use-wildcard
-      * Auto-CNAME:             --base-domain --acme-email --dns-provider X
-
-    --dns-provider values: cloudflare_token | cloudflare_global_key | route53 |
-    digitalocean | gandi | ovh | hetzner | linode | godaddy | namecheap
+    Run `enroll` first. Afterwards the orchestrator pushes changes over NATS, and
+    this only runs again on a reinstall.
     """
+    settings = AgentConfig.load()
+    proxy = ProxySettings.load(settings.sdk.data_dir)
+    if proxy is None:
+        output.error("This server has not been enrolled, so it has not been told which domain it serves.")
+        output.info("  Claim it first:  dooservice-agent enroll --token <token>")
+        sys.exit(ExitCode.USAGE_ERROR)
+
+    if not proxy.base_domain:
+        output.warn("The orchestrator has no platform domain configured; starting without TLS.")
+
+    server_ip = await resolve_server_ip(settings.server_ip)
+
     async with open_sdk() as sdk:
-        try:
-            proxy_config = await sdk.bootstrap.configure(
-                base_domain       = base_domain,
-                acme_email        = acme_email,
-                use_wildcard      = use_wildcard,
-                staging           = staging,
-                dashboard_enabled = dashboard,
-                dashboard_domain  = dashboard_domain,
-                dns_provider_kind = dns_provider,
-                server_ip         = server_ip,
-            )
-        except ValueError as error:
-            output.error(str(error))
-            sys.exit(ExitCode.USAGE_ERROR)
+        proxy_config = await sdk.bootstrap.configure(
+            base_domain       = proxy.base_domain,
+            secondary_domains = proxy.secondary_domains,
+            acme_email        = proxy.acme_email,
+            staging           = proxy.staging,
+            dashboard_enabled = proxy.dashboard_enabled,
+            dashboard_domain  = proxy.dashboard_domain,
+            server_ip         = server_ip,
+        )
 
     output.success(f"Proxy configured for '{proxy_config.base_domain}'.")
     if proxy_config.tls.enabled:
-        if proxy_config.tls.use_wildcard and proxy_config.tls.dns_provider:
-            mode = "DNS-01 wildcard"
-        elif proxy_config.tls.dns_provider:
-            mode = "HTTP-01 + auto-CNAME"
-        else:
-            mode = "HTTP-01 (manual DNS)"
         suffix = ", staging" if proxy_config.tls.staging else ""
-        output.info(f"  TLS: {mode} ({proxy_config.tls.acme_email}{suffix})")
+        output.info(f"  TLS: HTTP-01 ({proxy_config.tls.acme_email}{suffix})")
     else:
         output.info("  TLS: disabled (HTTP only)")
     output.info("  Run 'bootstrap start' to bring up the full stack.")

@@ -30,6 +30,7 @@ log = logging.getLogger(__name__)
 ENROLL_PATH = "/api/v2/agents/enroll"
 ENROLL_TIMEOUT_SECONDS = 30
 STATE_FILENAME = "enrollment.json"
+PROXY_FILENAME = "proxy.json"
 CREDS_FILENAME = "nats.creds"
 
 
@@ -57,11 +58,49 @@ class EnrollmentState(msgspec.Struct):
         self.path_for(data_dir).write_bytes(msgspec.json.encode(self))
 
 
+class ProxySettings(msgspec.Struct):
+    """The domain this server serves, as the orchestrator handed it over.
+
+    Kept on disk so `bootstrap configure` — which runs minutes later in the
+    installer, and again on any later reconfigure — has something to read. This is
+    the cold start: the machine has no NATS identity yet when it asks, and its proxy
+    needs a hostname before it can ask for a certificate.
+
+    There is no credential in here. The orchestrator holds the DNS token and has
+    already created the record, so the proxy answers an HTTP-01 challenge with
+    nothing to authenticate.
+    """
+
+    base_domain: str = ""
+    secondary_domains: list[str] = msgspec.field(default_factory=list)
+    acme_email: str = ""
+    staging: bool = False
+    dashboard_enabled: bool = False
+    dashboard_domain: str = ""
+
+    @classmethod
+    def path_for(cls, data_dir: Path) -> Path:
+        return data_dir / PROXY_FILENAME
+
+    @classmethod
+    def load(cls, data_dir: Path) -> ProxySettings | None:
+        path = cls.path_for(data_dir)
+        if not path.exists():
+            return None
+        return msgspec.json.decode(path.read_bytes(), type=cls)
+
+    def save(self, data_dir: Path) -> None:
+        data_dir.mkdir(parents=True, exist_ok=True)
+        self.path_for(data_dir).write_bytes(msgspec.json.encode(self))
+
+
 class Enrolled(msgspec.Struct):
-    """The answer to an enrollment: who this agent is, and how it talks to NATS."""
+    """The answer to an enrollment: who this agent is, how it talks to NATS, and
+    what domain it serves."""
 
     state: EnrollmentState
     nats_creds: str | None = None
+    proxy: ProxySettings | None = None
 
 
 class EnrollmentClient:
@@ -101,6 +140,7 @@ class EnrollmentClient:
                     enrolled_at=datetime.now(UTC).isoformat(),
                 ),
                 nats_creds=body.get("nats_creds"),
+                proxy=msgspec.convert(body["proxy"], ProxySettings) if body.get("proxy") else None,
             )
         detail = self.describe(response)
         match response.status_code:
@@ -139,6 +179,10 @@ async def claim(
     if answer.nats_creds:
         credentials.write(data_dir / CREDS_FILENAME, answer.nats_creds)
         log.info("Received NATS credentials, stored at %s", data_dir / CREDS_FILENAME)
+
+    if answer.proxy is not None:
+        answer.proxy.save(data_dir)
+        log.info("This server serves %s", answer.proxy.base_domain)
 
     answer.state.save(data_dir)
     log.info("Agent %s enrolled with organization %s", agent_id, answer.state.org_id)

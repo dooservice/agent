@@ -21,6 +21,7 @@ from dooservice_sdk.jobs.dispatcher import WorkflowDispatcher
 
 from ..config import AgentConfig
 from ..credentials import refresh_if_needed
+from ..network import resolve_server_ip
 from .scheduler import BackupScheduler
 
 log = logging.getLogger(__name__)
@@ -132,12 +133,18 @@ async def serve(config: AgentConfig, agent_id: str) -> None:
     if creds_path:
         log.info("Using issued NATS credentials at %s", creds)
 
+    # The domain this server answers on used to be reported here, read out of the
+    # local config. It arrives from the orchestrator now, so what goes up is the one
+    # thing only this machine knows: where to point the records at it.
+    server_ip = await resolve_server_ip(config.server_ip)
+    if server_ip:
+        log.info("Reporting this server's address as %s", server_ip)
+
     transport = AgentTransport(
         nats_url=config.nats_url,
         agent_id=agent_id,
         region=config.region,
-        base_domain=config.sdk.proxy.base_domain,
-        secondary_domains=config.sdk.proxy.secondary_domains,
+        server_ip=server_ip,
         creds_path=creds_path,
         inbox_prefix=agent_inbox_prefix(agent_id) if creds_path else "",
     )

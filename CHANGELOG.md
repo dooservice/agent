@@ -2,6 +2,42 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.32.0] — 2026-08-26
+
+### Changed
+- **This server no longer holds DNS credentials, or decides its own domain.** Both
+  moved to the orchestrator. `[sdk.dns]` is gone from `agent.toml` entirely, and
+  `[sdk.proxy]` with it; the installer stops asking for a base domain, an ACME email
+  or a provider token. What that removes is a Cloudflare token in plaintext in the
+  config file, in the agent's own database, and in the Traefik container's
+  environment — on a machine its customer administers.
+
+  The orchestrator hands the domain over when the server is claimed, and the agent
+  keeps it in `{data_dir}/proxy.json` so `bootstrap configure` has something to read.
+  Afterwards it arrives over NATS as `proxy.configure`. Certificates come from HTTP-01,
+  which needs the record to exist and nothing else — and the orchestrator creates it
+  before this server is ever asked to serve the name.
+
+  `bootstrap configure` loses `--base-domain`, `--acme-email`, `--dns-provider` and
+  `--use-wildcard`: there is nothing left for them to set. `install.sh` loses
+  `--domain`, `--acme-email` and `--dns-provider`, along with the whole DNS
+  questionnaire.
+
+- **The heartbeat reports this server's address instead of its domain.** The domain was
+  something this machine asserted; the address is something only it can see. `server_ip`
+  is detected on each start and can be set in `agent.toml` when the detected one is not
+  how the world reaches this server.
+
+### Upgrading
+Existing servers keep working. An old `agent.toml` still loads: unknown keys are
+skipped rather than rejected, so `[sdk.dns]` is dropped outright and what remains of
+`[sdk.proxy]` is parsed and never consulted again. Delete both — deleting `[sdk.dns]`
+is what actually takes the token off the disk.
+
+Then run `dooservice-agent enroll --force`, or `platform-domain` from the orchestrator,
+to receive the platform domain. Until one of those happens the server keeps serving the
+domain already in its database.
+
 ## [1.31.2] — 2026-08-21
 
 ### Fixed

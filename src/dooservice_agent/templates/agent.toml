@@ -17,6 +17,10 @@ agent_id = ""
 # The token comes from the dashboard, is single use, and is never stored here.
 orchestrator_url = ""
 
+# The address DNS records for this server point at. Detected on each start when
+# empty; set it when the detected one is not how the world reaches this server.
+server_ip = ""
+
 [sdk]
 # All subpaths derive from data_dir:
 #   {data_dir}/agent.db     {data_dir}/pgdog
@@ -24,7 +28,7 @@ orchestrator_url = ""
 data_dir           = "/var/lib/dooservice"
 debug              = false
 capture_api_secret = ""
-capture_hostname   = ""   # subdomain for the capture service: <hostname>.<base_domain>. Defaults to OS hostname if empty.
+capture_hostname   = ""   # capture's subdomain under the platform domain. Defaults to OS hostname if empty.
 
 # ── PostgreSQL ─────────────────────────────────────────────────────────────────
 # Tune based on available RAM:
@@ -65,33 +69,17 @@ checkout_timeout  = 10000
 idle_timeout      = 300000
 server_lifetime   = 3600000
 
-# Proxy, DNS and S3 below seed this agent's database the first time it boots, and
-# are not read again. After that they are what the agent stores — a server an
-# organization owns is configured from the dashboard, and this file is only where it
-# started. Editing it later on a running agent changes nothing.
+# The domain this server serves is not set here, and neither are DNS credentials.
+# Both moved to the orchestrator: it holds one domain for the whole platform, names
+# every server under it, and creates the records itself with a provider token that
+# never leaves its own machine. This agent is told its domain when it enrols, and
+# again over NATS whenever it changes.
 #
-# On a shared pool machine, which the platform operates, this file is the only place
-# these are set: the dashboard does not offer them, because one tenant changing them
-# would be changing them for every other tenant on the same server.
-
-# ── Proxy / Traefik ────────────────────────────────────────────────────────────
-[sdk.proxy]
-base_domain       = ""
-server_ip         = ""
-acme_email        = ""
-dns_provider      = ""
-acme_staging      = false
-acme_use_wildcard = false
-dashboard_enabled = false
-dashboard_domain  = ""
-
-# ── DNS provider credentials ───────────────────────────────────────────────────
-[sdk.dns]
-cloudflare_api_token = ""
-# cloudflare_email      = ""
-# cloudflare_global_key = ""
-# hetzner_api_key       = ""
-# digitalocean_api_token = ""
+# What that removed: a Cloudflare token sitting in plaintext in this file, in the
+# agent's own database, and in the Traefik container's environment — on hardware its
+# customer administers. Certificates come from HTTP-01 now, which needs the record to
+# exist and nothing else, and the orchestrator creates it before this server is asked
+# to serve the name.
 
 # ── S3 backups (leave empty to keep backups local) ─────────────────────────────
 [sdk.s3]
