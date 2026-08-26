@@ -2,6 +2,17 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.34.1] — 2026-08-26
+
+### Changed
+- **Los backups nuevos se guardan bajo la organización a la que pertenece el servidor**
+  (core 1.26.0). Este lado manda el proyecto y el origen; la ruta la compone el
+  orchestrator, que es quien sabe de quién es este servidor. Lo ya subido no se mueve y
+  se sigue descargando igual.
+
+- El nombre del fichero pasa a ser `20260826T143000Z-scheduled-full.zip`: ordenable, y
+  con el origen a la vista sin tener que cruzarlo con la base.
+
 ## [1.34.0] — 2026-08-26
 
 ### Changed
