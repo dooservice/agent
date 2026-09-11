@@ -2,6 +2,24 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.35.0] — 2026-09-11
+
+### Added
+- **El agente lleva consolas de terminal** (core 1.27.0). El daemon construye el gestor
+  de consolas en cuanto conecta a NATS, lo pasa al dispatcher para que `console.open` y
+  `console.close` lleguen a él, y cierra las sesiones vivas al apagarse, con motivo,
+  para que ninguna fila de auditoría del orchestrator se quede abierta.
+
+- **El heartbeat anuncia `console/1`**, pero solo si el JWT con el que conectó le
+  permite los sujetos de consola. Unas credenciales antiguas no los llevan, y la
+  conexión conserva el JWT con el que se autenticó hasta que reconecta: tras recibir
+  credenciales nuevas del orchestrator hace falta reiniciar el agente para que la
+  consola aparezca.
+
+### Fixed
+- **Una consulta lenta dejaba al servidor sin responder a las demás** (core 1.27.0).
+  Cada consulta síncrona se atiende ahora en su propia tarea.
+
 ## [1.34.3] — 2026-08-26
 
 ### Fixed
