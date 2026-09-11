@@ -17,6 +17,7 @@ import psutil
 from dooservice_db_agent.repositories import BackupRepository
 from dooservice_models import BackupStatus
 from dooservice_sdk import DooServiceSDK
+from dooservice_sdk.console import CAPABILITY as CONSOLE_CAPABILITY, ConsoleManager
 from dooservice_sdk.jobs.dispatcher import WorkflowDispatcher
 
 from ..config import AgentConfig
@@ -49,10 +50,21 @@ class HeartbeatSender:
                     disk_used_gb=disk_used,
                     disk_total_gb=disk_total,
                     usage=await self.collect_usage(),
+                    capabilities=self.capabilities(),
                 )
             except Exception:
                 log.exception("Failed to send heartbeat")
             await asyncio.sleep(self.interval)
+
+    def capabilities(self) -> list[str]:
+        """What this agent can do beyond the baseline, judged by the live connection.
+
+        A console needs grants on subjects older credentials do not carry, and the
+        connection keeps the JWT it authenticated with until it next reconnects.
+        Advertising one without the grants would offer the dashboard a tab that opens
+        and never draws.
+        """
+        return [CONSOLE_CAPABILITY] if self.transport.can_serve_consoles() else []
 
     async def collect_usage(self) -> list[EnvironmentUsage]:
         """What the platform bills from. Reported on the heartbeat rather than asked
@@ -162,7 +174,9 @@ async def serve(config: AgentConfig, agent_id: str) -> None:
 
     async with sdk, scheduler:
         await transport.connect()
-        dispatcher = WorkflowDispatcher(sdk, scheduler)
+        assert transport.nc is not None
+        consoles   = ConsoleManager(agent_id, transport.nc, sdk.docker)
+        dispatcher = WorkflowDispatcher(sdk, scheduler, consoles)
 
         background_tasks: set[asyncio.Task] = set()
 
@@ -190,4 +204,5 @@ async def serve(config: AgentConfig, agent_id: str) -> None:
             pass
         finally:
             heartbeat_task.cancel()
+            await consoles.shutdown()
             await transport.close()
