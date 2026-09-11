@@ -2,6 +2,21 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.36.0] — 2026-09-11
+
+### Added
+- **Consolas operator: terminal, Claude Code y opencode** (core 1.28.0). El daemon pasa
+  al gestor de consolas el directorio de sus sockets y el descargador de imágenes
+  operator, que en segundo plano trae la imagen de cada versión de Odoo con entornos de
+  desarrollo en el servidor y la refresca cada seis horas.
+
+- **El heartbeat anuncia `operator/{versión}`** por cada imagen operator presente,
+  además de `console/1`: una consola en operator no se ofrece hasta que su imagen está.
+
+- **Al arrancar limpia lo que dejó una ejecución anterior**: quita los operator y sus
+  redes que siguieran vivos y recupera y sanea sus copias de trabajo antes de atender
+  nada.
+
 ## [1.35.0] — 2026-09-11
 
 ### Added
