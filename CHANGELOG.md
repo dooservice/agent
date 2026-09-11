@@ -2,6 +2,16 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.37.0] — 2026-09-11
+
+### Removed
+- **La consola `odoo`** (core 1.29.0). El agente ya no abre shells dentro del contenedor
+  que sirve un entorno; toda consola corre en su contenedor operator.
+
+### Fixed
+- **opencode no arrancaba en la consola** (core 1.29.0): `/tmp` del operator se monta
+  ahora con `exec`, donde opencode desempaqueta y carga su biblioteca nativa.
+
 ## [1.36.0] — 2026-09-11
 
 ### Added
