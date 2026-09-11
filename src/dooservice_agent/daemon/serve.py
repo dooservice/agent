@@ -14,10 +14,10 @@ from dooservice_transport.protocol.messages import EnvironmentUsage, JobSubmit
 from dooservice_transport.subjects import agent_inbox_prefix
 import psutil
 
-from dooservice_db_agent.repositories import BackupRepository
-from dooservice_models import BackupStatus
+from dooservice_db_agent.repositories import BackupRepository, EnvironmentRepository
+from dooservice_models import BackupStatus, EnvironmentMode, LifecycleState
 from dooservice_sdk import DooServiceSDK
-from dooservice_sdk.console import CAPABILITY as CONSOLE_CAPABILITY, ConsoleManager
+from dooservice_sdk.console import ConsoleManager, OperatorImages
 from dooservice_sdk.jobs.dispatcher import WorkflowDispatcher
 
 from ..config import AgentConfig
@@ -29,10 +29,13 @@ log = logging.getLogger(__name__)
 
 
 class HeartbeatSender:
-    def __init__(self, transport: AgentTransport, interval: int, sdk: DooServiceSDK) -> None:
+    def __init__(
+        self, transport: AgentTransport, interval: int, sdk: DooServiceSDK, consoles: ConsoleManager,
+    ) -> None:
         self.transport  = transport
         self.interval   = interval
         self.sdk        = sdk
+        self.consoles   = consoles
         self.start_time = time.monotonic()
 
     async def run(self) -> None:
@@ -63,8 +66,11 @@ class HeartbeatSender:
         connection keeps the JWT it authenticated with until it next reconnects.
         Advertising one without the grants would offer the dashboard a tab that opens
         and never draws.
+
+        Operator consoles are announced per Odoo version, and only once that version's
+        image is on this server: the first one would otherwise sit through the pull.
         """
-        return [CONSOLE_CAPABILITY] if self.transport.can_serve_consoles() else []
+        return self.consoles.capabilities() if self.transport.can_serve_consoles() else []
 
     async def collect_usage(self) -> list[EnvironmentUsage]:
         """What the platform bills from. Reported on the heartbeat rather than asked
@@ -108,6 +114,16 @@ class HeartbeatSender:
         except Exception:
             log.exception("Failed to collect system metrics for heartbeat")
         return uptime_seconds, last_backup_at, last_backup_ok, cpu_percent, mem_percent, mem_used_gb, mem_total_gb, disk_used_gb, disk_total_gb
+
+
+async def development_versions() -> set[str]:
+    """The Odoo versions of this server's live development environments: the only ones
+    operator consoles open on."""
+    return {
+        environment.odoo_version
+        for environment in await EnvironmentRepository.list_all()
+        if environment.mode == EnvironmentMode.DEVELOPMENT and environment.lifecycle_state == LifecycleState.ACTIVE
+    }
 
 
 def run(config_path: Path | None = None) -> None:
@@ -170,13 +186,15 @@ async def serve(config: AgentConfig, agent_id: str) -> None:
         inbox_prefix=agent_inbox_prefix(agent_id) if creds_path else "",
     )
     scheduler = BackupScheduler(sdk, max_concurrent=config.max_concurrent_backups)
-    sender    = HeartbeatSender(transport, config.heartbeat_interval, sdk)
 
     async with sdk, scheduler:
         await transport.connect()
         assert transport.nc is not None
-        consoles   = ConsoleManager(agent_id, transport.nc, sdk.docker)
+        images     = OperatorImages(sdk.docker, development_versions)
+        consoles   = ConsoleManager(agent_id, transport.nc, sdk.docker, config.sdk.consoles_dir, images)
+        await consoles.recover()
         dispatcher = WorkflowDispatcher(sdk, scheduler, consoles)
+        sender     = HeartbeatSender(transport, config.heartbeat_interval, sdk, consoles)
 
         background_tasks: set[asyncio.Task] = set()
 
@@ -198,11 +216,13 @@ async def serve(config: AgentConfig, agent_id: str) -> None:
         )
 
         heartbeat_task = asyncio.create_task(sender.run())
+        images_task    = asyncio.create_task(images.run())
         try:
             await asyncio.Event().wait()
         except (asyncio.CancelledError, KeyboardInterrupt):
             pass
         finally:
             heartbeat_task.cancel()
+            images_task.cancel()
             await consoles.shutdown()
             await transport.close()
