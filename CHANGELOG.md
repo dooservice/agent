@@ -2,6 +2,16 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.42.0] — 2026-09-15
+
+### Added
+- **Casos de implementación y perfil de empresa** (core 1.34.0): el agente pasa a cada turno
+  el agente del caso (`implementer`) y el perfil de empresa, publica el plan de configuración
+  que propone el runner y atiende `ai.profile.discover`, que arranca el runner en modo perfil
+  con el rol de solo lectura del entorno. Necesita la imagen
+  `ghcr.io/dooservice/dooservice-case-runner:1` en su versión 1.1.0: en un servidor que ya
+  tenía la anterior hay que actualizarla con `docker pull`.
+
 ## [1.41.0] — 2026-09-15
 
 ### Added
