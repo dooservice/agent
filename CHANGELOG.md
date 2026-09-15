@@ -2,6 +2,13 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.39.0] — 2026-09-15
+
+### Changed
+- **Claude Code y opencode abren también en entornos sin repositorio** (core 1.31.0),
+  en modo configuración. El operator de esos entornos monta los addons vacíos y de solo
+  lectura, así que no se puede instalar código que el entorno no tiene.
+
 ## [1.38.0] — 2026-09-15
 
 ### Changed
