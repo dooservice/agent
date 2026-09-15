@@ -17,6 +17,7 @@ import psutil
 from dooservice_db_agent.repositories import BackupRepository, EnvironmentRepository
 from dooservice_models import BackupStatus, EnvironmentMode, LifecycleState
 from dooservice_sdk import DooServiceSDK
+from dooservice_sdk.ai import CaseManager, ReadOnlyRole
 from dooservice_sdk.console import ConsoleManager, OperatorImages
 from dooservice_sdk.jobs.dispatcher import WorkflowDispatcher
 
@@ -30,12 +31,18 @@ log = logging.getLogger(__name__)
 
 class HeartbeatSender:
     def __init__(
-        self, transport: AgentTransport, interval: int, sdk: DooServiceSDK, consoles: ConsoleManager,
+        self,
+        transport: AgentTransport,
+        interval:  int,
+        sdk:       DooServiceSDK,
+        consoles:  ConsoleManager,
+        cases:     CaseManager,
     ) -> None:
         self.transport  = transport
         self.interval   = interval
         self.sdk        = sdk
         self.consoles   = consoles
+        self.cases      = cases
         self.start_time = time.monotonic()
 
     async def run(self) -> None:
@@ -69,8 +76,13 @@ class HeartbeatSender:
 
         Operator consoles are announced per Odoo version, and only once that version's
         image is on this server: the first one would otherwise sit through the pull.
+
+        AI cases are judged the same way, on their own subjects.
         """
-        return self.consoles.capabilities() if self.transport.can_serve_consoles() else []
+        capabilities = self.consoles.capabilities() if self.transport.can_serve_consoles() else []
+        if self.transport.can_serve_cases():
+            capabilities += self.cases.capabilities()
+        return capabilities
 
     async def collect_usage(self) -> list[EnvironmentUsage]:
         """What the platform bills from. Reported on the heartbeat rather than asked
@@ -193,8 +205,14 @@ async def serve(config: AgentConfig, agent_id: str) -> None:
         images     = OperatorImages(sdk.docker, development_versions)
         consoles   = ConsoleManager(agent_id, transport.nc, sdk.docker, config.sdk.consoles_dir, images)
         await consoles.recover()
-        dispatcher = WorkflowDispatcher(sdk, scheduler, consoles)
-        sender     = HeartbeatSender(transport, config.heartbeat_interval, sdk, consoles)
+        cases      = CaseManager(
+            agent_id, transport.nc, sdk.docker, config.sdk.cases_dir, ReadOnlyRole(sdk.docker, sdk.pgdog),
+        )
+        await cases.recover()
+        if transport.can_serve_cases():
+            await cases.listen()
+        dispatcher = WorkflowDispatcher(sdk, scheduler, consoles, cases)
+        sender     = HeartbeatSender(transport, config.heartbeat_interval, sdk, consoles, cases)
 
         background_tasks: set[asyncio.Task] = set()
 
@@ -225,4 +243,5 @@ async def serve(config: AgentConfig, agent_id: str) -> None:
             heartbeat_task.cancel()
             images_task.cancel()
             await consoles.shutdown()
+            await cases.shutdown()
             await transport.close()
