@@ -2,6 +2,16 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.41.0] — 2026-09-15
+
+### Added
+- **Casos de IA de solo lectura** (core 1.33.0): el agente responde preguntas de negocio
+  sobre producción y desarrollo con un runner endurecido por pregunta, con Anthropic u
+  OpenAI según el caso. Anuncia `ai-case/1` solo si su conexión NATS tiene los subjects de
+  casos, y al arrancar limpia los runners que dejó una ejecución anterior. Hace falta la
+  imagen `ghcr.io/dooservice/dooservice-case-runner:1` en el servidor; si no está, la
+  descarga la primera vez.
+
 ## [1.40.0] — 2026-09-15
 
 ### Added
