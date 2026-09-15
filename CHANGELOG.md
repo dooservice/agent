@@ -2,6 +2,18 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.38.0] — 2026-09-15
+
+### Changed
+- **Límite de memoria de Odoo en megabytes exactos** (core 1.30.0), no redondeado a
+  gigabytes enteros: es lo mismo que reserva el orchestrator, y en un servidor pequeño
+  deja caber un entorno de desarrollo junto a una producción. Aplica a los contenedores
+  creados o reconstruidos desde esta versión.
+
+### Fixed
+- **Un clon ya no copia los workers del entorno de origen** (core 1.30.0): usa los que
+  manda el orchestrator.
+
 ## [1.37.0] — 2026-09-11
 
 ### Removed
