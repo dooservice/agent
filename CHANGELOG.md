@@ -2,6 +2,12 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.40.0] — 2026-09-15
+
+### Added
+- **La IA de la consola responde en el idioma del usuario** (core 1.32.0): el agente pasa
+  al contenedor operator el idioma con el que se abrió la consola.
+
 ## [1.39.0] — 2026-09-15
 
 ### Changed
