@@ -2,6 +2,16 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.43.1] — 2026-09-16
+
+### Fixed
+- **`--name` en el instalador ya decide el nombre del servidor.** El alta ocurre antes de
+  escribir la configuración, así que el nombre no llegaba a ella y el servidor se reclamaba
+  con el `hostname`: quedaba dado de alta con un nombre y corriendo con otro, con unas
+  credenciales NATS que rechazaban todas sus suscripciones y el servicio reiniciándose en
+  bucle. El instalador pasa ahora el nombre al alta, y `dooservice-agent enroll` acepta
+  `--name` para reclamar un servidor a mano con el nombre correcto.
+
 ## [1.43.0] — 2026-09-16
 
 ### Added

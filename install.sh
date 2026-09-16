@@ -219,8 +219,12 @@ enrol() {
 
     AGENT_ID="${AGENT_ID:-$(hostname)}"
 
+    # The name goes with the token: the claim decides the identity this server is
+    # known by, and the credentials issued for it. Leaving it for the config file,
+    # written further down, claimed the server under its hostname and then ran it
+    # under another name, with credentials that refused every subject.
     "${INSTALL_DIR}/${BINARY_NAME}" enroll \
-        --token "${TOKEN}" --orchestrator "${ORCHESTRATOR_URL}" \
+        --token "${TOKEN}" --orchestrator "${ORCHESTRATOR_URL}" --name "${AGENT_ID}" \
         || error "Enrollment failed. Issue a fresh token, then run:
     ${BINARY_NAME} enroll --token <token> --orchestrator ${ORCHESTRATOR_URL}"
 

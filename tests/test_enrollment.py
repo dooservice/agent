@@ -2,11 +2,14 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import socket
 import stat
 
 import httpx
 import pytest
 
+from dooservice_agent.cli.commands.enroll import identity
+from dooservice_agent.config import AgentConfig
 from dooservice_agent.enrollment import EnrollmentClient, EnrollmentState, ProxySettings, claim
 from dooservice_agent.errors import (
     AgentAlreadyOwnedError,
@@ -212,3 +215,28 @@ async def test_nothing_the_orchestrator_sends_is_a_dns_credential(tmp_path: Path
     assert "token" not in written
     assert "cloudflare" not in written
     assert "api_key" not in written
+
+
+class TestTheNameItIsClaimedUnder:
+    """The claim decides the identity, and the credentials are issued for it.
+
+    Claiming under the hostname while the daemon runs under another name is not a
+    cosmetic mismatch: the credentials name the subjects of the server that was
+    claimed, so the agent connects and is refused every subscription.
+    """
+
+    def test_the_name_given_wins(self) -> None:
+        assert identity("northwind-vpn", AgentConfig(agent_id="from-config")) == "northwind-vpn"
+
+    def test_without_one_the_config_decides(self) -> None:
+        assert identity("  ", AgentConfig(agent_id="from-config")) == "from-config"
+
+    def test_with_neither_it_is_the_hostname(self) -> None:
+        assert identity("", AgentConfig()) == socket.gethostname()
+
+    def test_the_installer_hands_the_name_to_the_claim(self) -> None:
+        """Otherwise --name only reaches the config file, written after the claim."""
+        installer = (Path(__file__).resolve().parents[1] / "install.sh").read_text()
+        claim = installer[installer.index("BINARY_NAME}\" enroll"):][:400]
+
+        assert "--name" in claim.splitlines()[1]
