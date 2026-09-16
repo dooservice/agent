@@ -2,6 +2,14 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.43.0] — 2026-09-16
+
+### Added
+- **Certificado en servidores sin puertos abiertos** (core 1.35.0): el agente genera su
+  clave privada, que no sale de la máquina, entrega una CSR al orchestrator y sirve el
+  certificado que le devuelve. Traefik lo recoge de un directorio vigilado, así que la
+  renovación no corta ninguna conexión. Necesita `openssl`, que Ubuntu ya trae.
+
 ## [1.42.0] — 2026-09-15
 
 ### Added
