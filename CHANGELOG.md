@@ -2,6 +2,15 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.44.0] — 2026-09-16
+
+### Added
+- **Ensaya y aplica conjuntos de cambios** (core 1.36.0). Atiende `ai.changeset.rehearse`
+  y `ai.changeset.apply`: ejecuta los pasos de un plan con el ORM de Odoo en un contenedor
+  de un solo uso junto al entorno, nunca ensaya en producción y, al aplicar, hace copia de
+  seguridad, comprueba que producción no cambió desde el ensayo y restaura la copia si un
+  paso falla.
+
 ## [1.43.1] — 2026-09-16
 
 ### Fixed
