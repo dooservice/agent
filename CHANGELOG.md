@@ -2,6 +2,17 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.45.0] — 2026-09-16
+
+### Removed
+- **El agente implementador de IA** (core 1.37.0). El agente deja de atender casos y
+  conjuntos de cambios y ya no se suscribe a sus temas NATS. La consola con Claude Code y
+  opencode no cambia.
+
+### Changed
+- **Al arrancar borra lo que dejaron los casos** en el servidor: sus conversaciones y la
+  tabla que devolvía los datos personales reales a los marcadores. Nada los usa ya.
+
 ## [1.44.1] — 2026-09-16
 
 ### Fixed
