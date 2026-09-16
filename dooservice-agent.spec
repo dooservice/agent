@@ -1,5 +1,11 @@
 # -*- mode: python ; coding: utf-8 -*-
 
+import os
+
+import dooservice_sdk
+
+SDK_DIR = os.path.dirname(dooservice_sdk.__file__)
+
 a = Analysis(
     ['src/dooservice_agent/__main__.py'],
     pathex=[],
@@ -8,6 +14,10 @@ a = Analysis(
         (
             'src/dooservice_agent/templates',
             'dooservice_agent/templates',
+        ),
+        (
+            os.path.join(SDK_DIR, 'changesets', 'odoo_steps.py'),
+            'dooservice_sdk/changesets',
         ),
     ],
     hiddenimports=[

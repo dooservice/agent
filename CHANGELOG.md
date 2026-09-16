@@ -2,6 +2,14 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.44.1] — 2026-09-16
+
+### Fixed
+- **Ensayar y aplicar funcionan desde el binario.** El script que ejecuta los pasos dentro
+  de Odoo no se importa, se lee del disco, y PyInstaller solo empaqueta lo importado: el
+  binario no lo llevaba y todo ensayo fallaba con `No such file or directory`. Ahora va en
+  el spec como dato. Incluye core 1.36.1.
+
 ## [1.44.0] — 2026-09-16
 
 ### Added
