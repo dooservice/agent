@@ -102,7 +102,7 @@ async def rebuild() -> None:
 async def status() -> None:
     """Show the status of all infrastructure services."""
     async with open_sdk() as sdk:
-        pg_status, pgdog_status, proxy_status, capture_status = await sdk.bootstrap.status()
+        pg_status, pgdog_status, proxy_status = await sdk.bootstrap.status()
 
     table = output.table(["Service", "Status", "Container ID"])
     for svc in (pg_status, pgdog_status):
@@ -113,11 +113,5 @@ async def status() -> None:
     proxy_state     = "[green]running[/green]" if proxy_status.running else "[red]stopped[/red]"
     proxy_container = proxy_status.container_id[:12] if proxy_status.container_id else "-"
     table.add_row("traefik", proxy_state, proxy_container)
-
-    capture_state     = "[green]running[/green]" if capture_status.running else "[red]stopped[/red]"
-    capture_container = capture_status.container_id[:12] if capture_status.container_id else "-"
-    capture_domain    = sdk.bootstrap.capture.domain
-    capture_label     = f"capture ({capture_domain})" if capture_domain else "capture"
-    table.add_row(capture_label, capture_state, capture_container)
 
     output.render(table)

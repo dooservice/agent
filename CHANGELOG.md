@@ -2,6 +2,14 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.48.0] — 2026-09-18
+
+### Removed
+- **El servicio de capturas** (core 1.39.0): corría en todos los servidores, respondía en
+  el subdominio de la máquina y sostenía un certificado para él, y nadie le pedía nunca una
+  captura. Al actualizar, el agente lo retira de la máquina; el orchestrator retira el
+  registro DNS que lo apuntaba. `dooservice bootstrap status` ya no lo lista.
+
 ## [1.47.0] — 2026-09-17
 
 ### Changed

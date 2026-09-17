@@ -30,11 +30,8 @@ orchestrator_url = "https://app.example.com"
 server_ip = ""
 
 [sdk]
-data_dir           = "/var/lib/dooservice"
-debug              = false
-capture_api_secret = "CHANGE_ME"
-# capture_hostname is set from agent_id at startup — the orchestrator publishes the
-# record under that name, so this is not a choice this machine gets to make.
+data_dir = "/var/lib/dooservice"
+debug    = false
 
 # ── PostgreSQL ─────────────────────────────────────────────────────────────────
 [sdk.postgres]
