@@ -2,6 +2,15 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.46.1] — 2026-09-17
+
+### Fixed
+- **Los entornos de Odoo 20 respondían 502** (core 1.38.1): Odoo 20 escucha por defecto
+  solo dentro de su contenedor, así que el proxy no lo alcanzaba. Los entornos existentes
+  lo reciben al reconstruirse; los nuevos, desde que nacen.
+- El healthcheck del contenedor ya no pregunta a `localhost`, que daba `healthy` aunque el
+  entorno fuera inalcanzable.
+
 ## [1.46.0] — 2026-09-17
 
 ### Fixed
