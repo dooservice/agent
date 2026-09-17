@@ -2,6 +2,19 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.47.0] — 2026-09-17
+
+### Changed
+- **El instalador ya no pregunta cuando no hay nadie a quien preguntar.** Una máquina
+  recién creada ejecuta `install.sh` desde cloud-init, antes de que nadie entre por SSH:
+  ahí no hay terminal, y cada pregunta sin responder abortaba la instalación con un
+  `/dev/tty: No such device or address`. Ahora, sin terminal, vale el valor por defecto
+  —la IP la detecta él mismo, como siempre— y una pregunta que no lo tiene se convierte en
+  un error claro diciendo qué opción falta. Con terminal no cambia nada.
+
+### Removed
+- `ask_secret` y `confirm`, que no los llamaba nadie.
+
 ## [1.46.1] — 2026-09-17
 
 ### Fixed

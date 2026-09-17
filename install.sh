@@ -46,22 +46,21 @@ step()    { echo -e "\n${BOLD}── $* ──${RESET}"; }
 
 # Read from the terminal, not stdin: the whole script arrives on stdin when it is
 # piped from curl, so a plain `read` would swallow the rest of itself.
+#
+# A machine that has just been created has no terminal at all — the installer runs
+# from cloud-init, before anybody logs in — so there is nobody to ask: the default
+# stands, and a question without one is a missing option rather than a prompt into
+# the void. Opening the terminal is the test, not looking at it: the device file is
+# there on a machine nobody is logged into, and only opening it fails.
 ask() {
     local prompt="$1" var="$2" default="${3:-}" value
+    if ! : 2>/dev/null </dev/tty; then
+        [ -n "${default}" ] || error "No terminal to ask for ${prompt}. Pass it as an option."
+        printf -v "$var" '%s' "${default}"
+        return
+    fi
     read -rp "$(echo -e "${CYAN}${prompt}${default:+ [${default}]}: ${RESET}")" value </dev/tty
     printf -v "$var" '%s' "${value:-$default}"
-}
-
-ask_secret() {
-    local prompt="$1" var="$2" value
-    read -rsp "$(echo -e "${CYAN}${prompt}: ${RESET}")" value </dev/tty; echo
-    printf -v "$var" '%s' "$value"
-}
-
-confirm() {
-    local answer
-    read -rp "$(echo -e "${CYAN}$1 [y/N]: ${RESET}")" answer </dev/tty
-    [[ "${answer,,}" == y || "${answer,,}" == yes ]]
 }
 
 # ══════════════════════════════════════════════════════════════════════════════
