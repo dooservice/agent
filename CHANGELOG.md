@@ -2,6 +2,18 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.46.0] — 2026-09-17
+
+### Fixed
+- **El filtro de base de datos de los entornos** (core 1.38.0): el `odoo.conf` lo escribía
+  con un nombre que Odoo no reconoce. Los entornos que ya existen lo reciben al
+  reconstruirse; los nuevos, desde el primer arranque.
+
+### Added
+- **Odoo 20.** No hizo falta cambiar nada aquí: la versión ya era una cadena libre. El
+  servidor descarga `dooservice-odoo:20.0` y `dooservice-operator:20.0` al crear el primer
+  entorno de esa versión.
+
 ## [1.45.0] — 2026-09-16
 
 ### Removed
