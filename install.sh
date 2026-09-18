@@ -68,7 +68,7 @@ ask() {
 # Arguments
 # ══════════════════════════════════════════════════════════════════════════════
 TOKEN=""; ORCHESTRATOR_URL=""; NATS_URL=""; AGENT_ID=""; REGION=""
-SERVER_IP=""; PRIVATE=""
+SERVER_IP=""; PRIVATE=""; UNINSTALL=""; PURGE=""
 
 usage() {
     cat <<USAGE
@@ -84,6 +84,10 @@ Usage: install.sh [options]
                        it has on that network, not the public one, and its instances
                        are reachable from there and nowhere else
   --agent-version V    Install a specific version instead of the latest
+  --uninstall          Remove the agent from this machine: the service, the binary and
+                       the shared containers. The instances and their databases stay.
+  --purge              With --uninstall, also delete the data: every instance, its
+                       database and its backups on this machine. There is no undo.
 
 Anything omitted is asked for. The domain this server serves is not asked for at
 all: the orchestrator owns it and hands it over when the server is claimed.
@@ -100,6 +104,8 @@ while [ $# -gt 0 ]; do
         --ip)           SERVER_IP="$2";        shift 2 ;;
         --private)      PRIVATE="1";           shift 1 ;;
         --agent-version) AGENT_VERSION="$2";    shift 2 ;;
+        --uninstall)    UNINSTALL="1";         shift 1 ;;
+        --purge)        PURGE="1";             shift 1 ;;
         --help|-h)      usage; exit 0 ;;
         *)              echo "Unknown option: $1" >&2; usage >&2; exit 1 ;;
     esac
@@ -433,7 +439,62 @@ summary() {
     echo
 }
 
+# ══════════════════════════════════════════════════════════════════════════════
+# Removal
+# ══════════════════════════════════════════════════════════════════════════════
+
+# What the installer left, taken back in the order that keeps the machine working
+# while it happens: the daemon first, then what it was running, then itself.
+#
+# The data is kept unless it is asked for. A server is removed from the platform far
+# more often than its databases are meant to be destroyed —a machine that is being
+# rebuilt, one that changed hands, one that was registered in the wrong
+# organization— and the instances on it are somebody's customers.
+uninstall() {
+    print_header
+    [[ $EUID -eq 0 ]] || error "Run as root: sudo bash install.sh --uninstall"
+
+    step "Stopping the agent"
+    systemctl disable --now "${BINARY_NAME}" >/dev/null 2>&1 || true
+    rm -f "/etc/systemd/system/${BINARY_NAME}.service"
+    systemctl daemon-reload >/dev/null 2>&1 || true
+    success "Service removed"
+
+    step "Shared services"
+    if [ -x "${INSTALL_DIR}/${BINARY_NAME}" ]; then
+        "${INSTALL_DIR}/${BINARY_NAME}" bootstrap destroy >/dev/null 2>&1 || true
+    fi
+    docker rm -f dooservice-traefik dooservice-postgres-backend dooservice-pgdog >/dev/null 2>&1 || true
+    success "Postgres, PgDog and Traefik removed"
+
+    if [ -n "${PURGE}" ]; then
+        step "Instances and data"
+        warn "Deleting every instance on this machine, with its database and its backups"
+        docker ps -aq --filter "name=dooservice-" | xargs -r docker rm -f >/dev/null 2>&1 || true
+        docker volume ls -q --filter "name=dooservice-" | xargs -r docker volume rm -f >/dev/null 2>&1 || true
+        docker network rm dooservice-shared-network >/dev/null 2>&1 || true
+        rm -rf "${DATA_DIR}"
+        success "Nothing of this platform is left on this machine"
+    else
+        info "The instances and their data are still in ${DATA_DIR} — pass --purge to delete them"
+    fi
+
+    step "The agent itself"
+    rm -f "${INSTALL_DIR}/${BINARY_NAME}"
+    userdel "${SERVICE_USER}" >/dev/null 2>&1 || true
+    success "Removed"
+
+    echo
+    info "Docker is left installed: this installer is not the only thing that uses it."
+    info "Remember to remove this server in the dashboard too, under Servers."
+    echo
+}
+
 main() {
+    if [ -n "${UNINSTALL}" ]; then
+        uninstall
+        return
+    fi
     print_header
     preflight
     install_docker

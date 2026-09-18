@@ -2,6 +2,17 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.51.0] — 2026-09-18
+
+### Added
+- **`--uninstall` en el instalador.** Deshace lo que dejó puesto, en el orden que mantiene
+  la máquina en pie mientras ocurre: el servicio, después lo que ese servicio levantaba
+  —Postgres, PgDog y Traefik— y por último el binario y su usuario. **Las instancias y sus
+  bases de datos se quedan**, porque un servidor se retira de la plataforma mucho más a
+  menudo de lo que alguien quiere destruir lo que hay dentro. Con `--purge` se borra
+  también eso: contenedores, volúmenes y `/var/lib/dooservice`, sin vuelta atrás. Docker no
+  se toca, que no es solo suyo.
+
 ## [1.50.1] — 2026-09-18
 
 ### Fixed
