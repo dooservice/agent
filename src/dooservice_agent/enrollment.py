@@ -18,6 +18,8 @@ from dooservice_transport import credentials
 import httpx
 import msgspec
 
+from dooservice_models import TlsMode
+
 from .errors import (
     AgentAlreadyOwnedError,
     EnrollmentRejectedError,
@@ -69,6 +71,10 @@ class ProxySettings(msgspec.Struct):
     There is no credential in here. The orchestrator holds the DNS token and has
     already created the record, so the proxy answers an HTTP-01 challenge with
     nothing to authenticate.
+
+    `tls_mode` is the one thing this server could not work out for itself: a machine
+    on a private network cannot answer that challenge at all, and only the
+    orchestrator knows which network it said it was on when it was claimed.
     """
 
     base_domain: str = ""
@@ -77,6 +83,7 @@ class ProxySettings(msgspec.Struct):
     staging: bool = False
     dashboard_enabled: bool = False
     dashboard_domain: str = ""
+    tls_mode: str = str(TlsMode.ACME_HTTP)
 
     @classmethod
     def path_for(cls, data_dir: Path) -> Path:

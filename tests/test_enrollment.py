@@ -189,6 +189,34 @@ async def test_the_domain_is_kept_for_bootstrap_to_read(tmp_path: Path) -> None:
     assert stored.acme_email == "ops@example.com"
 
 
+async def test_where_its_certificates_come_from_is_kept_too(tmp_path: Path) -> None:
+    """The one thing this machine cannot work out for itself. Behind a VPN it can
+    never answer an HTTP-01 challenge, and only the orchestrator knows which network
+    it said it was on when it was claimed."""
+    orchestrator = accepting_with_proxy(PROXY | {"tls_mode": "supplied"})
+    client = EnrollmentClient(ORCHESTRATOR, transport=orchestrator.transport())
+
+    await claim(client, "token-abc", "vps-1", tmp_path, private=True)
+
+    stored = ProxySettings.load(tmp_path)
+    assert stored is not None
+    assert stored.tls_mode == "supplied"
+
+
+async def test_an_older_orchestrator_that_says_nothing_about_tls_answers_the_challenge(
+    tmp_path: Path,
+) -> None:
+    """What every server did before this field existed, and what a public one does."""
+    orchestrator = accepting_with_proxy(PROXY)
+    client = EnrollmentClient(ORCHESTRATOR, transport=orchestrator.transport())
+
+    await claim(client, "token-abc", "vps-1", tmp_path)
+
+    stored = ProxySettings.load(tmp_path)
+    assert stored is not None
+    assert stored.tls_mode == "acme_http"
+
+
 async def test_an_orchestrator_with_no_domain_configured_is_not_a_failure(tmp_path: Path) -> None:
     """A development install has no platform domain. The server still enrols, still
     connects, and serves over HTTP — refusing here would make the domain mandatory

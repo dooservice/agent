@@ -2,6 +2,16 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.53.0] — 2026-09-18
+
+### Fixed
+- **Un servidor privado ya no intenta validar sus dominios por HTTP-01.** El alta le dice
+  ahora de dónde salen sus certificados y `bootstrap configure` lo aplica, así que una
+  máquina instalada con `--private` arranca esperando el certificado que emite el
+  orquestador validando por DNS, en vez de pedirle a Let's Encrypt que alcance una
+  dirección de la red local. Requiere orchestrator 17.8.0; contra uno anterior, que no
+  manda ese dato, se comporta como antes.
+
 ## [1.52.0] — 2026-09-18
 
 ### Fixed

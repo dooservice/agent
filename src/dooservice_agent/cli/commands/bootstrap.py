@@ -6,6 +6,8 @@ import sys
 
 import cyclopts
 
+from dooservice_models import TlsMode
+
 from ...config import AgentConfig
 from ...enrollment import ProxySettings
 from ...network import resolve_server_ip
@@ -50,14 +52,17 @@ async def configure() -> None:
             dashboard_enabled = proxy.dashboard_enabled,
             dashboard_domain  = proxy.dashboard_domain,
             server_ip         = server_ip,
+            tls_mode          = proxy.tls_mode or TlsMode.ACME_HTTP,
         )
 
     output.success(f"Proxy configured for '{proxy_config.base_domain}'.")
-    if proxy_config.tls.enabled:
+    if not proxy_config.tls.enabled:
+        output.info("  TLS: disabled (HTTP only)")
+    elif proxy_config.tls.mode == TlsMode.SUPPLIED:
+        output.info("  TLS: certificate issued by the orchestrator (private network)")
+    else:
         suffix = ", staging" if proxy_config.tls.staging else ""
         output.info(f"  TLS: HTTP-01 ({proxy_config.tls.acme_email}{suffix})")
-    else:
-        output.info("  TLS: disabled (HTTP only)")
     output.info("  Run 'bootstrap start' to bring up the full stack.")
 
 
