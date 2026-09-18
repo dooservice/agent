@@ -2,6 +2,17 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.49.0] — 2026-09-18
+
+### Fixed
+- **Si la infraestructura no arranca, el instalador dice por qué y dónde seguir.** Bajar las
+  tres imágenes es lo primero que hace la máquina contra internet, y lo primero que falla
+  cuando su red no es lo que parece. Antes se cortaba con un error de la librería de Docker
+  que además mentía —«No such image», sobre una imagen que sí existe (core 1.40.0)—. Ahora
+  el mensaje trae el motivo real, el `docker pull` con el que comprobarlo, qué mirar según
+  lo que responda, y los dos comandos con los que terminar la instalación sin repetirla: el
+  agente ya está instalado y el servidor ya está reclamado.
+
 ## [1.48.0] — 2026-09-18
 
 ### Removed

@@ -168,10 +168,6 @@ def run(config_path: Path | None = None) -> None:
 
 
 async def serve(config: AgentConfig, agent_id: str) -> None:
-    # Capture answers on this server's own subdomain, and the orchestrator is what
-    # creates the record for it — from the agent id, because that is the name it
-    # knows this server by. Deriving it from anything else here would leave the
-    # service answering on a hostname nobody published.
     # Where to ask for somewhere to put a backup. The agent knows the orchestrator; the
     # SDK is what talks to it, and holds no credentials of its own to get there with.
     config.sdk.orchestrator_url = config.orchestrator_url

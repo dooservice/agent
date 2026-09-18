@@ -1,4 +1,4 @@
-"""Shared infrastructure stack management (Postgres + PgDog + Traefik + Capture)."""
+"""Shared infrastructure stack management (Postgres + PgDog + Traefik)."""
 
 from __future__ import annotations
 
@@ -63,7 +63,7 @@ async def configure() -> None:
 
 @app.command
 async def start() -> None:
-    """Start Postgres, PgDog, Traefik and Capture in order."""
+    """Start Postgres, PgDog and Traefik in order."""
     async with open_sdk() as sdk:
         with output.status("Starting stack..."):
             await sdk.bootstrap.ensure_running()
@@ -72,7 +72,7 @@ async def start() -> None:
 
 @app.command
 async def stop() -> None:
-    """Stop Capture, Traefik, PgDog and Postgres in reverse order."""
+    """Stop Traefik, PgDog and Postgres in reverse order."""
     async with open_sdk() as sdk:
         with output.status("Stopping stack..."):
             await sdk.bootstrap.stop()

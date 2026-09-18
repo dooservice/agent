@@ -24,6 +24,7 @@ INSTALL_DIR="/usr/local/bin"
 DATA_DIR="/var/lib/dooservice"
 CONFIG_PATH="${DATA_DIR}/agent.toml"
 SERVICE_USER="dooservice"
+POSTGRES_IMAGE="ghcr.io/dooservice/dooservice-postgres:16"
 SERVICE_UID=1500
 
 # Where releases live. Every version stays at its own path, and `latest` moves —
@@ -339,7 +340,31 @@ bootstrap_infrastructure() {
     step "Infrastructure"
     "${INSTALL_DIR}/${BINARY_NAME}" bootstrap configure
     info "Starting Postgres, PgDog and Traefik..."
-    "${INSTALL_DIR}/${BINARY_NAME}" bootstrap start
+
+    # Pulling three images is the first thing this machine does over the internet, and
+    # the first thing that fails when its network is not what it looks like: a DNS the
+    # Docker daemon cannot use, a VPN in the middle, a proxy nobody mentioned. The
+    # server is already claimed by now, so this is not a reason to start over — it is
+    # a reason to say what broke and where to pick it up.
+    if ! "${INSTALL_DIR}/${BINARY_NAME}" bootstrap start; then
+        error "Could not start the infrastructure — the line above says why.
+
+It is almost always this machine not reaching the registry. Check it with:
+
+    docker pull ${POSTGRES_IMAGE}
+
+  · 'no such host'      → the Docker daemon has no working DNS. Put
+                          {\"dns\": [\"1.1.1.1\", \"8.8.8.8\"]} in /etc/docker/daemon.json
+                          and run: systemctl restart docker
+  · 'no route to host'  → a firewall, a VPN or a proxy in front of this machine
+  · 'no matching manifest' → this machine's architecture is not amd64
+
+Nothing that is already done gets undone: the agent is installed and this server is
+already claimed. Once that pull works, finish the installation with:
+
+    ${BINARY_NAME} bootstrap start
+    systemctl restart ${BINARY_NAME}"
+    fi
     success "Running"
 }
 
