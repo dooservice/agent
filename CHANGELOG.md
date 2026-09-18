@@ -2,6 +2,23 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.51.5] — 2026-09-18
+
+### Changed
+- **El instalador ya no pregunta nada.** La región, la dirección de NATS y la dirección de
+  este servidor eran tres preguntas con la respuesta ya sabida, y cada una era una
+  oportunidad más de contestar mal: la dirección venía rellenada con la pública, así que un
+  portátil que aceptara ese valor publicaba sus instancias en su propio router. Ahora la
+  dirección se detecta —la pública, o la de su red cuando se instala con `--private`—, la
+  región sale de la zona horaria de la máquina y NATS es la de la plataforma. Los tres
+  siguen pudiendo darse con `--ip`, `--region` y `--nats`.
+
+### Fixed
+- **El instalador de Windows cerraba la ventana al fallar.** Terminaba con `exit`, y como
+  se ejecuta dentro de la sesión de PowerShell de quien lo lanza, eso cierra su consola —y
+  con ella el mensaje que explicaba qué había pasado, que era lo único que necesitaba
+  leer—. Ahora se detiene dejando la ventana abierta.
+
 ## [1.51.4] — 2026-09-18
 
 ### Fixed

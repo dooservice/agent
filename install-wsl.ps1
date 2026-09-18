@@ -26,7 +26,13 @@ $Distro       = $Preferred
 function Step  ($text) { Write-Host "`n-- $text --" -ForegroundColor White }
 function Info  ($text) { Write-Host "  -> $text" -ForegroundColor Cyan }
 function Good  ($text) { Write-Host "  OK  $text" -ForegroundColor Green }
-function Fail  ($text) { Write-Host "`nERROR: $text`n" -ForegroundColor Red; exit 1 }
+# Stops the script without taking the window with it. This runs through `iex`, inside
+# somebody's own PowerShell session, so `exit` closes their console - and with it the
+# message that said what went wrong, which is the one thing they needed to read.
+function Fail  ($text) {
+    Write-Host "`nERROR: $text`n" -ForegroundColor Red
+    throw "dooservice: setup stopped"
+}
 
 # wsl.exe answers its listings in UTF-16, and PowerShell reads whatever the console
 # says it is - which is not that. Read as ANSI, every name comes back with a null

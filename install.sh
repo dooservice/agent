@@ -262,6 +262,16 @@ enrol() {
 # ══════════════════════════════════════════════════════════════════════════════
 # 6 — What is yours to decide
 # ══════════════════════════════════════════════════════════════════════════════
+# Where this machine is, as a word for the dashboard to show. Taken from its time
+# zone, which is the one thing a machine knows about where it stands — and a label
+# nobody has to be asked for. Empty is a fine answer: the dashboard says «no region».
+detect_region() {
+    local zone
+    zone="$(timedatectl show -p Timezone --value 2>/dev/null || cat /etc/timezone 2>/dev/null || true)"
+    [ -n "${zone}" ] || return 0
+    echo "${zone}" | tr '[:upper:]/' '[:lower:]-'
+}
+
 # The address this machine is reached at, which is a different question on each kind
 # of server. A public one answers on the address the internet sees; a private one on
 # the address it has on its own network, and asking the internet about that gives the
@@ -275,21 +285,26 @@ detect_address() {
 }
 
 collect_settings() {
-    step "Connection"
-    [ -n "${NATS_URL}" ] || ask "NATS URL" NATS_URL "nats://nats.dooservice.sh:4222"
-    [ -n "${REGION}" ]   || ask "Region" REGION "eu-west"
+    step "This server"
 
-    step "This server's address"
-    info "Where the platform points the DNS records for the instances on this server."
-    if [ -z "${SERVER_IP}" ]; then
-        local detected
-        detected="$(detect_address)"
-        ask "${PRIVATE:+Private }${PRIVATE:-Public }IP" SERVER_IP "${detected}"
-    fi
+    # Nothing is asked here any more. Everything on this screen is something the
+    # machine or the platform already knows, and every question was one more chance to
+    # answer it wrong — the address this server is reached at was asked with the public
+    # one filled in, and a laptop that took that default published its instances at its
+    # own router.
+    NATS_URL="${NATS_URL:-nats://nats.dooservice.sh:4222}"
+    REGION="${REGION:-$(detect_region)}"
+    SERVER_IP="${SERVER_IP:-$(detect_address)}"
 
-    # Neither are the backups: where they are kept belongs to the orchestrator too,
-    # and the credentials for it never come down here. A server with no orchestrator
-    # to ask keeps its backups on its own disk.
+    [ -n "${SERVER_IP}" ] || error "Could not work out this machine's address. Pass it with --ip."
+
+    info "Address     ${SERVER_IP}${PRIVATE:+ (private network)}"
+    info "Region      ${REGION:-not set}"
+    info "NATS        ${NATS_URL}"
+
+    # The backups are not asked for either: where they are kept belongs to the
+    # orchestrator, and the credentials for it never come down here. A server with no
+    # orchestrator to ask keeps its backups on its own disk.
     #
     # The domain and the certificate email are not asked for. They belong to the
     # platform, not to this machine: the orchestrator holds one domain for every
