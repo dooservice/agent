@@ -2,6 +2,19 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.51.4] — 2026-09-18
+
+### Fixed
+- **El instalador de Windows no veía los Ubuntu ya instalados.** Dos motivos, los dos
+  arreglados: en una reescritura se perdió la línea que pedía la lista, así que la lista
+  estaba vacía y todas las opciones salían como «instalar uno nuevo»; y `wsl.exe` contesta
+  sus listados en UTF-16, que PowerShell lee como si fuera otra cosa y devuelve nombres
+  con un carácter nulo entre cada letra, que no coinciden con nada. Ahora se lee con la
+  codificación correcta y se restablece la anterior.
+- Una distribución que nunca se ha abierto no contesta qué versión es; en vez de
+  ignorarla, aparece en la lista como «version unknown». El instalador de dentro se niega
+  igual si resulta ser demasiado antigua, así que probar no cuesta nada.
+
 ## [1.51.3] — 2026-09-18
 
 ### Fixed

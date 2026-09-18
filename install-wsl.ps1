@@ -28,6 +28,20 @@ function Info  ($text) { Write-Host "  -> $text" -ForegroundColor Cyan }
 function Good  ($text) { Write-Host "  OK  $text" -ForegroundColor Green }
 function Fail  ($text) { Write-Host "`nERROR: $text`n" -ForegroundColor Red; exit 1 }
 
+# wsl.exe answers its listings in UTF-16, and PowerShell reads whatever the console
+# says it is - which is not that. Read as ANSI, every name comes back with a null
+# between each letter and matches nothing, so a machine with Ubuntu on it looks empty
+# and gets offered a second one. The encoding is set around the call and put back.
+function WslList ($arguments) {
+    $previous = [Console]::OutputEncoding
+    try {
+        [Console]::OutputEncoding = [System.Text.Encoding]::Unicode
+        return @(& wsl.exe @arguments 2>$null | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+    } finally {
+        [Console]::OutputEncoding = $previous
+    }
+}
+
 if (-not $Token) {
     Fail "No token given. Copy the whole command from the dashboard, which carries it."
 }
@@ -65,6 +79,7 @@ try { wsl.exe --update | Out-Null } catch { }
 # What each Ubuntu here is, asked of each one: 24.04 or newer is the requirement,
 # because the agent is a single binary built on 24.04 and an older release carries
 # older system libraries than the ones it was linked against - it does not start.
+$distros = @(WslList @("--list", "--quiet"))
 $found = @()
 foreach ($candidate in $distros | Where-Object { $_ -like "Ubuntu*" }) {
     try {
@@ -78,6 +93,11 @@ foreach ($candidate in $distros | Where-Object { $_ -like "Ubuntu*" }) {
             Version = $version
             Number  = [int]($version -replace '\.', '')
         }
+    } else {
+        # It is here and it did not answer - a distribution that has never been opened
+        # answers nothing. Offered anyway, with the truth beside it: the installer
+        # inside refuses an Ubuntu that is too old, so nothing is risked by trying.
+        $found += [pscustomobject]@{ Name = $candidate; Version = "version unknown"; Number = 2404 }
     }
 }
 
@@ -94,13 +114,16 @@ foreach ($old in $tooOld) {
 # there.
 $available = @()
 try {
-    $available = @((wsl.exe --list --online) -replace "`0", "" -split "`r?`n" |
+    $available = @(WslList @("--list", "--online") |
                    ForEach-Object { ($_ -split '\s{2,}')[0].Trim() } |
                    Where-Object { $_ -like "Ubuntu*" -and $distros -notcontains $_ -and $_ -notmatch "1[0-9]\.|2[0-3]\." })
 } catch { }
 
 $options = @()
-foreach ($one in $usable)    { $options += [pscustomobject]@{ Name = $one.Name; Label = "$($one.Name) - Ubuntu $($one.Version), already installed"; Fresh = $false } }
+foreach ($one in $usable) {
+    $what = if ($one.Version -eq "version unknown") { "version unknown" } else { "Ubuntu $($one.Version)" }
+    $options += [pscustomobject]@{ Name = $one.Name; Label = "$($one.Name) - $what, already installed"; Fresh = $false }
+}
 foreach ($one in $available) { $options += [pscustomobject]@{ Name = $one;      Label = "$one - install a new one";                                Fresh = $true  } }
 
 if ($options.Count -eq 0) {
