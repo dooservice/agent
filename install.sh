@@ -419,6 +419,7 @@ Nothing that is already done gets undone: the agent is installed and this server
 already claimed. Once that pull works, finish the installation with:
 
     ${BINARY_NAME} bootstrap start
+    chown -R ${SERVICE_USER}:${SERVICE_USER} ${DATA_DIR}
     systemctl restart ${BINARY_NAME}"
     fi
     success "Running"
@@ -428,6 +429,11 @@ already claimed. Once that pull works, finish the installation with:
 # credentials, the agent's database — is owned by root. The daemon runs as
 # ${SERVICE_USER}, which could read all of it and write none of it: an agent that
 # starts, connects, and fails the first time it is asked to remember anything.
+# Everything under the data directory belongs to the service user, including the
+# credentials the enrollment just wrote as root. Run before the shared services and
+# again after them: the first call is what leaves a half-finished install able to
+# start —a machine that fails to pull an image still has its agent— and the second
+# picks up what Postgres, PgDog and Traefik wrote on their way up.
 hand_over_data() {
     chown -R "${SERVICE_USER}:${SERVICE_USER}" "${DATA_DIR}"
 }
@@ -526,6 +532,7 @@ main() {
     enrol
     collect_settings
     write_config
+    hand_over_data
     install_service
     bootstrap_infrastructure
     hand_over_data

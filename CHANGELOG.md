@@ -2,6 +2,18 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.51.6] — 2026-09-18
+
+### Fixed
+- **Una instalación que se cortaba a mitad dejaba el agente sin poder leer sus
+  credenciales.** El paso que entrega el directorio de datos al usuario del servicio iba
+  después de levantar Postgres, PgDog y Traefik, así que si algo fallaba ahí —una imagen
+  que no se pudo bajar, por ejemplo— las credenciales que el alta acababa de escribir
+  seguían siendo de root, y el agente arrancaba y moría en bucle con un `Permission
+  denied` que no decía de dónde venía. Ahora se entregan antes de levantar nada, y otra
+  vez al terminar para recoger lo que esos servicios escriben. El mensaje de error de ese
+  paso incluye también el `chown`, para quien tenga una máquina a medio instalar.
+
 ## [1.51.5] — 2026-09-18
 
 ### Changed
