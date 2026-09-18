@@ -2,6 +2,14 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.57.0] — 2026-09-18
+
+### Fixed
+- **Un proyecto publicado no respondía aunque el túnel estuviera arriba** (core 1.44.0).
+  Faltaba la ruta hacia el relé por la interfaz del túnel, así que este servidor
+  contestaba por su puerta de enlace de siempre y la respuesta se perdía en el router
+  del cliente. Se aplica al volver a publicar el proyecto, sin tocar nada a mano.
+
 ## [1.56.1] — 2026-09-18
 
 ### Fixed
