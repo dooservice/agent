@@ -2,6 +2,14 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.50.1] — 2026-09-18
+
+### Fixed
+- **`install-wsl.ps1` se publica con el resto.** El script para Windows entró en la 1.50.0
+  pero el paso que lo sube a `get.dooservice.sh` no, así que el comando que enseñaba el
+  panel descargaba un fichero que no estaba. Esta versión no cambia nada más: existe para
+  que salga publicado.
+
 ## [1.50.0] — 2026-09-18
 
 ### Added
