@@ -2,6 +2,15 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.54.0] — 2026-09-18
+
+### Fixed
+- **Un entorno con workers ya responde en un servidor privado** (core 1.42.0). Su router
+  de long polling nombraba un emisor de certificados que en modo privado no existe, y
+  Traefik descarta sin ruido el router entero: el entorno se quedaba sin ruta y la
+  petición HTTPS moría por tiempo de espera. Los entornos ya creados lo reciben al
+  volver a desplegarse.
+
 ## [1.53.0] — 2026-09-18
 
 ### Fixed
