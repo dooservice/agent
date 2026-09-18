@@ -118,13 +118,14 @@ class EnrollmentClient:
         self.timeout = timeout
         self.transport = transport
 
-    async def enroll(self, token: str, agent_id: str) -> Enrolled:
+    async def enroll(self, token: str, agent_id: str, private: bool = False) -> Enrolled:
         if not self.orchestrator_url:
             raise OrchestratorUrlMissingError()
         url = f"{self.orchestrator_url}{ENROLL_PATH}"
+        payload = {"token": token, "agent_id": agent_id, "private": private}
         try:
             async with httpx.AsyncClient(timeout=self.timeout, transport=self.transport) as client:
-                response = await client.post(url, json={"token": token, "agent_id": agent_id})
+                response = await client.post(url, json=payload)
         except httpx.HTTPError as error:
             raise OrchestratorUnreachableError(url, str(error)) from error
         return self.read_reply(response, agent_id)
@@ -163,6 +164,7 @@ async def claim(
     token: str,
     agent_id: str,
     data_dir: Path,
+    private: bool = False,
 ) -> EnrollmentState:
     """Spend the token and keep what it bought.
 
@@ -174,7 +176,7 @@ async def claim(
     a failure someone can read and retry beats a server that quietly came up
     unclaimed.
     """
-    answer = await client.enroll(token, agent_id)
+    answer = await client.enroll(token, agent_id, private)
 
     if answer.nats_creds:
         credentials.write(data_dir / CREDS_FILENAME, answer.nats_creds)

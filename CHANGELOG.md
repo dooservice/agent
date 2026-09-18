@@ -2,6 +2,23 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.50.0] — 2026-09-18
+
+### Added
+- **`--private` en el instalador.** Toma la dirección que la máquina tiene en su propia red
+  en lugar de preguntarle a internet —que devuelve el router que comparte toda la oficina—
+  y le dice al orchestrator que este servidor es privado, así que aparece en el panel como
+  lo que es sin que nadie tenga que ir a cambiarlo.
+- **`install-wsl.ps1`, el instalador para Windows.** Comprueba que el Windows es 11,
+  instala WSL con Ubuntu si falta, deja la red de WSL en modo espejo —sin eso, lo que
+  escucha dentro es invisible para el resto de la red, que es justo donde tienen que
+  llegar las instancias— abre el cortafuegos de Hyper-V y ejecuta dentro el instalador de
+  siempre con `--private`. Es la mitad del trabajo que Linux no puede hacer por sí mismo.
+
+### Changed
+- El instalador avisa si la versión de Ubuntu no es una de las probadas (22.04 o 24.04) y
+  explica, cuando no es Ubuntu, por qué no puede seguir.
+
 ## [1.49.0] — 2026-09-18
 
 ### Fixed

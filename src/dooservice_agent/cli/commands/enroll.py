@@ -36,6 +36,7 @@ def enroll(
     name: str = "",
     config: Path | None = None,
     force: bool = False,
+    private: bool = False,
 ) -> None:
     """Exchange a one-time enrollment token for ownership of this agent.
 
@@ -54,6 +55,9 @@ def enroll(
             name — with credentials that do not match it.
         config: Path to the agent.toml config file.
         force: Enroll again even if this server is already enrolled.
+        private: This server lives on a private network. Said here because the
+            installer is the only place that knows it, and a server filed as public
+            has its instances published at an address nobody outside can reach.
     """
     settings = AgentConfig.load(config)
     agent_id = identity(name, settings)
@@ -72,7 +76,7 @@ def enroll(
     client = EnrollmentClient(orchestrator_url)
     try:
         with output.status(f"Enrolling '{agent_id}'..."):
-            state = asyncio.run(claim(client, token, agent_id, settings.sdk.data_dir))
+            state = asyncio.run(claim(client, token, agent_id, settings.sdk.data_dir, private))
     except EnrollmentError as error:
         output.error(str(error))
         sys.exit(ExitCode.GENERAL_ERROR)

@@ -57,7 +57,7 @@ async def test_enrolling_returns_the_claim() -> None:
     assert answer.state.org_id == ORG_ID
     request = orchestrator.requests[0]
     assert str(request.url) == f"{ORCHESTRATOR}/api/v2/agents/enroll"
-    assert json.loads(request.read()) == {"token": "token-abc", "agent_id": "vps-1"}
+    assert json.loads(request.read()) == {"token": "token-abc", "agent_id": "vps-1", "private": False}
 
 
 async def test_a_refused_token_raises_with_the_orchestrators_reason() -> None:
@@ -240,3 +240,13 @@ class TestTheNameItIsClaimedUnder:
         claim = installer[installer.index("BINARY_NAME}\" enroll"):][:400]
 
         assert "--name" in claim.splitlines()[1]
+
+
+async def test_a_private_server_says_so_when_it_claims_its_token() -> None:
+    """The installer is the only place that knows what network the machine is on."""
+    orchestrator = Orchestrator.accepting("portatil")
+    client = EnrollmentClient(ORCHESTRATOR, transport=orchestrator.transport())
+
+    await client.enroll("token-abc", "portatil", private=True)
+
+    assert json.loads(orchestrator.requests[0].read())["private"] is True

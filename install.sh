@@ -68,7 +68,7 @@ ask() {
 # Arguments
 # ══════════════════════════════════════════════════════════════════════════════
 TOKEN=""; ORCHESTRATOR_URL=""; NATS_URL=""; AGENT_ID=""; REGION=""
-SERVER_IP=""
+SERVER_IP=""; PRIVATE=""
 
 usage() {
     cat <<USAGE
@@ -79,7 +79,10 @@ Usage: install.sh [options]
   --nats URL           e.g. nats://nats.dooservice.sh:4222
   --name NAME          This server's name in the dashboard (default: hostname)
   --region REGION      e.g. eu-west
-  --ip ADDRESS         Public IP (default: detected)
+  --ip ADDRESS         The address its instances answer on (default: detected)
+  --private            This server lives on a private network: its address is the one
+                       it has on that network, not the public one, and its instances
+                       are reachable from there and nowhere else
   --agent-version V    Install a specific version instead of the latest
 
 Anything omitted is asked for. The domain this server serves is not asked for at
@@ -95,6 +98,7 @@ while [ $# -gt 0 ]; do
         --name)         AGENT_ID="$2";         shift 2 ;;
         --region)       REGION="$2";           shift 2 ;;
         --ip)           SERVER_IP="$2";        shift 2 ;;
+        --private)      PRIVATE="1";           shift 1 ;;
         --agent-version) AGENT_VERSION="$2";    shift 2 ;;
         --help|-h)      usage; exit 0 ;;
         *)              echo "Unknown option: $1" >&2; usage >&2; exit 1 ;;
@@ -124,7 +128,18 @@ preflight() {
     [[ $EUID -eq 0 ]]          || error "Run as root: sudo bash install.sh"
     command -v curl >/dev/null || error "curl is required"
     command -v git  >/dev/null || apt-get install -y -qq git || error "git is required"
-    grep -qi ubuntu /etc/os-release 2>/dev/null || error "Ubuntu is required"
+    grep -qi ubuntu /etc/os-release 2>/dev/null || error "Ubuntu is required. This installer
+builds the server with apt, systemd and Docker's own Ubuntu repository, so no other
+distribution —and no Windows without WSL— can run it."
+
+    # Only the releases with support left: the Docker repository and the packages this
+    # installs are built for them, and an Ubuntu nobody patches any more is not a place
+    # to put somebody's production database.
+    UBUNTU_VERSION="$(. /etc/os-release && echo "${VERSION_ID}")"
+    case "${UBUNTU_VERSION}" in
+        24.04|22.04) ;;
+        *) warn "Ubuntu ${UBUNTU_VERSION} is not one of the tested releases (22.04, 24.04)" ;;
+    esac
 
     CPU_CORES=$(nproc)
     TOTAL_RAM_GB=$(( $(awk '/MemTotal/ {print $2}' /proc/meminfo) / 1024 / 1024 ))
@@ -224,7 +239,7 @@ enrol() {
     # written further down, claimed the server under its hostname and then ran it
     # under another name, with credentials that refused every subject.
     "${INSTALL_DIR}/${BINARY_NAME}" enroll \
-        --token "${TOKEN}" --orchestrator "${ORCHESTRATOR_URL}" --name "${AGENT_ID}" \
+        --token "${TOKEN}" --orchestrator "${ORCHESTRATOR_URL}" --name "${AGENT_ID}" ${PRIVATE:+--private} \
         || error "Enrollment failed. Issue a fresh token, then run:
     ${BINARY_NAME} enroll --token <token> --orchestrator ${ORCHESTRATOR_URL}"
 
@@ -233,6 +248,18 @@ enrol() {
 # ══════════════════════════════════════════════════════════════════════════════
 # 6 — What is yours to decide
 # ══════════════════════════════════════════════════════════════════════════════
+# The address this machine is reached at, which is a different question on each kind
+# of server. A public one answers on the address the internet sees; a private one on
+# the address it has on its own network, and asking the internet about that gives the
+# router the whole office shares — which is exactly the mistake this avoids.
+detect_address() {
+    if [ -n "${PRIVATE}" ]; then
+        ip -4 route get 1.1.1.1 2>/dev/null | awk '{for (i=1; i<NF; i++) if ($i == "src") print $(i+1)}' | head -1
+        return
+    fi
+    curl -fsS --max-time 5 https://api.ipify.org 2>/dev/null || true
+}
+
 collect_settings() {
     step "Connection"
     [ -n "${NATS_URL}" ] || ask "NATS URL" NATS_URL "nats://nats.dooservice.sh:4222"
@@ -242,8 +269,8 @@ collect_settings() {
     info "Where the platform points the DNS records for the instances on this server."
     if [ -z "${SERVER_IP}" ]; then
         local detected
-        detected="$(curl -fsS --max-time 5 https://api.ipify.org 2>/dev/null || true)"
-        ask "Public IP" SERVER_IP "${detected}"
+        detected="$(detect_address)"
+        ask "${PRIVATE:+Private }${PRIVATE:-Public }IP" SERVER_IP "${detected}"
     fi
 
     # Neither are the backups: where they are kept belongs to the orchestrator too,
