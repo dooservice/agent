@@ -1,225 +1,205 @@
 # dooservice agent
 
-Daemon that runs on each VPS to manage Odoo instances via Docker. Receives jobs from the orchestrator over NATS JetStream, executes them, and streams real-time progress back. Distributed as a single compiled binary — no Python runtime required on the VPS.
+The daemon that runs on a customer's server and turns it into somewhere Odoo can
+live. It takes its orders from the orchestrator over NATS, runs the instances in
+Docker, and reports back. It ships as a single compiled binary: nothing to
+install on the server, no Python runtime, no dependencies to keep in step.
 
 | Repo | Description |
 |---|---|
-| [`dooservice/agent`](https://github.com/dooservice/agent) | **This repo** — VPS agent daemon |
+| [`dooservice/agent`](https://github.com/dooservice/agent) | **This repo** — the daemon on each server |
+| [`dooservice/relay`](https://github.com/dooservice/relay) | The public endpoint that carries traffic into private servers |
 | [`dooservice/orchestrator`](https://github.com/dooservice/orchestrator) | Central API server |
 | [`dooservice/core`](https://github.com/dooservice/core) | Shared SDK, models, transport, protocol |
 
 ---
 
-## Table of contents
+## Contents
 
-- [Platform overview](#platform-overview)
-- [Install on a VPS](#install-on-a-vps)
+- [What it does](#what-it-does)
+- [Install](#install)
+- [Claiming a server](#claiming-a-server)
+- [What it runs](#what-it-runs)
+- [CLI](#cli)
 - [Configuration](#configuration)
-- [CLI reference](#cli-reference)
-- [Job handlers](#job-handlers)
-- [Backup scheduler](#backup-scheduler)
+- [Jobs it answers](#jobs-it-answers)
+- [Development](#development)
 
 ---
 
-## Platform overview
+## What it does
 
 ```
 Dashboard (React)
     └── REST / WebSocket ──► Orchestrator (FastAPI)
-                                └── NATS JetStream ──► Agent (per VPS)
-                                                        ├── Docker Engine
+                                └── NATS JetStream ──► Agent (one per server)
+                                                        ├── Docker
                                                         ├── Postgres + PgDog
-                                                        ├── Traefik (reverse proxy)
-                                                        └── Backups (local / S3)
+                                                        ├── Traefik
+                                                        └── Backups (S3 or local disk)
 ```
 
-Each agent manages a single VPS. It subscribes to its own NATS subject plus a regional subject, executes jobs dispatched by the orchestrator, and sends a heartbeat every 30 seconds with CPU, RAM, and disk metrics.
+One agent runs one server. It listens on its own subject — never a shared queue,
+because every server belongs to one organization — runs what it is told, and
+sends a heartbeat every 30 seconds with uptime, CPU, memory and disk.
 
----
+What it deliberately does **not** hold: no DNS credentials, no backup storage
+keys, no certificate authority account. Those belong to the orchestrator, which
+creates the records and hands out upload URLs, so there is nothing on the
+customer's machine to leak or rotate.
 
-## Install on a VPS
+## Install
+
+The dashboard shows the line to paste, with a token already in it. On a server
+the internet can reach:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/dooservice/agent/main/install.sh | sudo bash
+curl -fsSL https://get.dooservice.sh/install.sh | sudo bash -s -- \
+  --token <token> --orchestrator https://api.dooservice.sh
 ```
 
-**Requirements:** Ubuntu 22.04+, root access, internet access.
+On a machine inside somebody's own network — an office server, a NAS, a laptop —
+add `--private`. What changes is the address it reports: a public server reports
+the one the internet sees, a private one the address it has on its own network,
+and asking the internet about that returns the router the whole office shares.
 
-The installer will:
+```bash
+curl -fsSL https://get.dooservice.sh/install.sh | sudo bash -s -- \
+  --token <token> --orchestrator https://api.dooservice.sh --private
+```
 
-1. Install Docker from the official Ubuntu repository
-2. Download the `dooservice-agent` binary from GitHub Releases to `/usr/local/bin/`
-3. Create system user `dooservice` (uid `1500`) and add to the `docker` group
-4. Detect server specs (RAM, CPU cores) and calculate optimal Postgres/PgDog settings
-5. Prompt for NATS credentials, base domain, TLS mode, DNS provider, and S3 (optional)
-6. Generate `/var/lib/dooservice/agent.toml` with `chmod 600`
-7. Install and enable the `dooservice-agent` systemd service
-8. Run `bootstrap configure` and `bootstrap start` (Postgres → PgDog → Traefik)
+On **Windows** there is a script of its own, which sets up WSL first: anything
+listening inside WSL is invisible to the rest of the network until Windows is
+told otherwise, and that cannot be arranged from Linux.
 
----
+```powershell
+$env:DOOSERVICE_TOKEN="<token>"
+$env:DOOSERVICE_ORCHESTRATOR="https://api.dooservice.sh"
+irm https://get.dooservice.sh/install-wsl.ps1 | iex
+```
 
-## Enrollment — running the agent on your own server
+**Requirements:** Ubuntu 24.04 or newer, x86_64, root. Docker is installed if it
+is missing. Ports 80 and 443 have to be free.
 
-The orchestrator registers any agent that heartbeats, but leaves it **unclaimed**: a
-heartbeat proves an agent exists, never who owns it. An unclaimed agent hosts nothing.
+The installer asks nothing. Everything it needs it either detects — the address,
+the region from the timezone, the name from the hostname — or already knows.
 
-To claim this server for your organization:
+| Option | |
+|---|---|
+| `--token` | Enrollment token from the dashboard. Single use |
+| `--orchestrator` | Where the orchestrator answers |
+| `--nats` | The bus. Defaults to the platform's |
+| `--name` | This server's name. Defaults to the hostname |
+| `--region` | Defaults to the machine's timezone |
+| `--ip` | The address its instances answer on. Defaults to detected |
+| `--private` | This server lives on a private network |
+| `--agent-version` | Pin a version instead of the current one |
+| `--uninstall` | Remove the service, the binary and the configuration |
+| `--purge` | With `--uninstall`, also delete every instance and its data |
 
-1. In the dashboard, under your organization, issue an enrollment token. It is single
-   use and expires in 24 hours.
-2. Put it in `agent.toml` as `enrollment_token`, along with `orchestrator_url`, and
-   start the agent — or enroll without waiting for a restart:
+Updating is a separate script, because the file being replaced is the one that
+would be doing the replacing:
 
-   ```bash
-   dooservice-agent enroll --token <token>
-   ```
+```bash
+curl -fsSL https://get.dooservice.sh/update.sh | sudo bash
+```
 
-The result is recorded in `{data_dir}/enrollment.json`, so restarts never replay the
-spent token. Enrollment never blocks startup: if it fails, the agent still runs and
-stays unclaimed until you enroll it with a fresh token.
+## Claiming a server
 
-Set `agent_id` explicitly here — it defaults to the OS hostname, and two customers can
-easily both run an `ubuntu-server`. The orchestrator refuses to hand one organization
-an agent id another already owns.
+The orchestrator registers any agent that sends a heartbeat but leaves it
+**unclaimed** — a heartbeat proves a server exists, never who owns it. An
+unclaimed server hosts nothing.
 
+The installer claims it for you. By hand:
+
+```bash
+dooservice-agent enroll --token <token> --orchestrator https://api.dooservice.sh
+```
+
+The token is spent by the first successful call and the result is written to
+`enrollment.json`, so a restart never replays a spent one. What comes back is a
+NATS identity of this server's own, and the domain it serves.
+
+Pass `--name` when two machines could share a hostname. The claim decides the
+identity the credentials are issued for, so a server claimed under one name and
+then run under another connects and is refused every subscription.
+
+## What it runs
+
+Three containers, shared by every instance on the server:
+
+- **Postgres**, sized from the machine's memory at install time.
+- **PgDog**, a connection pooler in session mode — Odoo needs `LISTEN/NOTIFY`
+  and long polling, which transaction mode breaks.
+- **Traefik**, which serves every instance's domain and holds its certificates.
+
+On a **private** server the certificates cannot come from an HTTP challenge —
+nothing outside can reach it to answer one — so the orchestrator proves the name
+over DNS and sends the certificate down. The private key is made here and never
+leaves.
+
+A private server can also have one of its projects **published on the internet**.
+The agent opens a WireGuard tunnel outward to a relay, which forwards traffic in
+by name without ever opening it. Nothing dials inward, so no port is opened on
+the customer's router. Creating that interface is why the service holds
+`CAP_NET_ADMIN` — one capability, rather than running as root.
+
+## CLI
+
+```
+dooservice-agent serve       [--config PATH]   the daemon itself
+dooservice-agent enroll      --token … --orchestrator …
+dooservice-agent agent       install|start|stop|restart|status|logs|enable|disable
+dooservice-agent bootstrap   configure|start|stop|status|rebuild|destroy
+dooservice-agent pg          start|stop|status|rebuild|destroy
+dooservice-agent pgdog       start|stop|status|rebuild|destroy
+dooservice-agent proxy       start|stop|status|show|rebuild|destroy
+```
+
+`rebuild` recreates a container with the current configuration and keeps its
+data; `destroy` removes the container and keeps the volume. Neither touches an
+instance's database.
 
 ## Configuration
 
-Config is loaded from `/var/lib/dooservice/agent.toml` (created by the installer). See [`agent.example.toml`](agent.example.toml) for all options with inline comments.
+Written by the installer to `/var/lib/dooservice/agent.toml`, mode `600`, and
+read in this order: `--config`, then `DOOSERVICE_AGENT_CONFIG`, then that path.
+[`agent.example.toml`](agent.example.toml) has every option with its comments.
 
-Config is resolved in this order: `--config` flag → `DOOSERVICE_AGENT_CONFIG` env var → `/var/lib/dooservice/agent.toml`.
+What is **not** in it, and why: the domain this server serves, the email for
+certificates, DNS credentials and backup storage keys. All of that belongs to
+the platform; it arrives from the orchestrator at enrollment and again over NATS
+whenever it changes. A provider token used to sit in this file, in the agent's
+own database and in a container's environment — on hardware its customer has
+root on. It does not any more.
 
-```toml
-nats_url               = "nats://nats.example.com:4222"
-nats_user              = "agent"
-nats_password          = "secret"
-region                 = "us-east"
-heartbeat_interval     = 30    # seconds
-max_concurrent_backups = 3
+## Jobs it answers
 
-agent_id         = ""          # identity in the orchestrator; OS hostname when empty
-orchestrator_url = ""          # only needed to enroll — see below
-enrollment_token = ""          # one-time token from the dashboard
+| Area | |
+|---|---|
+| Projects | `project.create`, `project.delete`, `query.projects` |
+| Environments | `env.provision`, `env.clone`, `env.start`, `env.stop`, `env.delete`, `env.rebuild`, `env.rollback`, `env.logs`, `env.update_workers`, `env.update_backup_policy`, `query.environments` |
+| Git | `git.pull`, `project_key.setup`, `submodule.sync`, `submodule_key.setup`, `submodule_key.delete` |
+| Domains | `domain.set`, `domain.remove`, `domain.verify` |
+| Proxy | `proxy.configure`, `proxy.certificate_request`, `proxy.certificate` |
+| Tunnel | `tunnel.key`, `tunnel.connect`, `tunnel.disconnect`, `query.tunnel` |
+| Backups | `backup.create`, `backup.restore`, `backup.retention`, `backup.multipart.complete` |
+| Console | `console.open`, `console.close` |
+| Health | `query.db_health`, `query.deployments`, `query.backups` |
+| Credentials | `nats_credentials.set` |
 
-[sdk]
-data_dir = "/var/lib/dooservice"   # stores agent.db, pgdog/, letsencrypt/, projects/
-debug    = false
-
-[sdk.postgres]
-superuser_password   = "<auto-generated by installer>"
-max_connections      = 200     # kept low — PgDog handles per-tenant connection pooling
-shared_buffers       = "16GB"  # ~25% of RAM
-effective_cache_size = "48GB"  # ~75% of RAM
-
-[sdk.pgdog]
-workers           = 16          # match CPU core count
-pooler_mode       = "session"   # required for Odoo (LISTEN/NOTIFY and long polling)
-default_pool_size = 12
-
-[sdk.proxy]
-base_domain      = "clientes.example.com"
-server_ip        = "1.2.3.4"
-acme_email       = "admin@example.com"
-dns_provider     = "cloudflare_token"
-secondary_domains = []   # additional root domains served by this agent
-
-[sdk.dns]
-cloudflare_api_token = "..."
-
-[sdk.s3]          # optional — omit to keep backups on local disk only
-endpoint   = "https://s3.amazonaws.com"
-access_key = "..."
-secret_key = "..."
-bucket     = "dooservice-backups"
-```
-
----
-
-## CLI reference
+## Development
 
 ```bash
-# ── Daemon ────────────────────────────────────────────────────────────────────
-dooservice-agent serve [--config PATH]
-# Connects to NATS, subscribes to job subjects, starts the backup scheduler.
-
-# ── Infrastructure stack ──────────────────────────────────────────────────────
-dooservice-agent bootstrap configure     # set base domain, TLS, DNS provider
-dooservice-agent bootstrap start         # bring up Postgres → PgDog → Traefik
-dooservice-agent bootstrap stop
-dooservice-agent bootstrap rebuild
-dooservice-agent bootstrap status        # show running state of all 3 services
-
-# ── Traefik (reverse proxy) ───────────────────────────────────────────────────
-dooservice-agent proxy show              # show current proxy config
-dooservice-agent proxy start|stop|rebuild|status
-
-# ── Postgres ──────────────────────────────────────────────────────────────────
-dooservice-agent pg start|stop|rebuild|status
-
-# ── PgDog (connection pooler) ─────────────────────────────────────────────────
-dooservice-agent pgdog start|stop|rebuild|status
-
-# ── systemd service ───────────────────────────────────────────────────────────
-dooservice-agent agent install           # write unit file + daemon-reload
-dooservice-agent agent start|stop|restart|enable|disable
-dooservice-agent agent status
-dooservice-agent agent logs [--no-follow] [--lines 200]
+make install      # dependencies
+make test         # the suite
+make lint         # ruff
+make agent-build  # the standalone binary, via PyInstaller
 ```
 
----
-
-## Job handlers
-
-The agent handles the following job kinds dispatched by the orchestrator:
-
-| Kind | Description |
-|---|---|
-| `env.provision` | Provision a new Odoo environment (Docker container + DB + proxy route) |
-| `env.clone` | Clone an existing environment to a new branch/instance |
-| `env.start` | Start a stopped environment container |
-| `env.stop` | Stop a running environment container |
-| `env.rebuild` | Pull the latest Odoo image and recreate the container |
-| `env.delete` | Remove environment container, volume, and proxy route |
-| `env.logs` | Stream container logs (request-reply) |
-| `env.update_workers` | Reconfigure Odoo worker count |
-| `env.update_backup_policy` | Enable or disable automatic daily backups |
-| `backup.create` | Create a full or partial database backup |
-| `backup.restore` | Restore a backup to an environment |
-| `backup.multipart.complete` | Register and finalize an externally uploaded backup |
-| `backup.drop` | Mark a backup as dropped (keeps the DB record) |
-| `git.pull` | Pull latest commits for an environment's branch (autodeploy) |
-| `domain.set` | Assign a custom domain + request TLS certificate |
-| `domain.remove` | Remove a custom domain and its proxy route |
-| `domain.verify` | Verify DNS propagation for a custom domain |
-| `project.delete` | Remove all resources for a project |
-| `query.environments` | Return all environments for a project (request-reply) |
-| `query.backups` | Return all backups for an environment (request-reply) |
-| `query.backup.download_url` | Return a presigned S3 download URL (request-reply) |
-| `query.backup.multipart_url` | Initiate S3 multipart upload, return URLs (request-reply) |
-
-Progress frames emitted during long-running jobs:
-
-```json
-{ "type": "progress",  "job_id": "...", "stage": "pulling image", "pct": 40 }
-{ "type": "completed", "job_id": "...", "result": { ... } }
-{ "type": "failed",    "job_id": "...", "error": "..." }
-```
-
----
-
-## Backup scheduler
-
-The daemon runs a built-in APScheduler that fires daily at **03:00 local time** for each production environment with `auto_backup_enabled = true`.
-
-Guarantees:
-
-- Only **production** environments are scheduled (development environments are excluded)
-- **One backup per environment** at a time — if a manual backup is in progress, the scheduled run is skipped
-- At most `max_concurrent_backups` (default `3`) running across all environments simultaneously
-- The previous day's backup file (S3 object or local file) is **deleted before** uploading the new one — storage stays bounded even if the new backup fails mid-upload
-- The database record is **never deleted** — previous backups are marked `DROPPED` for permanent audit history
-- Graceful shutdown: waits up to 120 seconds for in-flight backups before releasing database connections
-- Invalid timezone strings fall back to UTC with a warning instead of crashing the daemon
+Releases are cut with `make bump VERSION=x.y.z`, which requires a matching entry
+in [`CHANGELOG.md`](CHANGELOG.md). Pushing the tag builds the binary and
+publishes it, with the installer, to `get.dooservice.sh`.
 
 ## License
 
