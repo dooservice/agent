@@ -2,6 +2,16 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.52.0] — 2026-09-18
+
+### Fixed
+- **PgDog deja de aparecer como «unhealthy»** y **Postgres deja de matar las conexiones del
+  pool** (core 1.41.0). Lo primero era una comprobación de salud que usaba una herramienta
+  que su imagen no trae; lo segundo, un `idle_session_timeout` que cerraba conexiones
+  agrupadas y devolvía el error a Odoo. Los servidores ya instalados lo reciben al recrear
+  esos dos contenedores: `docker rm -f dooservice-pgdog dooservice-postgres-backend` y
+  `dooservice-agent bootstrap start`. Los datos están en su volumen y no se tocan.
+
 ## [1.51.8] — 2026-09-18
 
 ### Added
