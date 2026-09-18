@@ -2,6 +2,19 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.56.1] — 2026-09-18
+
+### Fixed
+- **Actualizar no reescribía la unidad de systemd.** El actualizador llamaba a un
+  comando que no existe —es `agent install`, no `systemd install`— y encima callaba el
+  fallo, así que un servidor actualizado a 1.56.0 se quedaba con la unidad anterior: sin
+  `CAP_NET_ADMIN`, y por tanto sin poder abrir el túnel hacia el relé. Ahora lo hace
+  bien y, si falla, lo dice y explica qué ejecutar.
+
+### How to apply
+- Quien ya actualizó a 1.56.0 no necesita reinstalar: basta
+  `sudo dooservice-agent agent install && sudo systemctl restart dooservice-agent`.
+
 ## [1.56.0] — 2026-09-18
 
 ### Added

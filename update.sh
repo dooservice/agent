@@ -24,10 +24,11 @@ RELEASES_URL="${DOOSERVICE_RELEASES_URL:-https://get.dooservice.sh}"
 AGENT_VERSION="${DOOSERVICE_AGENT_VERSION:-latest}"
 RESTART=true
 
-RED='\033[0;31m'; GREEN='\033[0;32m'; CYAN='\033[0;36m'; BOLD='\033[1m'; RESET='\033[0m'
+RED='\033[0;31m'; GREEN='\033[0;32m'; YELLOW='\033[1;33m'; CYAN='\033[0;36m'; BOLD='\033[1m'; RESET='\033[0m'
 
 info()    { echo -e "${CYAN}${BOLD}→${RESET} $*"; }
 success() { echo -e "${GREEN}${BOLD}✓${RESET} $*"; }
+warn()    { echo -e "${YELLOW}${BOLD}!${RESET} $*"; }
 error()   { echo -e "\n${RED}${BOLD}✗${RESET} $*\n" >&2; exit 1; }
 
 usage() {
@@ -88,7 +89,11 @@ fi
 # The unit file is rewritten as well as the binary. A version that needs a
 # privilege the old unit did not grant — the tunnel to a relay needs one — would
 # otherwise install fine and then fail at the one moment somebody is watching.
-"${target}" systemd install >/dev/null 2>&1 || true
+#
+# Loud when it fails: this failing quietly is exactly how an agent ends up
+# running a version whose unit it does not have.
+"${target}" agent install >/dev/null 2>&1 \
+    || warn "Could not rewrite the systemd unit. Run:  ${BINARY_NAME} agent install"
 
 # WireGuard on a server installed before tunnels existed.
 command -v wg >/dev/null 2>&1 || {
