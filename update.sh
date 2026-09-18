@@ -85,6 +85,17 @@ if [ "${RESTART}" != true ]; then
     exit 0
 fi
 
+# The unit file is rewritten as well as the binary. A version that needs a
+# privilege the old unit did not grant — the tunnel to a relay needs one — would
+# otherwise install fine and then fail at the one moment somebody is watching.
+"${target}" systemd install >/dev/null 2>&1 || true
+
+# WireGuard on a server installed before tunnels existed.
+command -v wg >/dev/null 2>&1 || {
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get install -y -qq wireguard-tools >/dev/null 2>&1 || true
+}
+
 systemctl restart "${SERVICE_NAME}"
 for _ in $(seq 1 10); do
     systemctl is-active --quiet "${SERVICE_NAME}" && break

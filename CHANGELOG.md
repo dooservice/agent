@@ -2,6 +2,18 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.56.0] — 2026-09-18
+
+### Added
+- **Un servidor privado puede abrir un túnel de salida hacia un relé** (core 1.43.0), que
+  es lo que permite publicar uno de sus proyectos en internet sin abrir un solo puerto
+  en el router del cliente. El servidor genera su clave, la privada no sale de la
+  máquina, y el túnel solo acepta tráfico del relé.
+- El servicio pide ahora `CAP_NET_ADMIN` —una capacidad concreta, no root— porque crear
+  una interfaz de red lo requiere, y el instalador añade `wireguard-tools`. Los
+  servidores ya instalados reciben ambas cosas al actualizar con `update.sh`, que
+  reescribe también la unidad de systemd.
+
 ## [1.55.0] — 2026-09-18
 
 ### Fixed
