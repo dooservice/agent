@@ -2,6 +2,16 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.51.8] — 2026-09-18
+
+### Added
+- **El instalador comprueba el 80 y el 443 antes de empezar**, conectándose a ellos en vez
+  de mirar la tabla de sockets: en WSL con red en modo espejo, lo que ocupa el puerto vive
+  del lado de Windows —el filtro web de FortiClient, IIS, cualquier servidor local— y no
+  aparece en la tabla de esta máquina. Si algo responde, se detiene antes de tocar nada y
+  dice qué mirar. Si quien responde es el proxy de este mismo servidor, sigue: reinstalar
+  una máquina que ya funciona no es motivo para negarse.
+
 ## [1.51.7] — 2026-09-18
 
 ### Fixed

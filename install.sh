@@ -155,6 +155,30 @@ Supported: Ubuntu 24.04 to 26.04."
         warn "Ubuntu ${UBUNTU_VERSION} is newer than the tested releases (24.04 to 26.04)"
     fi
 
+    # Whether anything already answers on the ports this server needs. A connection
+    # rather than a look at the listeners: on WSL with mirrored networking the thing
+    # holding the port lives on the Windows side -a web filter like FortiClient, IIS,
+    # whatever- and does not show up in this machine's socket table at all.
+    # Unless it is us: a server being reinstalled or updated has its own proxy up, and
+    # refusing to reinstall because the machine is already working would be absurd.
+    ours=""
+    if command -v docker >/dev/null && docker ps --format '{{.Names}}' 2>/dev/null | grep -qx dooservice-traefik; then
+        ours="1"
+    fi
+
+    for port in 80 443; do
+        if [ -z "${ours}" ] && timeout 1 bash -c "exec 3<>/dev/tcp/127.0.0.1/${port}" 2>/dev/null; then
+            error "Something already answers on port ${port}, and this server needs it.
+
+Traefik listens on 80 and 443 and cannot share them. On Windows with WSL they are the
+same ports as Windows': a web filter such as FortiClient, IIS, or any other local
+server will be holding them. Stop it -for FortiClient it is enough to turn off its web
+filter- and run this again.
+
+On Linux, 'ss -ltnp | grep -E \":(80|443)\"' names what has it."
+        fi
+    done
+
     CPU_CORES=$(nproc)
     TOTAL_RAM_GB=$(( $(awk '/MemTotal/ {print $2}' /proc/meminfo) / 1024 / 1024 ))
     [ "${TOTAL_RAM_GB}" -lt 2 ] && warn "Only ${TOTAL_RAM_GB} GB RAM — Odoo will be tight"
