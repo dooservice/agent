@@ -9,7 +9,7 @@
 
     Windows is the half of this that Linux cannot do for itself. WSL runs in a virtual
     machine behind a NAT, so anything listening inside it is invisible to the rest of
-    the network —and to the very address the platform publishes for this server— until
+    the network -and to the very address the platform publishes for this server- until
     Windows is told otherwise. This script is that telling: it makes sure WSL is there
     with Ubuntu, switches it to mirrored networking so the machine keeps its own
     address on the network, and then runs the Linux installer inside.
@@ -22,16 +22,16 @@ $Orchestrator = if ($env:DOOSERVICE_ORCHESTRATOR) { $env:DOOSERVICE_ORCHESTRATOR
 $Nats         = if ($env:DOOSERVICE_NATS) { $env:DOOSERVICE_NATS } else { "nats://nats.dooservice.sh:4222" }
 $Distro       = "Ubuntu-24.04"
 
-function Step  ($text) { Write-Host "`n── $text ──" -ForegroundColor White }
-function Info  ($text) { Write-Host "→ $text" -ForegroundColor Cyan }
-function Good  ($text) { Write-Host "✓ $text" -ForegroundColor Green }
-function Fail  ($text) { Write-Host "`n✗ $text`n" -ForegroundColor Red; exit 1 }
+function Step  ($text) { Write-Host "`n-- $text --" -ForegroundColor White }
+function Info  ($text) { Write-Host "  -> $text" -ForegroundColor Cyan }
+function Good  ($text) { Write-Host "  OK  $text" -ForegroundColor Green }
+function Fail  ($text) { Write-Host "`nERROR: $text`n" -ForegroundColor Red; exit 1 }
 
 if (-not $Token) {
     Fail "No token given. Copy the whole command from the dashboard, which carries it."
 }
 
-# ── 1 — Windows is new enough ────────────────────────────────────────────────
+# -- 1 - Windows is new enough ------------------------------------------------
 Step "Checking this machine"
 
 $build = [int](Get-CimInstance Win32_OperatingSystem).BuildNumber
@@ -46,11 +46,11 @@ machine with a bridged adapter, or a separate machine with Ubuntu.
 }
 Good "Windows build $build"
 
-# ── 2 — WSL with Ubuntu ──────────────────────────────────────────────────────
+# -- 2 - WSL with Ubuntu ------------------------------------------------------
 Step "WSL"
 
 if (-not (Get-Command wsl.exe -ErrorAction SilentlyContinue)) {
-    Info "Installing WSL with $Distro — Windows will ask to restart when it finishes"
+    Info "Installing WSL with $Distro - Windows will ask to restart when it finishes"
     wsl.exe --install -d $Distro
     Fail "Restart Windows, open Ubuntu once to create your user, and run this command again."
 }
@@ -65,11 +65,11 @@ if ($installed -notcontains $Distro) {
 }
 Good "$Distro is installed"
 
-# ── 3 — Mirrored networking ──────────────────────────────────────────────────
+# -- 3 - Mirrored networking --------------------------------------------------
 Step "Network"
 
 # Without this the server answers on an address of its own inside a NAT, and the name
-# the platform publishes —the one this machine has on the network— reaches Windows and
+# the platform publishes -the one this machine has on the network- reaches Windows and
 # stops there. Mirrored networking gives the virtual machine the host's own interfaces.
 $configPath = Join-Path $env:USERPROFILE ".wslconfig"
 $config = if (Test-Path $configPath) { Get-Content $configPath -Raw } else { "" }
@@ -95,10 +95,10 @@ try {
     Set-NetFirewallHyperVVMSetting -Name '{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}' -DefaultInboundAction Allow -ErrorAction Stop
     Good "Inbound traffic to WSL allowed"
 } catch {
-    Info "Could not change the Hyper-V firewall — if other computers cannot reach this server, that is where to look"
+    Info "Could not change the Hyper-V firewall - if other computers cannot reach this server, that is where to look"
 }
 
-# ── 4 — The agent, inside Ubuntu ─────────────────────────────────────────────
+# -- 4 - The agent, inside Ubuntu ---------------------------------------------
 Step "Agent"
 
 $name = $env:COMPUTERNAME.ToLower()

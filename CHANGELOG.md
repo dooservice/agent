@@ -2,6 +2,14 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.51.1] — 2026-09-18
+
+### Fixed
+- **El instalador de Windows salía con caracteres rotos.** El script viaja como texto plano
+  y la consola de PowerShell no lo decodifica como UTF-8, así que los recuadros y las
+  marcas de las secciones aparecían como pares de símbolos. Ahora todo lo que imprime es
+  ASCII.
+
 ## [1.51.0] — 2026-09-18
 
 ### Added
