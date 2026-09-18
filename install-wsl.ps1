@@ -20,7 +20,8 @@ $ErrorActionPreference = "Stop"
 $Token        = $env:DOOSERVICE_TOKEN
 $Orchestrator = if ($env:DOOSERVICE_ORCHESTRATOR) { $env:DOOSERVICE_ORCHESTRATOR } else { "https://api.dooservice.sh" }
 $Nats         = if ($env:DOOSERVICE_NATS) { $env:DOOSERVICE_NATS } else { "nats://nats.dooservice.sh:4222" }
-$Distro       = "Ubuntu-24.04"
+$Preferred    = "Ubuntu-24.04"
+$Distro       = $Preferred
 
 function Step  ($text) { Write-Host "`n-- $text --" -ForegroundColor White }
 function Info  ($text) { Write-Host "  -> $text" -ForegroundColor Cyan }
@@ -50,20 +51,33 @@ Good "Windows build $build"
 Step "WSL"
 
 if (-not (Get-Command wsl.exe -ErrorAction SilentlyContinue)) {
-    Info "Installing WSL with $Distro - Windows will ask to restart when it finishes"
-    wsl.exe --install -d $Distro
+    Info "Installing WSL with $Preferred - Windows will ask to restart when it finishes"
+    wsl.exe --install -d $Preferred
     Fail "Restart Windows, open Ubuntu once to create your user, and run this command again."
 }
 
-wsl.exe --update | Out-Null
+try { wsl.exe --update | Out-Null } catch { }
 
-$installed = (wsl.exe --list --quiet) -replace "`0", "" -split "`r?`n" | ForEach-Object { $_.Trim() }
-if ($installed -notcontains $Distro) {
-    Info "Installing $Distro"
-    wsl.exe --install -d $Distro
+# Whatever Ubuntu is already here is the one used. Installing a second distribution
+# beside the one somebody already works in would leave two Ubuntus on the machine, one
+# of them with their files and the other with their server.
+$distros = @((wsl.exe --list --quiet) -replace "`0", "" -split "`r?`n" |
+             ForEach-Object { $_.Trim() } | Where-Object { $_ })
+$ubuntus = @($distros | Where-Object { $_ -like "Ubuntu*" } | Sort-Object -Descending)
+
+if ($ubuntus.Count -eq 0) {
+    Info "No Ubuntu here yet - installing $Preferred"
+    wsl.exe --install -d $Preferred
     Fail "Open Ubuntu once to create your user, then run this command again."
 }
-Good "$Distro is installed"
+
+$Distro = $ubuntus[0]
+$release = (wsl.exe -d $Distro -u root -- bash -lc ". /etc/os-release && echo `$VERSION_ID" 2>$null).Trim()
+Good "Using $Distro (Ubuntu $release)"
+
+if ($release -and $release -notin @("22.04", "24.04")) {
+    Info "Ubuntu $release is not one of the tested releases (22.04, 24.04) - it may still work"
+}
 
 # -- 3 - Mirrored networking --------------------------------------------------
 Step "Network"

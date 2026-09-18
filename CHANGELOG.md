@@ -5,6 +5,11 @@ All notable changes to `dooservice-agent` are documented here.
 ## [1.51.1] — 2026-09-18
 
 ### Fixed
+- **El instalador de Windows ya no instala un Ubuntu si hay otro.** Buscaba exactamente
+  `Ubuntu-24.04`, así que en una máquina con `Ubuntu` o `Ubuntu-22.04` ponía una segunda
+  distribución al lado —una con los ficheros de la persona y la otra con su servidor—.
+  Ahora usa el Ubuntu que ya esté, prefiriendo el más nuevo si hay varios, y avisa si su
+  versión no es de las probadas. Solo instala cuando no hay ninguno.
 - **El instalador de Windows salía con caracteres rotos.** El script viaja como texto plano
   y la consola de PowerShell no lo decodifica como UTF-8, así que los recuadros y las
   marcas de las secciones aparecían como pares de símbolos. Ahora todo lo que imprime es
