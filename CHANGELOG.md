@@ -2,6 +2,21 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.55.0] — 2026-09-18
+
+### Fixed
+- **El instalador de Windows abre los puertos 80 y 443 en el firewall de Windows.** Solo
+  ajustaba el firewall de Hyper-V, y con red *mirrored* una petición a la dirección del
+  equipo la filtra antes el firewall de Windows, que bloquea todo lo entrante sin regla
+  explícita: dentro de Ubuntu todo respondía y desde cualquier otro equipo de la red la
+  conexión ni llegaba a establecerse. Las reglas se limitan a la red local, que es donde
+  vive este servidor. Si ya lo instalaste, vuelve a ejecutar el script o crea las reglas
+  a mano.
+- **El propio equipo también alcanza sus instancias.** El `.wslconfig` que escribe el
+  instalador añade `hostAddressLoopback=true`: sin esa clave, una petición desde Windows
+  a su propia dirección no llega a Ubuntu, así que todos los equipos de la red abrían los
+  entornos menos el que hace de servidor. Ya no hace falta tocar el fichero `hosts`.
+
 ## [1.54.0] — 2026-09-18
 
 ### Fixed

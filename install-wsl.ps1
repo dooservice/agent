@@ -178,15 +178,29 @@ Step "Network"
 # Without this the server answers on an address of its own inside a NAT, and the name
 # the platform publishes -the one this machine has on the network- reaches Windows and
 # stops there. Mirrored networking gives the virtual machine the host's own interfaces.
+#
+# hostAddressLoopback is the second half, and the one nobody expects to need: without it
+# every other computer on the network reaches the instances and this one does not. The
+# request never leaves the machine, so Windows hands it to itself instead of to Ubuntu,
+# and the person who installed the server is the only person who cannot open it.
 $configPath = Join-Path $env:USERPROFILE ".wslconfig"
 $config = if (Test-Path $configPath) { Get-Content $configPath -Raw } else { "" }
+$mirrored = $config -match "networkingMode\s*=\s*mirrored"
+$loopback = $config -match "hostAddressLoopback\s*=\s*true"
 
-if ($config -match "networkingMode\s*=\s*mirrored") {
+if ($mirrored -and $loopback) {
     Good "Already mirrored"
 } else {
-    if ($config -notmatch "\[wsl2\]") { $config = "[wsl2]`r`n" + $config }
-    $config = $config -replace "(?m)^\s*networkingMode\s*=.*$", ""
-    $config = $config -replace "\[wsl2\]", "[wsl2]`r`nnetworkingMode=mirrored"
+    if (-not $mirrored) {
+        if ($config -notmatch "\[wsl2\]") { $config = "[wsl2]`r`n" + $config }
+        $config = $config -replace "(?m)^\s*networkingMode\s*=.*$", ""
+        $config = $config -replace "\[wsl2\]", "[wsl2]`r`nnetworkingMode=mirrored"
+    }
+    if (-not $loopback) {
+        $config = $config -replace "(?m)^\s*hostAddressLoopback\s*=.*$", ""
+        if ($config -notmatch "\[experimental\]") { $config = $config.TrimEnd() + "`r`n`r`n[experimental]" }
+        $config = $config -replace "\[experimental\]", "[experimental]`r`nhostAddressLoopback=true"
+    }
     Set-Content -Path $configPath -Value $config.TrimEnd() -Encoding UTF8
     Info "Wrote $configPath"
     Info "Restarting WSL so it takes effect"
@@ -204,6 +218,25 @@ try {
 } catch {
     Info "Could not change the Hyper-V firewall - if other computers cannot reach this server, that is where to look"
 }
+
+# Windows' own firewall is the other half, and the one that actually drops the traffic:
+# with mirrored networking a request to this computer's address is filtered here before
+# it ever reaches Ubuntu, and Windows blocks every inbound port nobody asked for. Scoped
+# to the local network on purpose - this is a server for the office, not for an airport.
+foreach ($rule in @(
+    @{ Name = "dooservice-http";  Display = "dooservice HTTP";  Port = 80  },
+    @{ Name = "dooservice-https"; Display = "dooservice HTTPS"; Port = 443 }
+)) {
+    try {
+        Remove-NetFirewallRule -Name $rule.Name -ErrorAction SilentlyContinue
+        New-NetFirewallRule -Name $rule.Name -DisplayName $rule.Display -Direction Inbound `
+            -Protocol TCP -LocalPort $rule.Port -RemoteAddress LocalSubnet -Action Allow `
+            -ErrorAction Stop | Out-Null
+    } catch {
+        Info "Could not open port $($rule.Port) in the Windows firewall - other computers will not reach this server"
+    }
+}
+Good "Ports 80 and 443 open to the local network"
 
 # -- 4 - Ports 80 and 443 ------------------------------------------------------
 Step "Ports"
