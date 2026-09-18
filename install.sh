@@ -138,14 +138,22 @@ preflight() {
 builds the server with apt, systemd and Docker's own Ubuntu repository, so no other
 distribution —and no Windows without WSL— can run it."
 
-    # Only the releases with support left: the Docker repository and the packages this
-    # installs are built for them, and an Ubuntu nobody patches any more is not a place
-    # to put somebody's production database.
+    # From 24.04 on, and not as a preference: the agent is a single binary built on
+    # 24.04, so an older Ubuntu has older system libraries than the ones it was linked
+    # against and it does not start at all. Above 26.04 is untested rather than
+    # impossible, so that one only warns.
     UBUNTU_VERSION="$(. /etc/os-release && echo "${VERSION_ID}")"
-    case "${UBUNTU_VERSION}" in
-        24.04|22.04) ;;
-        *) warn "Ubuntu ${UBUNTU_VERSION} is not one of the tested releases (22.04, 24.04)" ;;
-    esac
+    UBUNTU_NUMBER="${UBUNTU_VERSION//./}"
+    if [ "${UBUNTU_NUMBER}" -lt 2404 ] 2>/dev/null; then
+        error "Ubuntu ${UBUNTU_VERSION} is too old. The agent needs 24.04 or newer:
+it is one binary, built on 24.04, and an older release carries older system libraries
+than the ones it was linked against — it would not even start.
+
+Supported: Ubuntu 24.04 to 26.04."
+    fi
+    if [ "${UBUNTU_NUMBER}" -gt 2604 ] 2>/dev/null; then
+        warn "Ubuntu ${UBUNTU_VERSION} is newer than the tested releases (24.04 to 26.04)"
+    fi
 
     CPU_CORES=$(nproc)
     TOTAL_RAM_GB=$(( $(awk '/MemTotal/ {print $2}' /proc/meminfo) / 1024 / 1024 ))

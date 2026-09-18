@@ -58,26 +58,90 @@ if (-not (Get-Command wsl.exe -ErrorAction SilentlyContinue)) {
 
 try { wsl.exe --update | Out-Null } catch { }
 
-# Whatever Ubuntu is already here is the one used. Installing a second distribution
-# beside the one somebody already works in would leave two Ubuntus on the machine, one
-# of them with their files and the other with their server.
-$distros = @((wsl.exe --list --quiet) -replace "`0", "" -split "`r?`n" |
-             ForEach-Object { $_.Trim() } | Where-Object { $_ })
-$ubuntus = @($distros | Where-Object { $_ -like "Ubuntu*" } | Sort-Object -Descending)
-
-if ($ubuntus.Count -eq 0) {
-    Info "No Ubuntu here yet - installing $Preferred"
-    wsl.exe --install -d $Preferred
-    Fail "Open Ubuntu once to create your user, then run this command again."
+# Nothing that is already on this machine is touched: no distribution is removed,
+# renamed or replaced. Somebody's WSL holds their work, and a server is never worth
+# that.
+#
+# What each Ubuntu here is, asked of each one: 24.04 or newer is the requirement,
+# because the agent is a single binary built on 24.04 and an older release carries
+# older system libraries than the ones it was linked against - it does not start.
+$found = @()
+foreach ($candidate in $distros | Where-Object { $_ -like "Ubuntu*" }) {
+    try {
+        $version = (wsl.exe -d $candidate -u root -- bash -lc ". /etc/os-release && echo `$VERSION_ID" 2>$null | Out-String).Trim()
+    } catch {
+        continue
+    }
+    if ($version -match '^\d+\.\d+$') {
+        $found += [pscustomobject]@{
+            Name    = $candidate
+            Version = $version
+            Number  = [int]($version -replace '\.', '')
+        }
+    }
 }
 
-$Distro = $ubuntus[0]
-$release = (wsl.exe -d $Distro -u root -- bash -lc ". /etc/os-release && echo `$VERSION_ID" 2>$null).Trim()
-Good "Using $Distro (Ubuntu $release)"
+$usable = @($found | Where-Object { $_.Number -ge 2404 } | Sort-Object Number -Descending)
+$tooOld = @($found | Where-Object { $_.Number -lt 2404 })
 
-if ($release -and $release -notin @("22.04", "24.04")) {
-    Info "Ubuntu $release is not one of the tested releases (22.04, 24.04) - it may still work"
+foreach ($old in $tooOld) {
+    Info "$($old.Name) is Ubuntu $($old.Version), too old for the agent - leaving it alone"
 }
+
+# The distributions this machine could install and does not have. Offered beside the
+# ones already here, because a separate Ubuntu is a fair thing to want: the server
+# then lives away from the work, and trying it out costs nothing that is already
+# there.
+$available = @()
+try {
+    $available = @((wsl.exe --list --online) -replace "`0", "" -split "`r?`n" |
+                   ForEach-Object { ($_ -split '\s{2,}')[0].Trim() } |
+                   Where-Object { $_ -like "Ubuntu*" -and $distros -notcontains $_ -and $_ -notmatch "1[0-9]\.|2[0-3]\." })
+} catch { }
+
+$options = @()
+foreach ($one in $usable)    { $options += [pscustomobject]@{ Name = $one.Name; Label = "$($one.Name) - Ubuntu $($one.Version), already installed"; Fresh = $false } }
+foreach ($one in $available) { $options += [pscustomobject]@{ Name = $one;      Label = "$one - install a new one";                                Fresh = $true  } }
+
+if ($options.Count -eq 0) {
+    Info "No Ubuntu here that the agent can run on - installing $Preferred"
+    $options = @([pscustomobject]@{ Name = $Preferred; Label = $Preferred; Fresh = $true })
+}
+
+# Asked, not guessed: each distribution is a separate machine as far as this is
+# concerned, with its own files, its own Docker and its own server. Which one this
+# runs in is not something to decide on somebody's behalf.
+$choice = $options[0]
+if ($env:DOOSERVICE_DISTRO) {
+    $choice = $options | Where-Object { $_.Name -eq $env:DOOSERVICE_DISTRO } | Select-Object -First 1
+    if (-not $choice) { Fail "There is no Ubuntu called $env:DOOSERVICE_DISTRO on this machine." }
+} elseif ($options.Count -gt 1) {
+    Write-Host ""
+    Write-Host "  Which Ubuntu should this server run in?" -ForegroundColor White
+    for ($i = 0; $i -lt $options.Count; $i++) {
+        Write-Host ("    [{0}] {1}" -f ($i + 1), $options[$i].Label)
+    }
+    Write-Host ""
+    $answer = Read-Host "  Number"
+    $index = 0
+    if (-not [int]::TryParse($answer, [ref]$index) -or $index -lt 1 -or $index -gt $options.Count) {
+        Fail "Pick one of the numbers on the list and run the command again."
+    }
+    $choice = $options[$index - 1]
+}
+
+$Distro = $choice.Name
+
+if ($choice.Fresh) {
+    Info "Installing $Distro - nothing you already have is removed or changed"
+    wsl.exe --install -d $Distro --no-launch
+    if ($LASTEXITCODE -ne 0) {
+        wsl.exe --install -d $Distro
+        Fail "Open $Distro once to create your user, then run this command again."
+    }
+}
+
+Good "Using $Distro"
 
 # -- 3 - Mirrored networking --------------------------------------------------
 Step "Network"

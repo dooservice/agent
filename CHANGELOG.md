@@ -2,14 +2,23 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
-## [1.51.2] — 2026-09-18
+## [1.51.3] — 2026-09-18
 
 ### Fixed
-- **El instalador de Windows ya no instala un Ubuntu si hay otro.** Buscaba exactamente
-  `Ubuntu-24.04`, así que en una máquina con `Ubuntu` o `Ubuntu-22.04` ponía una segunda
-  distribución al lado —una con los ficheros de la persona y la otra con su servidor—.
-  Ahora usa el Ubuntu que ya esté, prefiriendo el más nuevo si hay varios, y avisa si su
-  versión no es de las probadas. Solo instala cuando no hay ninguno.
+- **El instalador de Windows pregunta en qué Ubuntu instalar.** Antes buscaba exactamente
+  `Ubuntu-24.04`, así que una máquina con `Ubuntu` a secas acababa con una segunda
+  distribución al lado sin que nadie lo pidiera. Ahora mira qué versión tiene cada una,
+  descarta las anteriores a la 24.04 —sin tocarlas— y enseña una lista con las que sirven
+  y con las que podrían instalarse nuevas, para elegir. Cada distribución es una máquina
+  aparte, con sus ficheros y su Docker, y en cuál vive el servidor no es una decisión que
+  tomar por nadie. Con una sola opción no pregunta, y `DOOSERVICE_DISTRO` la elige sin
+  preguntar.
+- **No borra, renombra ni sustituye ninguna distribución.** Si hace falta una nueva, se
+  instala al lado y se dice.
+- **Ubuntu 22.04 dejó de anunciarse como compatible**, en Linux y en Windows. Nunca lo
+  fue: el agente es un binario construido sobre 24.04, así que en una 22.04 no llega ni a
+  arrancar. Ahora el instalador lo dice y se detiene, en vez de dejar un servidor que no
+  levanta. De 24.04 en adelante; por encima de 26.04 avisa de que no está probado.
 
 ## [1.51.1] — 2026-09-18
 
