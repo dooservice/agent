@@ -205,7 +205,43 @@ try {
     Info "Could not change the Hyper-V firewall - if other computers cannot reach this server, that is where to look"
 }
 
-# -- 4 - The agent, inside Ubuntu ---------------------------------------------
+# -- 4 - Ports 80 and 443 ------------------------------------------------------
+Step "Ports"
+
+# With mirrored networking, Windows' ports are the server's ports: whatever answers on
+# 80 or 443 here is what stops Traefik from starting inside. Better said now, by name,
+# than as a failure from Docker eight steps later.
+$taken = @()
+foreach ($port in 80, 443) {
+    $holders = @()
+    try {
+        $holders = @(Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction Stop)
+    } catch {
+        continue
+    }
+    foreach ($holder in $holders) {
+        $owner = try { (Get-Process -Id $holder.OwningProcess -ErrorAction Stop).ProcessName } catch { "PID $($holder.OwningProcess)" }
+        $taken += "$port is held by $owner"
+    }
+}
+
+if ($taken.Count -gt 0) {
+    Fail @"
+$($taken -join "`n")
+
+This server answers on 80 and 443, and cannot share them. What usually holds them on
+Windows is IIS or the World Wide Web Publishing service:
+
+    Stop-Service W3SVC -Force
+    Set-Service W3SVC -StartupType Disabled
+
+If it is something else, stop it and run this command again. Nothing installed so far
+is undone by stopping here.
+"@
+}
+Good "80 and 443 are free"
+
+# -- 5 - The agent, inside Ubuntu ---------------------------------------------
 Step "Agent"
 
 $name = $env:COMPUTERNAME.ToLower()

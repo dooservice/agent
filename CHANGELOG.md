@@ -2,6 +2,20 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.51.7] — 2026-09-18
+
+### Fixed
+- **El error de la infraestructura daba por hecha una causa que no era.** Decía que casi
+  siempre es la máquina sin llegar al registro, y en un Windows con WSL lo normal es que
+  sean los puertos: Traefik responde en el 80 y el 443 y no puede compartirlos. Ahora el
+  mensaje cuenta las dos, cada una con el comando para comprobarla.
+
+### Added
+- **El instalador de Windows mira el 80 y el 443 antes de empezar** y, si están ocupados,
+  dice con qué nombre —IIS, el servicio de publicación web, lo que sea— en vez de dejar
+  que falle ocho pasos después como un error de Docker. Con la red en modo espejo, los
+  puertos de Windows son los del servidor.
+
 ## [1.51.6] — 2026-09-18
 
 ### Fixed

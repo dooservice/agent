@@ -403,20 +403,23 @@ bootstrap_infrastructure() {
     # server is already claimed by now, so this is not a reason to start over — it is
     # a reason to say what broke and where to pick it up.
     if ! "${INSTALL_DIR}/${BINARY_NAME}" bootstrap start; then
-        error "Could not start the infrastructure — the line above says why.
+        error "Could not start the infrastructure - the line above says what failed.
 
-It is almost always this machine not reaching the registry. Check it with:
+The two things that go wrong here:
 
-    docker pull ${POSTGRES_IMAGE}
+  1. Ports 80 or 443 are taken. Traefik answers on them and cannot share them.
+     See who has them:   ss -ltnp | grep -E ':80|:443'
+     On Windows with WSL in mirrored mode they are the same ports as Windows',
+     so it may be IIS, the World Wide Web Publishing service or another server.
 
-  · 'no such host'      → the Docker daemon has no working DNS. Put
-                          {\"dns\": [\"1.1.1.1\", \"8.8.8.8\"]} in /etc/docker/daemon.json
-                          and run: systemctl restart docker
-  · 'no route to host'  → a firewall, a VPN or a proxy in front of this machine
-  · 'no matching manifest' → this machine's architecture is not amd64
+  2. This machine cannot reach the registry. Check it with:
+         docker pull ${POSTGRES_IMAGE}
+     'no such host' is a Docker daemon without DNS: put
+     {\"dns\": [\"1.1.1.1\", \"8.8.8.8\"]} in /etc/docker/daemon.json and
+     run systemctl restart docker.
 
 Nothing that is already done gets undone: the agent is installed and this server is
-already claimed. Once that pull works, finish the installation with:
+already claimed. Once the cause is gone, finish the installation with:
 
     ${BINARY_NAME} bootstrap start
     chown -R ${SERVICE_USER}:${SERVICE_USER} ${DATA_DIR}
