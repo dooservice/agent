@@ -2,6 +2,21 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.58.0] — 2026-09-19
+
+### Added
+- **Los trabajos del modo funcional** (core 1.45.0). Este servidor ya sabe fotografiar la
+  configuración de un entorno, comparar dos fotos, barrer lo que cambió fuera del catálogo,
+  ensayar un pase sobre un clon, llevarlo a producción con copia previa y reversión, correr
+  un guion de pruebas y atender el turno de un caso.
+- **El gestor de casos junto al de consolas.** Un corredor por caso, sin shell y sin acceso
+  a la base: lo que quiera saber del Odoo del cliente lo pide por el puente, y lo que sale
+  de este servidor son referencias a registros, nunca sus filas.
+
+### Changed
+- Necesita la imagen `ghcr.io/dooservice/dooservice-case-runner:1` para los turnos de caso
+  y el borrador de un guion. El resto del modo funcional no depende de ella.
+
 ## [1.57.0] — 2026-09-18
 
 ### Fixed
