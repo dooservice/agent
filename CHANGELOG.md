@@ -2,6 +2,13 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.61.1] — 2026-09-20
+
+### Added
+- **Al comprobar un repositorio, este servidor dice también qué ramas tiene** y cuál
+  llama suya, leídas de la misma conexión que ya abría para saber si podía leerlo
+  (core 1.49.0). Así la rama se elige de una lista en vez de escribirse de memoria.
+
 ## [1.61.0] — 2026-09-20
 
 ### Added
