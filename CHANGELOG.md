@@ -2,6 +2,13 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.63.0] — 2026-09-20
+
+### Fixed
+- **Comprobar el acceso a un submódulo prueba las mismas claves que clonarlo**: la suya y
+  la del proyecto, en ese orden. Los repositorios autorizados con la clave del proyecto
+  dejan de figurar como "esperando clave" mientras se clonan sin problema (core 1.51.0).
+
 ## [1.62.0] — 2026-09-20
 
 ### Changed
