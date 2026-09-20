@@ -2,6 +2,15 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.66.0] — 2026-09-20
+
+### Fixed
+- **Comprobar el acceso a un repositorio privado dejaba de funcionar para todo el
+  entorno.** Preguntar por la dirección HTTPS con claves SSH levantaba
+  `invalid credential type` y el trabajo moría antes de probar la dirección `git@…` que sí
+  abre: trece submódulos figuraban como "esperando clave" mientras se clonaban cada día
+  (core 1.53.0).
+
 ## [1.65.0] — 2026-09-20
 
 ### Added
