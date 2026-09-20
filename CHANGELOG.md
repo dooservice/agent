@@ -2,6 +2,14 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.60.0] — 2026-09-20
+
+### Fixed
+- **Una comparación entre dos entornos salía con cinco diferencias que nadie hizo**: el
+  secreto de la base, su uuid, su fecha de creación, la dirección a la que responde y la
+  marca del neutralizador. Son la identidad de cada base, no su configuración, y ya no se
+  fotografían (core 1.47.0).
+
 ## [1.59.0] — 2026-09-20
 
 ### Fixed
