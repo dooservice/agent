@@ -2,6 +2,12 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.61.2] — 2026-09-20
+
+### Fixed
+- **Sincronizar los submódulos y abrir una consola de operador fallaban** llamando a
+  métodos que la reescritura del servicio de git se había llevado (core 1.49.1).
+
 ## [1.61.1] — 2026-09-20
 
 ### Added
