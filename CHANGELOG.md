@@ -2,6 +2,22 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.61.0] — 2026-09-20
+
+### Added
+- **Este servidor publica su clave de sellado en cada latido**, y con ella el orquestador
+  le manda credenciales que solo él puede abrir: ni el broker ni una copia de la base del
+  orquestador las leen. La mitad privada se hace aquí la primera vez y no sale de este
+  disco (core 1.48.0).
+- **Los addons de un entorno se montan en dos rutas**: `/mnt/addons` para el repositorio
+  del proyecto y `/mnt/extra-addons` para lo que la plataforma añade, una carpeta por
+  repositorio. Un entorno que ya existe sigue funcionando como está; toma las dos rutas
+  cuando se vuelve a crear su contenedor.
+
+### Changed
+- Clonar y traer código pasan por libgit2 en vez de por la línea de comandos, así que una
+  credencial ya no es una cadena visible en la lista de procesos de la máquina.
+
 ## [1.60.0] — 2026-09-20
 
 ### Fixed

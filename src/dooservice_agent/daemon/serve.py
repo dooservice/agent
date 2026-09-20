@@ -21,6 +21,7 @@ from dooservice_sdk import DooServiceSDK
 from dooservice_sdk.cases import CaseManager
 from dooservice_sdk.console import ConsoleManager, OperatorImages
 from dooservice_sdk.jobs.dispatcher import WorkflowDispatcher
+from dooservice_sdk.sealing import Sealing
 
 from ..config import AgentConfig
 from ..credentials import refresh_if_needed
@@ -76,6 +77,7 @@ class HeartbeatSender:
                     disk_total_gb=disk_total,
                     usage=await self.collect_usage(),
                     capabilities=self.capabilities(),
+                    sealing_key=Sealing(self.sdk.config.data_dir).public(),
                 )
             except Exception:
                 log.exception("Failed to send heartbeat")
