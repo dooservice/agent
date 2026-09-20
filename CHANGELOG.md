@@ -2,6 +2,20 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.59.0] — 2026-09-20
+
+### Fixed
+- **Fotografiar un entorno fallaba con `payload.py: No such file or directory`.** El puente
+  montaba su programa desde el árbol de código del SDK, que no existe cuando el agente es
+  un binario: Docker creaba el directorio vacío y el contenedor moría desde dentro. Ahora
+  ese programa viaja dentro del binario, se escribe en `{data_dir}/bridge` la primera vez
+  que hace falta y se reescribe al actualizar el agente (core 1.46.0).
+
+### Added
+- `dooservice-agent bridge check` — escribe el programa del puente y dice dónde quedó.
+  Sirve para comprobar de un vistazo que este servidor puede abrir un puente, en lugar de
+  descubrirlo cuando alguien pide una fotografía.
+
 ## [1.58.0] — 2026-09-19
 
 ### Added

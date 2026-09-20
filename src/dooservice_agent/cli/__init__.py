@@ -9,7 +9,16 @@ import cyclopts
 
 from dooservice_sdk import CoreError
 
-from .commands import bootstrap_app, enroll_app, pg_app, pgdog_app, proxy_app, serve_app, systemd_app
+from .commands import (
+    bootstrap_app,
+    bridge_app,
+    enroll_app,
+    pg_app,
+    pgdog_app,
+    proxy_app,
+    serve_app,
+    systemd_app,
+)
 from .errors import ExitCode
 from .output import output
 
@@ -26,6 +35,7 @@ app.command(enroll_app)
 app.command(pg_app)
 app.command(pgdog_app)
 app.command(proxy_app)
+app.command(bridge_app)
 
 
 def main() -> None:

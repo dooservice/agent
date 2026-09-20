@@ -1,5 +1,14 @@
 # -*- mode: python ; coding: utf-8 -*-
 
+from importlib.util import find_spec
+from pathlib import Path
+
+# The bridge's payload runs inside the environment's Odoo image, never in this process, so
+# it travels as data rather than as code: Docker mounts these files from the host. Left out
+# of the bundle, the mount points at a directory that does not exist on a customer's
+# server — Docker creates it empty and the bridge dies saying payload.py is missing.
+BRIDGE_RUNTIME = Path(find_spec("dooservice_sdk.bridge.runtime").origin).parent
+
 a = Analysis(
     ['src/dooservice_agent/__main__.py'],
     pathex=[],
@@ -8,6 +17,10 @@ a = Analysis(
         (
             'src/dooservice_agent/templates',
             'dooservice_agent/templates',
+        ),
+        (
+            str(BRIDGE_RUNTIME),
+            'dooservice_sdk/bridge/runtime',
         ),
     ],
     hiddenimports=[
@@ -20,6 +33,7 @@ a = Analysis(
         'dooservice_agent.cli.output',
         'dooservice_agent.cli.commands',
         'dooservice_agent.cli.commands.bootstrap',
+        'dooservice_agent.cli.commands.bridge',
         'dooservice_agent.cli.commands.pg',
         'dooservice_agent.cli.commands.pgdog',
         'dooservice_agent.cli.commands.proxy',
@@ -33,6 +47,9 @@ a = Analysis(
         'dooservice_sdk.config',
         'dooservice_sdk.errors',
         'dooservice_sdk.sdk',
+        'dooservice_sdk.bridge',
+        'dooservice_sdk.bridge.materialize',
+        'dooservice_sdk.bridge.session',
         'dooservice_sdk.backup',
         'dooservice_sdk.backup.service',
         'dooservice_sdk.bootstrap',
