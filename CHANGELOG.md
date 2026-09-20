@@ -2,6 +2,13 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.62.0] — 2026-09-20
+
+### Changed
+- **Las claves de submódulo se llaman `dooservice-<proyecto>`**, como la del repositorio
+  principal, para reconocerlas en la lista de claves de despliegue de GitHub
+  (core 1.50.0).
+
 ## [1.61.3] — 2026-09-20
 
 ### Fixed
