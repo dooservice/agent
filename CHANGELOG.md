@@ -2,6 +2,12 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.65.0] — 2026-09-20
+
+### Added
+- **El registro dice con qué claves se preguntó por cada repositorio** y qué contestó el
+  servidor, para poder mirarlo con `journalctl -u dooservice-agent` (core 1.52.0).
+
 ## [1.64.0] — 2026-09-20
 
 ### Added
