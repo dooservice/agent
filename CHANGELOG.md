@@ -2,6 +2,13 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.67.0] — 2026-09-20
+
+### Changed
+- **Un submódulo se trae por SSH con su clave y un addon añadido por HTTPS con la cuenta**,
+  sin cruces: ninguna credencial se ofrece ya por un transporte que no la entiende
+  (core 1.54.0).
+
 ## [1.66.0] — 2026-09-20
 
 ### Fixed
