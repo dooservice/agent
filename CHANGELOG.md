@@ -2,6 +2,13 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.61.3] — 2026-09-20
+
+### Fixed
+- **Sincronizar un repositorio añadido dejaba de fallar con `'str' object has no
+  attribute 'exists'`**, y dos repositorios que se llaman igual dejan de compartir
+  carpeta (core 1.49.3).
+
 ## [1.61.2] — 2026-09-20
 
 ### Fixed
