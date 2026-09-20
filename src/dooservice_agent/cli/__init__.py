@@ -13,6 +13,7 @@ from .commands import (
     bootstrap_app,
     bridge_app,
     enroll_app,
+    git_app,
     pg_app,
     pgdog_app,
     proxy_app,
@@ -36,6 +37,7 @@ app.command(pg_app)
 app.command(pgdog_app)
 app.command(proxy_app)
 app.command(bridge_app)
+app.command(git_app)
 
 
 def main() -> None:

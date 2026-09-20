@@ -2,6 +2,14 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.64.0] — 2026-09-20
+
+### Added
+- **`dooservice-agent git check <url> --project <proyecto>`**: pregunta a un repositorio
+  desde el propio servidor y dice con qué clave se intentó, qué contestó y qué ramas tiene.
+  También imprime si el libgit2 de este binario trae soporte de SSH, que es lo único que
+  explicaría que `git` clone un repositorio y el agente no pueda ni mirarlo.
+
 ## [1.63.0] — 2026-09-20
 
 ### Fixed
