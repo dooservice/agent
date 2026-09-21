@@ -2,6 +2,13 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.71.0] — 2026-09-21
+
+### Fixed
+- **Clonar o reconstruir un entorno sin la clave del proyecto dice qué falta**, en vez del
+  `remote rejected authentication: Failed getting response` que contesta el otro extremo
+  cuando se le ofrece una clave que no está en disco (core 1.58.1).
+
 ## [1.70.0] — 2026-09-21
 
 ### Fixed
