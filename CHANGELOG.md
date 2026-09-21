@@ -2,6 +2,14 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.69.0] — 2026-09-21
+
+### Fixed
+- **Los backups y las restauraciones dejan de quedarse sin conexión.** Hablaban con
+  PostgreSQL por la puerta de atrás mientras el entorno lo hace por el pooler, y en un
+  servidor con `max_connections` ajustado eso acaba en "remaining connection slots are
+  reserved for roles with the SUPERUSER attribute" (core 1.56.0).
+
 ## [1.68.0] — 2026-09-21
 
 ### Removed
