@@ -2,6 +2,12 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.68.0] — 2026-09-21
+
+### Removed
+- **Los módulos que trae cada repositorio dejan de contarse y de reportarse** (core
+  1.55.0). Lo que Odoo necesita —las carpetas del `addons_path`— no cambia.
+
 ## [1.67.0] — 2026-09-20
 
 ### Changed
