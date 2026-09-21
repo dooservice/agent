@@ -2,6 +2,17 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.70.0] — 2026-09-21
+
+### Fixed
+- **El volcado de la copia previa deja de morir esperando una conexión.** Un Odoo pedía
+  más conexiones de las que el pooler reparte y se quedaba con el pool entero; ahora se
+  ajusta a lo que hay y deja sitio para volcar, restaurar y crear bases (core 1.57.0).
+
+### Added
+- **Traer un repositorio suelto**: lo que se acaba de añadir, o lo que pide el botón de su
+  fila, sin revisar los demás.
+
 ## [1.69.0] — 2026-09-21
 
 ### Fixed
