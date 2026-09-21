@@ -2,6 +2,13 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.72.0] — 2026-09-21
+
+### Fixed
+- **Cuando clonar o traer el código falla, el error dice contra qué repositorio y con qué
+  clave se intentó** (core 1.59.0). Antes solo llegaba lo que contesta el otro extremo,
+  que no menciona ninguna de las dos cosas.
+
 ## [1.71.0] — 2026-09-21
 
 ### Fixed
