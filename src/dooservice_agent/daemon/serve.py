@@ -150,6 +150,19 @@ async def development_versions() -> set[str]:
     }
 
 
+async def remount_addons(sdk: DooServiceSDK) -> None:
+    """Catch up the containers that were created before addons had their own mounts.
+
+    Runs beside the agent rather than before it: recreating a container takes as long as
+    stopping it, and a server that comes back from an update should be answering the
+    orchestrator while it does this, not missing from it.
+    """
+    try:
+        await sdk.environments.remount_addons()
+    except Exception:
+        log.warning("Could not check the addon mounts of this server", exc_info=True)
+
+
 def run(config_path: Path | None = None) -> None:
     config = AgentConfig.load(config_path)
 
@@ -238,6 +251,7 @@ async def serve(config: AgentConfig, agent_id: str) -> None:
 
         heartbeat_task = asyncio.create_task(sender.run())
         images_task    = asyncio.create_task(images.run())
+        remount_task   = asyncio.create_task(remount_addons(sdk))
         try:
             await asyncio.Event().wait()
         except (asyncio.CancelledError, KeyboardInterrupt):
@@ -245,5 +259,6 @@ async def serve(config: AgentConfig, agent_id: str) -> None:
         finally:
             heartbeat_task.cancel()
             images_task.cancel()
+            remount_task.cancel()
             await consoles.shutdown()
             await transport.close()

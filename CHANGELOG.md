@@ -2,6 +2,38 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.75.0] — 2026-09-22
+
+### Fixed
+- **Lo que 1.73.0 y 1.74.0 decían traer, esta vez dentro del binario.** Las dos se
+  etiquetaron con el código sin commitear, así que se publicaron con el número nuevo y el
+  programa de 1.72.0: ni repaso de montajes al arrancar, ni `env remount`. `make bump`
+  ahora se niega a etiquetar si queda algo sin commitear, que es lo único que distinguía
+  una release de verdad de una vacía.
+
+## [1.74.0] — 2026-09-22
+
+### Added
+- **`dooservice-agent env remount`**: el mismo repaso de montajes que hace el agente al
+  arrancar, lanzado a mano y con una tabla de qué se hizo con cada entorno. El de arranque
+  ocurre donde nadie mira; este contesta.
+
+### Fixed
+- **El repaso de arranque ahora deja rastro siempre** (core 1.61.0), y encuentra el
+  contenedor por su nombre cuando el identificador guardado ya no existe.
+
+## [1.73.0] — 2026-09-22
+
+### Fixed
+- **Al arrancar, el agente rehace los contenedores que no montan los addons** (core
+  1.60.0). Los entornos creados antes de que los addons se repartieran en `/mnt/addons` y
+  `/mnt/extra-addons` no cargaban ninguno de los dos por mucho que el código estuviera en
+  el servidor: un contenedor conserva los montajes con los que nació. Se reescribe su
+  `odoo.conf`, se reapunta `addons_path` y se vuelve a crear el contenedor. No se borra
+  ningún directorio, los datos están en un volumen nombrado que sobrevive, y un entorno
+  parado se queda parado. Corre en segundo plano, así que el servidor contesta al
+  orquestador mientras tanto.
+
 ## [1.72.0] — 2026-09-21
 
 ### Fixed

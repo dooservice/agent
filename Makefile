@@ -94,6 +94,10 @@ bump: ## Release a specific version: make bump VERSION=1.2.0
 	    echo "$(RED)Local branch is ahead of origin/main; a release must add nothing but its own bump:$(NC)" ; \
 	    git log --oneline origin/main..HEAD ; \
 	    echo "$(RED)Push or drop those commits, then release.$(NC)" ; exit 1 ; }
+	@git diff --quiet -- . ':!pyproject.toml' && git diff --cached --quiet -- . ':!pyproject.toml' || { \
+	    echo "$(RED)There are changes that are not committed; the tag would build without them:$(NC)" ; \
+	    git status --short -- . ':!pyproject.toml' ; \
+	    echo "$(RED)Commit and push them, then release.$(NC)" ; exit 1 ; }
 	sed -i 's/^version = .*/version = "$(VERSION)"/' pyproject.toml
 	git add pyproject.toml
 	git diff --cached --quiet || git commit -m "chore: bump agent to $(VERSION)"
