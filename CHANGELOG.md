@@ -2,6 +2,15 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.76.0] — 2026-09-23
+
+### Fixed
+- **Las conexiones del bus de websockets y del cron dejan de reciclarse cada hora**
+  (core 1.62.0), los pools de un servidor entero caben en su PostgreSQL, y el proxy deja
+  de cortar los websockets a los cinco minutos. Un entorno creado o reconstruido desde
+  esta versión escribe además su `max_cron_threads`, sus tiempos de websocket y el
+  `db_maxconn` que le corresponde.
+
 ## [1.75.0] — 2026-09-22
 
 ### Fixed
