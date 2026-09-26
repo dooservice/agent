@@ -2,6 +2,12 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.80.0] — 2026-09-26
+
+### Removed
+- **Las sesiones de configuración** (core 2.4.0). El agente ya no atiende `session.read`,
+  `session.plan` ni `session.propose`: la funcionalidad se retira entera.
+
 ## [1.79.1] — 2026-09-26
 
 ### Fixed
