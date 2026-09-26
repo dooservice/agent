@@ -1,13 +1,13 @@
-"""Qué puede hacer este servidor con un repositorio, preguntado desde el propio servidor.
+"""What this server can do with a repository, asked from the server itself.
 
-Un repositorio que se clona todos los días con `git` puede contestar "denegado" al
-orquestador, y desde fuera las dos cosas son indistinguibles: la respuesta llega como una
-palabra en una pantalla, sin decir con qué clave se intentó ni qué dijo el servidor. Esto
-lo dice aquí, donde ocurre.
+A repository cloned every day with `git` can still answer "denied" to the orchestrator,
+and from outside the two are indistinguishable: the answer arrives as one word on a
+screen, naming neither the key that was tried nor what the far end said. This says it
+here, where it happens.
 
-También imprime lo que lleva dentro este binario: si el libgit2 empaquetado se quedó sin
-soporte de SSH, ninguna dirección `git@…` puede funcionar por mucho que la clave sea la
-correcta y `git` la use sin problema.
+It also prints what this binary carries inside: if the bundled libgit2 came without SSH
+support, no `git@…` address can work however right the key is and however happily `git`
+uses it.
 """
 
 from __future__ import annotations
@@ -40,8 +40,8 @@ async def check(url: str, project: str = "") -> None:
     if not pygit2.features & Feature.SSH and url.startswith("git@"):
         output.warn("este binario no trae soporte SSH: ninguna dirección git@ puede funcionar")
 
-    # Sin proyecto no hay claves que mirar, y entonces tampoco hace falta abrir el SDK:
-    # así esto se puede ejecutar aunque el agente no esté configurado en esta máquina.
+    # With no project there are no keys to look at, and then the SDK need not be opened:
+    # that way this runs even on a machine where the agent is not configured.
     if project:
         async with open_sdk() as sdk:
             keys = keys_of(sdk, project, url)
@@ -59,11 +59,11 @@ async def check(url: str, project: str = "") -> None:
     if answer.readable:
         output.success("este servidor puede leer el repositorio")
     else:
-        output.warn("este servidor no puede leerlo con lo que tiene")
+        output.warn("this server cannot read it with what it has")
 
 
 def keys_of(sdk, project: str, url: str) -> list[Path]:
-    """Las mismas claves que probarían un sondeo y un checkout, en el mismo orden."""
+    """The same keys a probe and a checkout would try, in the same order."""
     if not project:
         return []
     return [

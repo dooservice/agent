@@ -2,6 +2,19 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.78.0] — 2026-09-26
+
+### Added
+- **El agente atiende las sesiones de configuración** (core 2.2.0): lee el entorno,
+  propone el plan y convierte una petición en acciones. Nada de eso escribe en Odoo.
+- Hace falta poner la clave del proveedor en el `agent.toml` del servidor:
+
+      [sdk.ai]
+      api_key = "…"
+      model   = "claude-sonnet-5"
+
+  Sin ella el servidor contesta que no puede, en vez de abrir una sesión que no piensa.
+
 ## [1.77.0] — 2026-09-26
 
 ### Removed
