@@ -2,6 +2,14 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.79.1] — 2026-09-26
+
+### Fixed
+- **Las sesiones de configuración no llegaban a abrir el puente** (core 2.3.1). Leer el
+  entorno y preparar el plan fallaban los dos con «type object 'EnvironmentRepository'
+  has no attribute 'get_by_id'». Actualizar el agente a esta versión es lo que lo
+  arregla en el servidor.
+
 ## [1.79.0] — 2026-09-26
 
 ### Changed
