@@ -18,7 +18,6 @@ import psutil
 from dooservice_db_agent.repositories import BackupRepository, EnvironmentRepository
 from dooservice_models import BackupStatus, EnvironmentMode, LifecycleState
 from dooservice_sdk import DooServiceSDK
-from dooservice_sdk.cases import CaseManager
 from dooservice_sdk.console import ConsoleManager, OperatorImages
 from dooservice_sdk.jobs.dispatcher import WorkflowDispatcher
 from dooservice_sdk.sealing import Sealing
@@ -224,10 +223,9 @@ async def serve(config: AgentConfig, agent_id: str) -> None:
         assert transport.nc is not None
         images     = OperatorImages(sdk.docker, development_versions)
         consoles   = ConsoleManager(agent_id, transport.nc, sdk.docker, config.sdk.consoles_dir, images)
-        cases      = CaseManager(agent_id, transport.nc, sdk.docker, sdk.configuration)
         await consoles.recover()
         RetiredCases.remove(config.sdk.data_dir)
-        dispatcher = WorkflowDispatcher(sdk, scheduler, consoles, cases)
+        dispatcher = WorkflowDispatcher(sdk, scheduler, consoles)
         sender     = HeartbeatSender(transport, config.heartbeat_interval, sdk, consoles)
 
         background_tasks: set[asyncio.Task] = set()
