@@ -2,6 +2,13 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.79.0] — 2026-09-26
+
+### Changed
+- **La clave del modelo ya no se pone en el `agent.toml`** (core 2.3.0). El bloque
+  `[sdk.ai]` desaparece: la cuenta la configura cada organización desde la plataforma y
+  viaja con el trabajo. Si la tenías puesta en un servidor, quítala: ya no se lee.
+
 ## [1.78.0] — 2026-09-26
 
 ### Added
