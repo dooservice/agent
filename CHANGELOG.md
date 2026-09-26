@@ -2,6 +2,24 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.81.0] — 2026-09-27
+
+### Fixed
+- **Los submódulos vuelven a traerse con git** (core 2.5.0). `--depth 1` en un submódulo
+  significa el commit que fija el superproyecto, y libgit2 lo leía como la punta de una
+  rama: un commit fijado que no fuera la punta volvía como `object not found`. Estaba así
+  desde 1.74.0.
+- **La clave de despliegue se encuentra escriba el cliente la dirección como la escriba.**
+  Se guardaba bajo el hash del texto de la URL, así que una clave generada para la forma
+  SSH era invisible para un checkout que leía la forma HTTPS en el `.gitmodules`: el
+  submódulo salía «esperando clave» con la clave ya pegada en GitHub. Las claves ya
+  escritas se siguen leyendo: no hay nada que remigrar en los servidores.
+
+### Requires
+- **`git` instalado en el servidor**, como antes de 1.74.0. Es lo que trae los submódulos
+  bien, y se ejecuta con hooks, fsmonitor y los transportes `file://` y `ext::` apagados
+  desde la línea de órdenes.
+
 ## [1.80.0] — 2026-09-26
 
 ### Removed

@@ -15,10 +15,9 @@ from __future__ import annotations
 from pathlib import Path
 
 import cyclopts
+from dooservice_git.checkout import probe as repos
 import pygit2
 from pygit2.enums import Feature
-
-from dooservice_sdk.git import repos
 
 from ..context import open_sdk
 from ..output import output
