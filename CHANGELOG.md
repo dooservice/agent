@@ -2,6 +2,14 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.81.1] — 2026-10-02
+
+### Fixed
+- **El `git.pull` se caía antes de hacer nada** (core 2.5.1). `AttributeError` sobre
+  `pending_submodules`, con el submódulo ya sincronizado y la copia de seguridad ya
+  hecha, así que el despliegue no llegaba a ocurrir. Lo rompí en 1.81.0 al renombrar ese
+  campo. **Todo servidor en 1.81.0 tiene que actualizar a esta.**
+
 ## [1.81.0] — 2026-09-27
 
 ### Fixed
