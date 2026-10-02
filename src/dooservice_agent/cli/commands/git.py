@@ -15,7 +15,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import cyclopts
-from dooservice_git.checkout import probe as repos
+from dooservice_git.checkout import probe
 import pygit2
 from pygit2.enums import Feature
 
@@ -48,7 +48,7 @@ async def check(url: str, project: str = "") -> None:
         keys = []
     for key in keys:
         output.info(f"clave: {key} — {'existe' if key.exists() else 'NO ESTÁ'}")
-    answer = await repos.probe(url, keys=keys)
+    answer = await probe(url, keys=keys)
 
     output.info(f"respuesta: {answer.access}")
     if answer.detail:

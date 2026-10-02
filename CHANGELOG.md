@@ -2,6 +2,16 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.81.2] — 2026-10-02
+
+### Fixed
+- **Comprobar el acceso a un repositorio fallaba en todos** (core 2.5.2). Cada sonda
+  contestaba `'function' object has no attribute 'probe'`, así que la pantalla de addons
+  dejaba todos los repositorios en «sin comprobar» —incluidos los que ya estaban
+  comprobados y funcionando— y volver a darle a «Comprobar claves» no arreglaba nada
+  porque el fallo estaba en el agente. Lo rompí en 1.81.0. Lo mismo en
+  `dooservice-agent repo probe`.
+
 ## [1.81.1] — 2026-10-02
 
 ### Fixed
