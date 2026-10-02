@@ -15,6 +15,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import cyclopts
+from dooservice_git import Repo
 from dooservice_git.checkout import probe
 import pygit2
 from pygit2.enums import Feature
@@ -62,10 +63,13 @@ async def check(url: str, project: str = "") -> None:
 
 
 def keys_of(sdk, project: str, url: str) -> list[Path]:
-    """The same keys a probe and a checkout would try, in the same order."""
-    if not project:
+    """The same keys a probe and a checkout would try, in the same order.
+
+    Asked of `Keys`, which finds a repository's own key under either naming: by
+    repository, and by the hashed address the older agents wrote.
+    """
+    named = Repo.of(url)
+    if not project or named is None:
         return []
-    return [
-        sdk.git.submodule_key_dir(project, url) / "id_ed25519",
-        sdk.git.project_key_path(project),
-    ]
+    own = sdk.git.keys.of_project(project).get(named)
+    return [path for path in (own, sdk.git.where.project_key_path(project)) if path]

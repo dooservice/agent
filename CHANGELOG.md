@@ -2,6 +2,22 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.81.3] — 2026-10-02
+
+### Fixed
+- **«Esperando clave» en submódulos con su clave ya autorizada** (core 2.5.3). La sonda
+  buscaba la clave del repositorio solo con el nombre nuevo, y las de los servidores en
+  marcha están escritas con el anterior: no las encontraba, probaba únicamente la del
+  proyecto —que en GitHub solo abre el repositorio principal, porque una clave de
+  despliegue es de un repositorio— y contestaba que hace falta credencial.
+- `dooservice-agent repo probe` llamaba a un método que ya no existe.
+
+### Notes
+- Las claves se generan y se instalan como `dooservice-<proyecto>-deploy`, la del
+  proyecto y la de cada repositorio. Las emitidas antes de ese cambio llevan
+  `dooservice-submodule` escrito dentro; es solo la etiqueta y siguen funcionando, así
+  que no hay que regenerar ni reautorizar nada en GitHub.
+
 ## [1.81.2] — 2026-10-02
 
 ### Fixed
