@@ -2,6 +2,12 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.82.1] — 2026-10-04
+
+### Changed
+- **La purga deja dos copias por entorno** (core 2.6.1): la última y la última
+  pre-despliegue. Antes conservaba todas las pre-despliegue que señalaba un despliegue.
+
 ## [1.82.0] — 2026-10-04
 
 ### Fixed
