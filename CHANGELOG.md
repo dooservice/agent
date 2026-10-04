@@ -2,6 +2,21 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.82.0] — 2026-10-04
+
+### Fixed
+- **Las copias grandes suben** (core 2.6.0). La subida se tiraba entera en cuanto una sola
+  de sus partes de 50 MB fallaba, así que las copias de varios gigas casi nunca llegaban al
+  bucket y se quedaban en el disco del servidor como su única copia. Cada parte se reintenta
+  ahora hasta cuatro veces, y una subida que se abandona se aborta en vez de dejar sus
+  partes ocupando el bucket.
+
+### Added
+- **Purga puntual de copias.** El trabajo de retención acepta `latest_only` —dejar cada
+  entorno con su copia más reciente, conservando las que señala un despliegue— y
+  `forget_history` —borrar los registros de copias que ya no tienen archivo—. El agente lo
+  anuncia en el latido como `retention/purge`.
+
 ## [1.81.3] — 2026-10-02
 
 ### Fixed

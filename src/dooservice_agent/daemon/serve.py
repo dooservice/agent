@@ -18,6 +18,7 @@ import psutil
 from dooservice_db_agent.repositories import BackupRepository, EnvironmentRepository
 from dooservice_models import BackupStatus, EnvironmentMode, LifecycleState
 from dooservice_sdk import DooServiceSDK
+from dooservice_sdk.backup.retention import PURGE_CAPABILITY
 from dooservice_sdk.console import ConsoleManager, OperatorImages
 from dooservice_sdk.jobs.dispatcher import WorkflowDispatcher
 from dooservice_sdk.sealing import Sealing
@@ -92,8 +93,12 @@ class HeartbeatSender:
 
         Operator consoles are announced per Odoo version, and only once that version's
         image is on this server: the first one would otherwise sit through the pull.
+
+        A purge down to the newest backup is announced always: it needs nothing the
+        connection may lack, only an agent recent enough to know what it means.
         """
-        return self.consoles.capabilities() if self.transport.can_serve_consoles() else []
+        consoles = self.consoles.capabilities() if self.transport.can_serve_consoles() else []
+        return [*consoles, PURGE_CAPABILITY]
 
     async def collect_usage(self) -> list[EnvironmentUsage]:
         """What the platform bills from. Reported on the heartbeat rather than asked
