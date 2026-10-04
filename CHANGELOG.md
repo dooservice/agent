@@ -2,6 +2,23 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.83.0] — 2026-10-05
+
+### Fixed
+- **Restaurar y hacer rollback ya no destruyen producción** (core 2.7.0): se valida la copia
+  antes de parar nada, se hace una copia completa del entorno antes de cargar y una copia de
+  solo base de datos conserva los adjuntos. El rollback se niega si falta la copia de su
+  revisión, y reconstruir producción hace una copia antes.
+
+### Security
+- **La renovación de credenciales demuestra tener la seed**: firma el instante con la clave
+  que nunca sale del servidor, además de enviar el JWT.
+- **Los resultados llevan el id del agente** en el subject (core 2.7.0).
+- **El instalador y `update.sh` comprueban el hash del binario** antes de ejecutarlo; la
+  release publica `dooservice-agent.sha256` junto al binario.
+- **El nombre del servidor se normaliza**: minúsculas, letras, dígitos y guiones, como una
+  etiqueta DNS. Un hostname con puntos dejaba al servidor sin aparecer en línea.
+
 ## [1.82.1] — 2026-10-04
 
 ### Changed

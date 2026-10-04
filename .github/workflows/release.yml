@@ -82,6 +82,31 @@ jobs:
       # The installer is published from here too, beside the binary it installs —
       # the two are one artefact, and a customer running the current installer
       # should never get last month's agent.
+      - name: Checksum
+        run: sha256sum dist/dooservice-agent | cut -d' ' -f1 > dist/dooservice-agent.sha256
+
+      - name: Publish the checksum
+        uses: cloudflare/wrangler-action@v3
+        with:
+          wranglerVersion: "3.90.0"
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: >-
+            r2 object put ${{ vars.R2_BUCKET }}/agent/${{ steps.tag.outputs.version }}/dooservice-agent.sha256
+            --file dist/dooservice-agent.sha256
+            --content-type text/plain
+
+      - name: Point the `latest` checksum at it
+        uses: cloudflare/wrangler-action@v3
+        with:
+          wranglerVersion: "3.90.0"
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: >-
+            r2 object put ${{ vars.R2_BUCKET }}/agent/latest/dooservice-agent.sha256
+            --file dist/dooservice-agent.sha256
+            --content-type text/plain
+
       - name: Publish to R2
         uses: cloudflare/wrangler-action@v3
         with:

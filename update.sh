@@ -62,6 +62,10 @@ staged="/tmp/${BINARY_NAME}.staged"
 info "Downloading ${AGENT_VERSION}..."
 curl -fsSL --retry 3 "${RELEASES_URL}/agent/${AGENT_VERSION}/${BINARY_NAME}" -o "${staged}" \
     || error "Could not download ${AGENT_VERSION} from ${RELEASES_URL}"
+expected="$(curl -fsSL --retry 3 "${RELEASES_URL}/agent/${AGENT_VERSION}/${BINARY_NAME}.sha256" | tr -d '[:space:]')" \
+    || { rm -f "${staged}"; error "Could not download the checksum of ${AGENT_VERSION}"; }
+[ -n "${expected}" ] && [ "${expected}" = "$(sha256sum "${staged}" | cut -d' ' -f1)" ] \
+    || { rm -f "${staged}"; error "The download does not match its checksum. Nothing was changed. Try again."; }
 
 # Prove it runs before it replaces anything that works.
 chmod +x "${staged}"

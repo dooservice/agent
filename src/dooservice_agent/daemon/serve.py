@@ -30,6 +30,8 @@ from .scheduler import BackupScheduler
 
 log = logging.getLogger(__name__)
 
+RESULTS_CAPABILITY = "results/agent"
+
 
 class RetiredCases:
     """What the AI cases left on this server, removed the first time it starts without them.
@@ -95,10 +97,12 @@ class HeartbeatSender:
         image is on this server: the first one would otherwise sit through the pull.
 
         A purge down to the newest backup is announced always: it needs nothing the
-        connection may lack, only an agent recent enough to know what it means.
+        connection may lack, only an agent recent enough to know what it means. So are
+        results that carry this agent's id, which the orchestrator answers by narrowing
+        what this agent may publish to its own results.
         """
         consoles = self.consoles.capabilities() if self.transport.can_serve_consoles() else []
-        return [*consoles, PURGE_CAPABILITY]
+        return [*consoles, PURGE_CAPABILITY, RESULTS_CAPABILITY]
 
     async def collect_usage(self) -> list[EnvironmentUsage]:
         """What the platform bills from. Reported on the heartbeat rather than asked

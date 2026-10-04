@@ -236,6 +236,19 @@ install_wireguard() {
         || warn "Could not install wireguard-tools; this server will not be able to expose projects"
 }
 
+verify_checksum() {
+    local file="$1" sum_url="$2" expected actual
+    expected="$(curl -fsSL --retry 3 "${sum_url}" | tr -d '[:space:]')" \
+        || { rm -f "${file}"; error "Could not download the checksum from ${sum_url}"; }
+    actual="$(sha256sum "${file}" | cut -d' ' -f1)"
+    [ -n "${expected}" ] && [ "${expected}" = "${actual}" ] \
+        || { rm -f "${file}"; error "The download does not match its checksum. Nothing was installed. Try again."; }
+}
+
+normalize_id() {
+    printf '%s' "$1" | tr '[:upper:]' '[:lower:]' | sed -e 's/[^a-z0-9-]/-/g' -e 's/--*/-/g' -e 's/^-//' -e 's/-$//' | cut -c1-63 | sed -e 's/-$//'
+}
+
 install_binary() {
     step "Agent"
     local staged="/tmp/${BINARY_NAME}.staged"
@@ -244,6 +257,7 @@ install_binary() {
     info "Downloading ${AGENT_VERSION}..."
     curl -fsSL --retry 3 "${url}" -o "${staged}" \
         || error "Could not download the agent from ${url}"
+    verify_checksum "${staged}" "${url}.sha256"
 
     # A truncated download installs happily and dies later with an error that
     # says nothing about downloading. Prove it runs before replacing anything.
@@ -289,7 +303,8 @@ enrol() {
     [ -n "${TOKEN}" ]            || ask "Enrollment token" TOKEN
     [ -n "${TOKEN}" ]            || error "A token is required. Issue one in the dashboard, under your organization."
 
-    AGENT_ID="${AGENT_ID:-$(hostname)}"
+    AGENT_ID="$(normalize_id "${AGENT_ID:-$(hostname)}")"
+    [ -n "${AGENT_ID}" ] || error "This server needs a name: pass --name with letters, digits and hyphens."
 
     # The name goes with the token: the claim decides the identity this server is
     # known by, and the credentials issued for it. Leaving it for the config file,

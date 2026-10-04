@@ -21,6 +21,7 @@ import time
 
 from dooservice_transport import credentials
 import httpx
+import nkeys
 
 log = logging.getLogger(__name__)
 
@@ -62,12 +63,19 @@ async def refresh_if_needed(
     jwt = credentials.read_jwt(current)
     if jwt is None:
         return False
+    try:
+        proof = credentials.prove_possession(current, int(time.time()))
+    except (ValueError, nkeys.NkeysError):
+        proof = None
+    request = {"credential": jwt}
+    if proof is not None:
+        request |= {"nonce": proof[0], "signature": proof[1]}
 
     log.warning("NATS credentials are at or past expiry; asking the orchestrator for new ones")
     try:
         async with httpx.AsyncClient(timeout=RENEW_TIMEOUT_SECONDS, transport=transport) as client:
             response = await client.post(
-                f"{orchestrator_url.rstrip('/')}{RENEW_PATH}", json={"credential": jwt}
+                f"{orchestrator_url.rstrip('/')}{RENEW_PATH}", json=request
             )
         response.raise_for_status()
         renewed = response.json()["creds"]

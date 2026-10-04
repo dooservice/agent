@@ -7,6 +7,7 @@ time, and never let a failed attempt take the agent down with it.
 
 from __future__ import annotations
 
+import base64
 import json
 from pathlib import Path
 import stat
@@ -14,6 +15,7 @@ import time
 
 from dooservice_transport import credentials
 import httpx
+import nkeys
 
 from dooservice_agent.credentials import RENEW_WITHIN_SECONDS, needs_renewal, refresh_if_needed
 
@@ -120,3 +122,24 @@ async def test_nothing_happens_without_an_orchestrator_url(tmp_path: Path) -> No
     path.write_text(document_expiring_at(int(time.time()) - 1))
 
     assert not await refresh_if_needed(path, "")
+
+
+async def test_a_renewal_proves_it_holds_the_seed(tmp_path: Path) -> None:
+    """The JWT alone is public; the moment signed with the seed is what proves the agent."""
+    user = nkeys.from_seed(b"SUAMLK2ZNL35WSMW37E7UD4VZ7ELPKW7DHC3BWBSD2GCZ7IUQQXZIORRBU")
+    body = base64.urlsafe_b64encode(
+        json.dumps({"exp": int(time.time()) - 1, "sub": user.public_key.decode()}).encode()
+    ).decode().rstrip("=")
+    jwt = f"header.{body}.signature"
+    path = tmp_path / "nats.creds"
+    path.write_text(credentials.render(jwt, user.seed.decode()))
+    sent: dict = {}
+
+    async def handler(request: httpx.Request) -> httpx.Response:
+        sent.update(json.loads(request.content))
+        return httpx.Response(200, json={"creds": document_expiring_at(int(time.time()) + 30 * 24 * 3600)})
+
+    await refresh_if_needed(path, "https://api.example", transport=httpx.MockTransport(handler))
+
+    assert sent["credential"] == jwt
+    assert credentials.possession_holds(jwt, sent["nonce"], sent["signature"])
