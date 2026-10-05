@@ -2,6 +2,13 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.84.0] — 2026-10-05
+
+### Security
+- **Ningún nombre puede sacar un borrado de su carpeta** (core 2.8.0): borrar un proyecto o
+  un entorno se niega si la ruta no queda dentro de la carpeta de proyectos, y los proyectos
+  nuevos solo admiten nombres en minúsculas, dígitos y guiones.
+
 ## [1.83.0] — 2026-10-05
 
 ### Fixed
