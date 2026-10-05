@@ -61,7 +61,14 @@ info "Installed: ${current}"
 # From 1.85.0 the agent carries its own updater, which installs only what the
 # signed release manifest names and puts the old binary back if the new one does
 # not come up. Hand over to it unless a particular version was asked for.
-if [ "${AGENT_VERSION}" = "latest" ] && [ "${RESTART}" = true ] && "${target}" update --help >/dev/null 2>&1; then
+#
+# Judged by the version, not by asking for `update --help`: the CLI answers --help
+# successfully even for a command it does not have.
+UPDATER_SINCE="1.85.0"
+has_updater() {
+    [ "$(printf '%s\n%s\n' "${UPDATER_SINCE}" "${current}" | sort -V | head -n1)" = "${UPDATER_SINCE}" ]
+}
+if [ "${AGENT_VERSION}" = "latest" ] && [ "${RESTART}" = true ] && [ "${current}" != "unknown" ] && has_updater; then
     info "Handing over to the agent's own updater..."
     exec "${target}" update run --now
 fi

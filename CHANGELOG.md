@@ -2,6 +2,13 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.85.1] — 2026-10-05
+
+### Fixed
+- `update.sh` en un agente anterior a 1.85.0 intentaba delegar en un actualizador que ese
+  agente no tiene ("Unknown command update"): la CLI responde bien a `--help` aunque el
+  comando no exista. Ahora decide por el número de versión.
+
 ## [1.85.0] — 2026-10-05
 
 ### Added
