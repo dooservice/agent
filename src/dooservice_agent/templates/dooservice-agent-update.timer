@@ -1,0 +1,12 @@
+[Unit]
+Description=Check for a new DooService Agent release every hour
+
+[Timer]
+OnBootSec=10min
+OnUnitActiveSec=1h
+# Spread over the hour so a release does not have every server download it at once.
+RandomizedDelaySec=20min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

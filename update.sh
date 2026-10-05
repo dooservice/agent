@@ -58,6 +58,14 @@ target="${INSTALL_DIR}/${BINARY_NAME}"
 current="$("${target}" --version 2>/dev/null || echo "unknown")"
 info "Installed: ${current}"
 
+# From 1.85.0 the agent carries its own updater, which installs only what the
+# signed release manifest names and puts the old binary back if the new one does
+# not come up. Hand over to it unless a particular version was asked for.
+if [ "${AGENT_VERSION}" = "latest" ] && [ "${RESTART}" = true ] && "${target}" update --help >/dev/null 2>&1; then
+    info "Handing over to the agent's own updater..."
+    exec "${target}" update run --now
+fi
+
 staged="/tmp/${BINARY_NAME}.staged"
 info "Downloading ${AGENT_VERSION}..."
 curl -fsSL --retry 3 "${RELEASES_URL}/agent/${AGENT_VERSION}/${BINARY_NAME}" -o "${staged}" \

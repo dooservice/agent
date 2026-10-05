@@ -33,3 +33,10 @@ class OrchestratorUnreachableError(EnrollmentError):
 class OrchestratorUrlMissingError(EnrollmentError):
     def __init__(self) -> None:
         super().__init__("orchestrator_url is required in agent.toml to enroll")
+
+
+class UpdateFailedError(AgentError):
+    """An update that was not installed, or was rolled back."""
+
+    def __init__(self, reason: str) -> None:
+        super().__init__(f"Update failed: {reason}")

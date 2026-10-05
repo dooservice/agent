@@ -1,0 +1,16 @@
+[Unit]
+Description=DooService Agent updater
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# Root, unlike the agent: replacing the binary and restarting the agent are what
+# this is for. It trusts nothing the agent's user wrote beyond the request existing;
+# what it installs comes from the signed release manifest.
+User=root
+ExecStart={exec_start} update run --config {config_path}
+TimeoutStartSec=900
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=dooservice-agent-update

@@ -10,6 +10,7 @@ from .pgdog import app as pgdog_app
 from .proxy import app as proxy_app
 from .serve import app as serve_app
 from .systemd import app as systemd_app
+from .update import app as update_app
 
 __all__ = [
     "bootstrap_app",
@@ -22,4 +23,5 @@ __all__ = [
     "proxy_app",
     "serve_app",
     "systemd_app",
+    "update_app",
 ]

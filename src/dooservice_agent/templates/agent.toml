@@ -21,6 +21,16 @@ orchestrator_url = ""
 # empty; set it when the detected one is not how the world reaches this server.
 server_ip = ""
 
+# ── Updates ───────────────────────────────────────────────────────────────────
+# A root timer checks the signed release every hour and installs new versions in
+# the window below, in this server's local time. Urgent releases do not wait for
+# the window, and a version the platform makes mandatory is installed even with
+# `automatic = false`. Your Odoo containers keep running while the agent restarts.
+[updates]
+automatic         = true
+window_start_hour = 2
+window_end_hour   = 5
+
 [sdk]
 # All subpaths derive from data_dir:
 #   {data_dir}/agent.db     {data_dir}/pgdog

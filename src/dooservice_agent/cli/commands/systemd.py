@@ -11,6 +11,7 @@ import cyclopts
 
 from dooservice_models import DEFAULT_DATA_DIR
 
+from ...updates import REQUEST_DIR, REQUEST_FILE
 from ..errors import ExitCode
 from ..output import output
 
@@ -18,9 +19,13 @@ app = cyclopts.App(name="agent", help="Manage the dooservice-agent daemon via sy
 
 SERVICE_NAME   = "dooservice-agent"
 UNIT_PATH      = Path(f"/etc/systemd/system/{SERVICE_NAME}.service")
+SERVICE_USER   = "dooservice"
 TEMPLATES_DIR  = Path(__file__).parent.parent.parent / "templates"
 UNIT_TEMPLATE  = TEMPLATES_DIR / f"{SERVICE_NAME}.service"
 DEFAULT_CONFIG = DEFAULT_DATA_DIR / "agent.toml"
+UPDATER_NAME   = f"{SERVICE_NAME}-update"
+UPDATER_UNITS  = (f"{UPDATER_NAME}.service", f"{UPDATER_NAME}.timer", f"{UPDATER_NAME}.path")
+SYSTEMD_DIR    = Path("/etc/systemd/system")
 
 
 @app.command
@@ -45,8 +50,22 @@ def install(*, config: Path = DEFAULT_CONFIG) -> None:
         output.error(f"Permission denied writing to {UNIT_PATH}. Run as root.")
         sys.exit(ExitCode.GENERAL_ERROR)
 
+    for unit in UPDATER_UNITS:
+        content = (TEMPLATES_DIR / unit).read_text().format(
+            exec_start=binary,
+            config_path=config,
+            request_file=REQUEST_FILE,
+        )
+        (SYSTEMD_DIR / unit).write_text(content)
+    REQUEST_DIR.mkdir(parents=True, exist_ok=True)
+    try:
+        shutil.chown(REQUEST_DIR, user=SERVICE_USER, group=SERVICE_USER)
+    except LookupError:
+        output.warn(f"No '{SERVICE_USER}' user here; the panel's update requests will not reach the updater.")
+
     subprocess.run(["systemctl", "daemon-reload"], check=True)
-    output.success(f"Service '{SERVICE_NAME}' installed at {UNIT_PATH}.")
+    subprocess.run(["systemctl", "enable", "--now", f"{UPDATER_NAME}.timer", f"{UPDATER_NAME}.path"], check=True)
+    output.success(f"Service '{SERVICE_NAME}' installed at {UNIT_PATH}, with its hourly updater.")
     output.info("  Run 'dooservice-agent agent enable' to start on boot.")
     output.info("  Run 'dooservice-agent agent start' to start now.")
 

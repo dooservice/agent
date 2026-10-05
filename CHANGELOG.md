@@ -2,6 +2,29 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.85.0] — 2026-10-05
+
+### Added
+- **El agente se actualiza solo.** Un temporizador de systemd (`dooservice-agent-update.timer`)
+  comprueba cada hora el manifiesto de releases firmado e instala la versión nueva dentro de
+  la ventana de mantenimiento del servidor (por defecto de 2 a 5, hora local; `[updates]`
+  en `agent.toml`). Una versión urgente no espera a la ventana y una por debajo de la mínima
+  se instala aunque `automatic = false`.
+- **Solo instala lo que firma la plataforma.** El manifiesto va firmado con ed25519 y el
+  binario se comprueba con el hash que lleva; quien controle el servidor de descargas no
+  puede colar otro binario.
+- **Vuelta atrás automática.** Tras reiniciar, el actualizador espera a que el agente
+  informe que está sano en la versión nueva; si en 3 minutos no lo hace, vuelve a poner el
+  binario anterior y no reintenta esa versión por su cuenta.
+- **"Actualizar ahora" desde el panel** (`agent.update`): el agente deja una petición que
+  un `.path` de systemd convierte en una ejecución del actualizador como root.
+- Despliegue por fases: los servidores canario reciben la versión al etiquetarla y
+  `make promote VERSION=… PERCENT=…` la lleva al resto; `URGENT=true` y `MIN=…` para una
+  actualización de seguridad.
+- El latido informa la versión del agente y la versión de la que tuvo que volver atrás.
+- `update.sh` delega en el actualizador del agente cuando ya lo tiene.
+- El release pasa los tests antes de construir.
+
 ## [1.84.0] — 2026-10-05
 
 ### Security

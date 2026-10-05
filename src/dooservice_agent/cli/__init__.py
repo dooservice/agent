@@ -20,6 +20,7 @@ from .commands import (
     proxy_app,
     serve_app,
     systemd_app,
+    update_app,
 )
 from .errors import ExitCode
 from .output import output
@@ -40,6 +41,7 @@ app.command(proxy_app)
 app.command(bridge_app)
 app.command(git_app)
 app.command(env_app)
+app.command(update_app)
 
 
 def main() -> None:

@@ -1,4 +1,4 @@
-.PHONY: help install clean test test-fast lint lint-fix format format-check \
+.PHONY: help promote install clean test test-fast lint lint-fix format format-check \
         typecheck check ci agent-build bump bump-patch bump-minor bump-major
 
 .DEFAULT_GOAL := help
@@ -105,3 +105,12 @@ bump: ## Release a specific version: make bump VERSION=1.2.0
 	git push origin HEAD:main
 	git push origin $(VERSION)
 	@echo "$(GREEN)✓ Agent v$(VERSION) tagged — CI will build and publish the binary$(NC)"
+
+promote: ## Take a release to more servers: make promote VERSION=1.85.0 PERCENT=100 [URGENT=true] [MIN=1.85.0]
+	@[ "$(VERSION)" != "" ] || { echo "$(RED)Set VERSION: make promote VERSION=1.85.0 PERCENT=100$(NC)"; exit 1; }
+	gh workflow run promote.yml --repo dooservice/agent \
+	    -f version=$(VERSION) \
+	    -f rollout_percent=$(or $(PERCENT),100) \
+	    -f urgent=$(or $(URGENT),false) \
+	    -f min_version=$(MIN)
+	@echo "$(GREEN)✓ Promoting $(VERSION) to $(or $(PERCENT),100)% — servers pick it up within the hour$(NC)"

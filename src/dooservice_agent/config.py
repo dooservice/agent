@@ -11,8 +11,11 @@ import tomlkit
 from dooservice_models import DEFAULT_DATA_DIR
 from dooservice_sdk import Config
 
+from .updates import UpdatePolicy
+
 TEMPLATES_DIR      = Path(__file__).parent / "templates"
 DEFAULT_CONFIG_PATH = DEFAULT_DATA_DIR / "agent.toml"
+DEFAULT_RELEASES_URL = "https://get.dooservice.sh"
 
 
 def resolve_agent_id() -> str:
@@ -30,6 +33,9 @@ class AgentConfig(msgspec.Struct, frozen=True):
     #: The one thing about this machine the orchestrator cannot work out for itself,
     #: and what every DNS record it creates for this server points at.
     server_ip:              str = ""
+    #: Where the signed release manifest and the binaries are downloaded from.
+    releases_url:           str = DEFAULT_RELEASES_URL
+    updates: UpdatePolicy = msgspec.field(default_factory=UpdatePolicy)
     sdk: Config = msgspec.field(default_factory=Config)
 
     def resolve_agent_id(self) -> str:
@@ -47,6 +53,8 @@ class AgentConfig(msgspec.Struct, frozen=True):
             agent_id=data.get("agent_id", ""),
             orchestrator_url=data.get("orchestrator_url", ""),
             server_ip=data.get("server_ip", ""),
+            releases_url=data.get("releases_url", DEFAULT_RELEASES_URL),
+            updates=msgspec.convert(data.get("updates", {}), UpdatePolicy),
             sdk=Config.from_dict(data.get("sdk", {})),
         )
 

@@ -1,0 +1,92 @@
+name: Promote
+
+# Takes a published release to more servers, or makes it urgent or mandatory, by
+# re-signing the manifest. Nothing is rebuilt: the binary and its hash are the ones
+# the release published.
+#
+#   make promote VERSION=1.85.0 PERCENT=100
+#   make promote VERSION=1.86.0 PERCENT=100 URGENT=true MIN=1.86.0
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release to promote, already published"
+        required: true
+      rollout_percent:
+        description: "Share of servers, 0 to 100 (canaries always get it)"
+        required: true
+        default: "100"
+      urgent:
+        description: "Install without waiting for each server's window"
+        type: boolean
+        default: false
+      min_version:
+        description: "Oldest agent still allowed; empty keeps the current one"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  promote:
+    name: Re-sign the release manifest
+    runs-on: ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Authenticate git for private core repo
+        run: |
+          git config --global url."https://x-access-token:${{ secrets.GH_PAT }}@github.com/".insteadOf "https://github.com/"
+
+      - uses: astral-sh/setup-uv@v4
+        with:
+          version: "latest"
+
+      - name: Install Python 3.13
+        run: uv python install 3.13
+
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      - name: Sign the manifest
+        run: |
+          sha256="$(curl -fsSL "https://get.dooservice.sh/agent/${VERSION}/dooservice-agent.sha256" | tr -d '[:space:]')"
+          [ -n "${sha256}" ] || { echo "No published checksum for ${VERSION}"; exit 1; }
+          extra=()
+          [ "${URGENT}" = "true" ] && extra+=(--urgent)
+          [ -n "${MIN_VERSION}" ] && extra+=(--min-version "${MIN_VERSION}")
+          uv run python scripts/sign_release.py \
+            --version "${VERSION}" --sha256 "${sha256}" --rollout "${ROLLOUT}" \
+            --canary "${{ vars.AGENT_CANARY }}" --output dist/release "${extra[@]}"
+        env:
+          AGENT_SIGNING_KEY: ${{ secrets.AGENT_SIGNING_KEY }}
+          VERSION: ${{ inputs.version }}
+          ROLLOUT: ${{ inputs.rollout_percent }}
+          URGENT: ${{ inputs.urgent }}
+          MIN_VERSION: ${{ inputs.min_version }}
+
+      - name: Publish the manifest signature
+        uses: cloudflare/wrangler-action@v3
+        with:
+          wranglerVersion: "3.90.0"
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: >-
+            r2 object put ${{ vars.R2_BUCKET }}/agent/manifest.json.sig
+            --file dist/release/manifest.json.sig
+            --content-type text/plain
+            --cache-control no-cache
+
+      - name: Publish the manifest
+        uses: cloudflare/wrangler-action@v3
+        with:
+          wranglerVersion: "3.90.0"
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: >-
+            r2 object put ${{ vars.R2_BUCKET }}/agent/manifest.json
+            --file dist/release/manifest.json
+            --content-type application/json
+            --cache-control no-cache

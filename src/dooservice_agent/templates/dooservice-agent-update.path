@@ -1,0 +1,9 @@
+[Unit]
+Description=Start the DooService Agent updater when the panel asks for an update
+
+[Path]
+PathExists={request_file}
+Unit=dooservice-agent-update.service
+
+[Install]
+WantedBy=multi-user.target

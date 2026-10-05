@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+from importlib.metadata import version
 import logging
 from pathlib import Path
 import shutil
@@ -17,6 +18,7 @@ import psutil
 
 from dooservice_db_agent.repositories import BackupRepository, EnvironmentRepository
 from dooservice_models import BackupStatus, EnvironmentMode, LifecycleState
+from dooservice_protocol.jobs import JobKind
 from dooservice_sdk import DooServiceSDK
 from dooservice_sdk.backup.retention import PURGE_CAPABILITY
 from dooservice_sdk.console import ConsoleManager, OperatorImages
@@ -26,11 +28,13 @@ from dooservice_sdk.sealing import Sealing
 from ..config import AgentConfig
 from ..credentials import refresh_if_needed
 from ..network import resolve_server_ip
+from ..updates import FailedRelease, HealthReport, UpdateRequest
 from .scheduler import BackupScheduler
 
 log = logging.getLogger(__name__)
 
 RESULTS_CAPABILITY = "results/agent"
+AGENT_VERSION = version("dooservice-agent")
 
 
 class RetiredCases:
@@ -80,10 +84,21 @@ class HeartbeatSender:
                     usage=await self.collect_usage(),
                     capabilities=self.capabilities(),
                     sealing_key=Sealing(self.sdk.config.data_dir).public(),
+                    agent_version=AGENT_VERSION,
+                    update_failed=FailedRelease.read(),
                 )
+                self.report_healthy()
             except Exception:
                 log.exception("Failed to send heartbeat")
             await asyncio.sleep(self.interval)
+
+    @staticmethod
+    def report_healthy() -> None:
+        """What the updater waits for after a restart: this version, connected and heard."""
+        try:
+            HealthReport.write(AGENT_VERSION)
+        except OSError:
+            log.warning("Could not write the health report the updater reads", exc_info=True)
 
     def capabilities(self) -> list[str]:
         """What this agent can do beyond the baseline, judged by the live connection.
@@ -146,6 +161,16 @@ class HeartbeatSender:
         except Exception:
             log.exception("Failed to collect system metrics for heartbeat")
         return uptime_seconds, last_backup_at, last_backup_ok, cpu_percent, mem_percent, mem_used_gb, mem_total_gb, disk_used_gb, disk_total_gb
+
+
+async def request_update(job: JobSubmit, transport: AgentTransport) -> None:
+    """Hand the panel's "update now" to the root updater, which outlives this process."""
+    try:
+        UpdateRequest.write()
+    except OSError as unwritable:
+        await transport.report_failed(job.job_id, f"could not ask the updater: {unwritable}")
+        return
+    await transport.report_completed(job.job_id, {"requested": True, "from_version": AGENT_VERSION})
 
 
 async def development_versions() -> set[str]:
@@ -240,6 +265,9 @@ async def serve(config: AgentConfig, agent_id: str) -> None:
         background_tasks: set[asyncio.Task] = set()
 
         async def dispatch_job(job: JobSubmit) -> None:
+            if job.kind == JobKind.AGENT_UPDATE:
+                await request_update(job, transport)
+                return
             task = asyncio.create_task(dispatcher.run(
                 job_id=job.job_id,
                 kind=job.kind,

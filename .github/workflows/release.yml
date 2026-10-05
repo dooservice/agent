@@ -36,6 +36,9 @@ jobs:
       - name: Install dependencies
         run: uv sync --frozen
 
+      - name: Tests
+        run: uv run pytest -q
+
       - name: Build binary
         run: make agent-build
 
@@ -132,6 +135,44 @@ jobs:
             r2 object put ${{ vars.R2_BUCKET }}/agent/latest/dooservice-agent
             --file dist/dooservice-agent
             --content-type application/octet-stream
+
+      # The manifest is what servers update from, so it moves only once the binary it
+      # names is in place. A tag reaches the canary servers alone; `make promote`
+      # takes it further.
+      - name: Sign the release manifest
+        run: >-
+          uv run python scripts/sign_release.py
+          --version "${{ steps.tag.outputs.version }}"
+          --sha256 "$(cat dist/dooservice-agent.sha256)"
+          --rollout 0
+          --canary "${{ vars.AGENT_CANARY }}"
+          --output dist/release
+        env:
+          AGENT_SIGNING_KEY: ${{ secrets.AGENT_SIGNING_KEY }}
+
+      - name: Publish the manifest signature
+        uses: cloudflare/wrangler-action@v3
+        with:
+          wranglerVersion: "3.90.0"
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: >-
+            r2 object put ${{ vars.R2_BUCKET }}/agent/manifest.json.sig
+            --file dist/release/manifest.json.sig
+            --content-type text/plain
+            --cache-control no-cache
+
+      - name: Publish the manifest
+        uses: cloudflare/wrangler-action@v3
+        with:
+          wranglerVersion: "3.90.0"
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: >-
+            r2 object put ${{ vars.R2_BUCKET }}/agent/manifest.json
+            --file dist/release/manifest.json
+            --content-type application/json
+            --cache-control no-cache
 
       - name: Publish the installer
         uses: cloudflare/wrangler-action@v3

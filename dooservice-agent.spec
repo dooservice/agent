@@ -39,6 +39,8 @@ a = Analysis(
         'dooservice_agent.cli.commands.proxy',
         'dooservice_agent.cli.commands.serve',
         'dooservice_agent.cli.commands.systemd',
+        'dooservice_agent.cli.commands.update',
+        'dooservice_agent.updates',
         'dooservice_agent.daemon',
         'dooservice_agent.daemon.serve',
         'dooservice_agent.daemon.scheduler',
