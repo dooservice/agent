@@ -124,7 +124,6 @@ a = Analysis(
         'dooservice_db_agent',
         'dooservice_db_agent.models',
         'dooservice_db_agent.repositories',
-        'dooservice_s3',
         # ── CLI ──────────────────────────────────────────────────────────
         'cyclopts',
         'rich',
@@ -155,11 +154,6 @@ a = Analysis(
         'msgspec',
         'msgspec.json',
         'msgspec.structs',
-        # ── Logging ──────────────────────────────────────────────────────
-        'structlog',
-        'structlog.dev',
-        'structlog.processors',
-        'structlog.contextvars',
         # ── Docker SDK ───────────────────────────────────────────────────
         'docker',
         'docker.api',
@@ -209,20 +203,6 @@ a = Analysis(
         'sniffio',
         'certifi',
         'idna',
-        # ── S3 ───────────────────────────────────────────────────────────
-        'boto3',
-        'boto3.s3',
-        'boto3.s3.transfer',
-        'botocore',
-        'botocore.config',
-        'botocore.exceptions',
-        'botocore.auth',
-        'botocore.credentials',
-        'botocore.endpoint',
-        'botocore.regions',
-        'botocore.signers',
-        'botocore.loaders',
-        'jmespath',
         # ── System ───────────────────────────────────────────────────────
         'psutil',
         'dotenv',

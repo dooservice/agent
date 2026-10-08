@@ -65,8 +65,7 @@ async def check(url: str, project: str = "") -> None:
 def keys_of(sdk, project: str, url: str) -> list[Path]:
     """The same keys a probe and a checkout would try, in the same order.
 
-    Asked of `Keys`, which finds a repository's own key under either naming: by
-    repository, and by the hashed address the older agents wrote.
+    Asked of `Keys`, the one place that knows where a repository's own key lives.
     """
     named = Repo.of(url)
     if not project or named is None:

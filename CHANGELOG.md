@@ -2,6 +2,25 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.86.0] — 2026-10-08
+
+### Changed
+- **El binario pasa de 45,7 MB a 29,9 MB.** Incluía `boto3`, `botocore` y `structlog`
+  sin usarlos: las copias se suben por URLs que firma el orquestador, así que el
+  servidor nunca necesita un cliente de almacenamiento.
+- **Las claves de los submódulos se buscan solo por el repositorio que abren.** Las
+  generadas antes del core 2.5.0 se guardaban con el hash de la dirección y ya no se
+  encuentran: un servidor que las tenga debe renombrarlas antes de recibir esta versión
+  (en dooservice-agent-1 ya se hizo).
+
+### Fixed
+- Clonar solo acepta direcciones que nombran un repositorio: `ext::` y `file://` se
+  rechazan antes de llegar a git.
+- Arrancar, parar o restaurar un entorno que no tiene contenedor dice eso, en vez de
+  fallar en Docker con un error sin sentido.
+- Crear o clonar un entorno con repositorio pero sin el nombre del repositorio dice eso,
+  en vez de intentar clonar `git@github.com:None.git`.
+
 ## [1.85.1] — 2026-10-05
 
 ### Fixed
