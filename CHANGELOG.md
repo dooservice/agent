@@ -2,6 +2,14 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.91.0] — 2026-10-09
+
+Necesita core 3.5.0 y trae gitd 0.3.0.
+
+### Added
+- Liberar espacio desde el panel: quita las copias de repositorios que ningún entorno del
+  servidor usa y que llevan sin usarse 15 o 30 días. Las que un entorno usa no se tocan.
+
 ## [1.90.0] — 2026-10-09
 
 Necesita core 3.4.0.
