@@ -5,9 +5,10 @@ All notable changes to `dooservice-agent` are documented here.
 ## [1.98.0] — 2026-10-09
 
 ### Novedades
-- es: Los entornos de desarrollo ya no se quedan congelados cuando reciben muchas visitas a
-  la vez.
-- en: Development environments no longer freeze when many requests arrive at once.
+- es: Mayor estabilidad de los entornos de desarrollo: se elimina un bloqueo que podía
+  dejarlos sin respuesta ante muchas solicitudes simultáneas.
+- en: Improved stability of development environments: a bottleneck that could leave them
+  unresponsive under many simultaneous requests has been removed.
 
 ### Fixed
 - **Al arrancar, el agente reescribe el `odoo.conf` de cada entorno que haya cambiado** (core
@@ -20,13 +21,15 @@ All notable changes to `dooservice-agent` are documented here.
 ## [1.97.0] — 2026-10-09
 
 ### Novedades
-- es: Los horarios de actualización de cada servidor se configuran desde el panel, en su
-  zona horaria: una ventana de mantenimiento y, si quieres, otra para el agente.
-- en: Each server's update hours are set from the panel, in its time zone: a maintenance
-  window and, if you want, one for the agent.
-- es: El agente se actualiza en cuanto no tiene trabajos en curso, sin cortar ningún
-  servicio.
-- en: The agent updates as soon as it has no jobs running, without cutting any service.
+- es: Configuración de los horarios de actualización de cada servidor desde el panel, en su
+  propia zona horaria, con una ventana de mantenimiento y una ventana opcional para el
+  agente.
+- en: Each server's update schedule can be configured from the panel, in its own time zone,
+  with a maintenance window and an optional window for the agent.
+- es: Las actualizaciones del agente se aplican en cuanto no hay tareas en curso, sin
+  interrupción del servicio.
+- en: Agent updates are applied as soon as no tasks are running, with no service
+  interruption.
 
 ### Changed
 - **Los horarios de actualización se ponen desde el panel, no en `agent.toml`.** El agente

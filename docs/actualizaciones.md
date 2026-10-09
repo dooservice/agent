@@ -506,12 +506,24 @@ cliente, con una línea por cambio y por idioma:
 ## [1.97.0] — 2026-10-09
 
 ### Novedades
-- es: Los horarios de actualización se configuran desde el panel.
-- en: Update hours are set from the panel.
+- es: Configuración de los horarios de actualización de cada servidor desde el panel.
+- en: Each server's update schedule can be configured from the panel.
 
 ### Changed
 - (lo técnico, como siempre)
 ```
+
+**Cómo se escriben.** Son lo que lee el cliente en su panel, así que van en el tono de unas
+notas de versión de una plataforma, no en el de una conversación:
+
+- Impersonal y formal: nada de «tú», «si quieres», «ya no se queda colgado».
+- Una línea por funcionalidad o mejora: qué es y qué aporta. «Configuración de los horarios
+  de actualización de cada servidor desde el panel». «Mayor estabilidad de…».
+- Sin detalles internos: ni ficheros, ni clases, ni workflows, ni versiones del core.
+- Lo mismo en las dos lenguas, cada una redactada en su idioma, no traducida palabra por
+  palabra.
+- Si se corrige el texto de una versión ya publicada, basta con cambiarlo aquí: la siguiente
+  firma (una promoción de anillo incluida) lo vuelve a leer.
 
 `make bump` no etiqueta sin ella. Cada build de las imágenes lleva la suya en
 `docker-images/CHANGELOG.md`, y el workflow `platform` no firma sin ella. Van firmadas en el

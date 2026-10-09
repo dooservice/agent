@@ -6,18 +6,16 @@ the panel shows, and the rest of the changelog stays technical. A new agent rele
 platform with a new build of the images, cannot be signed without them, as it cannot
 without the section itself.
 
-Each manifest carries the notes of the one before it and puts its own first, so a server
-that skips releases still finds what each of them brought.
+Which notes a manifest signs is `manifest_notes`.
 """
 
 from __future__ import annotations
 
-import argparse
 from pathlib import Path
 import re
 import sys
 
-from dooservice_transport.releases import NoteKind, PlatformImages, ReleaseManifest, ReleaseNote
+from dooservice_transport.releases import NoteKind, ReleaseNote
 
 AGENT_CHANGELOG = Path(__file__).resolve().parent.parent / "CHANGELOG.md"
 CARRIED_NOTES = 20
@@ -74,27 +72,6 @@ class ReleaseNotes:
     def revision_of(tag: str) -> str:
         """The build an image tag names: `20261009-3` from `18.0-20261009-3` or `16-20261009-3`."""
         return tag.split("-", 1)[1] if "-" in tag else ""
-
-    @classmethod
-    def for_manifest(
-        cls, arguments: argparse.Namespace, previous: ReleaseManifest | None, version: str, images: PlatformImages,
-        platform: str,
-    ) -> list[ReleaseNote]:
-        """The notes a manifest carries: those of a new agent release and of each new build of
-        the images, on top of the ones before."""
-        new = []
-        if arguments.sha256 and (previous is None or version != previous.version):
-            new.append(cls.of(NoteKind.AGENT, version, platform, Path(arguments.changelog or AGENT_CHANGELOG)))
-        if arguments.platform_images:
-            known = cls.revisions(previous.images) if previous else set()
-            for revision in sorted(cls.revisions(images) - known, reverse=True):
-                new.append(cls.of(NoteKind.IMAGES, revision, platform, Path(arguments.image_notes)))
-        return cls.merged(new, previous.notes if previous else [])
-
-    @classmethod
-    def revisions(cls, images: PlatformImages) -> set[str]:
-        pinned = [*images.infrastructure.values(), *images.odoo.values(), *images.operator.values()]
-        return {revision for image in pinned if (revision := cls.revision_of(image.tag)) and revision[:8].isdigit()}
 
 
 if __name__ == "__main__":

@@ -8,6 +8,7 @@ from pathlib import Path
 
 from dooservice_transport.releases import AgentBinary, NoteKind, PinnedImage, PlatformImages, ReleaseManifest, Ring
 import httpx
+from manifest_notes import ManifestNotes
 from manifest_writer import ReleaseManifestWriter
 import msgspec
 from platform_images import PlatformComposition, RegistryDigests
@@ -216,7 +217,7 @@ def test_a_new_release_puts_its_notes_before_the_ones_carried_over(tmp_path: Pat
     first = ReleaseManifestWriter(given(version="1.88.0", sha256="c" * 64, changelog=str(changelog))).build(published())
     second = ReleaseManifestWriter(given(version="1.94.0", sha256="d" * 64, changelog=str(changelog))).build(first)
     assert [note.version for note in second.notes] == ["1.94.0", "1.88.0"]
-    promoted = ReleaseManifestWriter(given(ring="canary")).build(second)
+    promoted = ReleaseManifestWriter(given(ring="canary", changelog=str(changelog))).build(second)
     assert promoted.notes == second.notes
 
 
@@ -226,5 +227,17 @@ def test_a_new_build_of_the_images_brings_its_notes(tmp_path: Path) -> None:
     image = PinnedImage(repository="odoo", tag="18.0-20261009-3", digest="sha256:" + "e" * 64)
     arguments = given(platform_images="platform.toml", image_notes=str(notes))
     rebuilt = PlatformImages(odoo={"18.0": image})
-    found = ReleaseNotes.for_manifest(arguments, published(), "1.87.2", rebuilt, "2026.10.09.2100")
+    found = ManifestNotes.for_manifest(arguments, published(), "1.87.2", rebuilt, "2026.10.09.2100")
     assert [(note.kind, note.version) for note in found] == [(NoteKind.IMAGES, "20261009-3")]
+
+
+def test_a_corrected_text_reaches_the_next_signing(tmp_path: Path) -> None:
+    changelog = tmp_path / "CHANGELOG.md"
+    changelog.write_text(AGENT_NOTES)
+    released = ReleaseManifestWriter(given(version="1.94.0", sha256="d" * 64, changelog=str(changelog))).build(
+        published()
+    )
+    corrected = AGENT_NOTES.replace("Update hours are set from the panel.", "Update schedules are set in the panel.")
+    changelog.write_text(corrected)
+    promoted = ReleaseManifestWriter(given(ring="canary", changelog=str(changelog))).build(released)
+    assert promoted.notes[0].lines["en"] == ["Update schedules are set in the panel."]
