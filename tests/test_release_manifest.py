@@ -6,14 +6,17 @@ import argparse
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from dooservice_transport.releases import AgentBinary, PinnedImage, PlatformImages, ReleaseManifest, Ring
+from dooservice_transport.releases import AgentBinary, NoteKind, PinnedImage, PlatformImages, ReleaseManifest, Ring
 import httpx
 from manifest_writer import ReleaseManifestWriter
 import msgspec
 from platform_images import PlatformComposition, RegistryDigests
 from published import PublishedManifest
-from release_rings import MINIMUM_HOURS, RingPlan
+import pytest
+from release_notes import ReleaseNotes
+from release_rings import RingPlan
 
+NOTED = Path(__file__).parent / "fixtures" / "CHANGELOG.md"
 BINARY = AgentBinary(path="agent/1.87.2/dooservice-agent", sha256="a" * 64)
 IMAGES = PlatformImages(odoo={"18.0": PinnedImage(repository="odoo", tag="18.0", digest="sha256:" + "b" * 64)})
 
@@ -29,7 +32,7 @@ def published(**fields: object) -> ReleaseManifest:
 def given(**fields: object) -> argparse.Namespace:
     defaults: dict[str, object] = {
         "version": "", "sha256": "", "gitd_version": "", "gitd_sha256": "", "platform_images": "", "images_from": "",
-        "ring": "",
+        "ring": "", "image_notes": "", "changelog": str(NOTED),
         "rollout": 100, "urgent": False, "min_version": None, "internal": "lab-1", "canary": "agent-1,agent-2",
         "halt": False, "output": "dist",
     }
@@ -75,8 +78,8 @@ def test_a_ring_with_nobody_named_in_it_is_not_waited_for() -> None:
 
 
 def test_the_hours_in_a_ring_count_from_when_it_got_there() -> None:
-    since = (datetime.now(UTC) - timedelta(hours=MINIMUM_HOURS[Ring.CANARY] + 1)).isoformat()
-    assert RingPlan.hours_in(published(ring_since=since)) > MINIMUM_HOURS[Ring.CANARY]
+    since = (datetime.now(UTC) - timedelta(hours=Ring.CANARY.minimum_hours + 1)).isoformat()
+    assert RingPlan.hours_in(published(ring_since=since)) > Ring.CANARY.minimum_hours
 
 
 def registry(tags: dict[str, str]) -> RegistryDigests:
@@ -143,3 +146,85 @@ def test_the_notes_say_what_changed_and_what_did_not() -> None:
     assert "`18.0` → **`18.0-20261010`**" in notes
     assert "unchanged" not in notes
     assert "unchanged" in PublishedManifest.notes(published(), published())
+
+
+AGENT_NOTES = """# Changelog
+
+## [1.98.0] — 2026-10-12
+
+### Novedades
+- es: Todavía no publicada.
+- en: Not shipped yet.
+
+## [1.94.0] — 2026-10-09
+
+### Novedades
+- es: Los horarios de actualización se ponen desde el panel.
+- en: Update hours are set from the panel.
+- es: El agente se actualiza en cuanto no tiene trabajos,
+  sin cortar nada.
+
+### Changed
+- **Technical detail**, which the panel does not show.
+
+## [1.88.0] — 2026-10-01
+
+### Novedades
+- es: Primera.
+- en: First.
+
+## [1.87.9] — 2026-09-30
+
+### Changed
+- No notes for the customer.
+"""
+
+IMAGE_NOTES = """# Changelog
+
+## [20261009-3] — 2026-10-09
+
+### Novedades
+- es: Odoo instala requirements.txt desde /mnt/addons.
+- en: Odoo installs requirements.txt from /mnt/addons.
+"""
+
+
+def test_the_notes_are_the_novedades_of_the_release(tmp_path: Path) -> None:
+    changelog = tmp_path / "CHANGELOG.md"
+    changelog.write_text(AGENT_NOTES)
+    note = ReleaseNotes.of(NoteKind.AGENT, "1.94.0", "2026.10.09.2000", changelog)
+    assert (note.version, note.date, note.platform) == ("1.94.0", "2026-10-09", "2026.10.09.2000")
+    assert note.lines == {
+        "es": [
+            "Los horarios de actualización se ponen desde el panel.",
+            "El agente se actualiza en cuanto no tiene trabajos, sin cortar nada.",
+        ],
+        "en": ["Update hours are set from the panel."],
+    }
+
+
+def test_a_release_without_novedades_is_not_signed(tmp_path: Path) -> None:
+    changelog = tmp_path / "CHANGELOG.md"
+    changelog.write_text(AGENT_NOTES)
+    with pytest.raises(SystemExit, match="Novedades"):
+        ReleaseManifestWriter(given(version="1.87.9", sha256="c" * 64, changelog=str(changelog))).build(published())
+
+
+def test_a_new_release_puts_its_notes_before_the_ones_carried_over(tmp_path: Path) -> None:
+    changelog = tmp_path / "CHANGELOG.md"
+    changelog.write_text(AGENT_NOTES)
+    first = ReleaseManifestWriter(given(version="1.88.0", sha256="c" * 64, changelog=str(changelog))).build(published())
+    second = ReleaseManifestWriter(given(version="1.94.0", sha256="d" * 64, changelog=str(changelog))).build(first)
+    assert [note.version for note in second.notes] == ["1.94.0", "1.88.0"]
+    promoted = ReleaseManifestWriter(given(ring="canary")).build(second)
+    assert promoted.notes == second.notes
+
+
+def test_a_new_build_of_the_images_brings_its_notes(tmp_path: Path) -> None:
+    notes = tmp_path / "IMAGES.md"
+    notes.write_text(IMAGE_NOTES)
+    image = PinnedImage(repository="odoo", tag="18.0-20261009-3", digest="sha256:" + "e" * 64)
+    arguments = given(platform_images="platform.toml", image_notes=str(notes))
+    rebuilt = PlatformImages(odoo={"18.0": image})
+    found = ReleaseNotes.for_manifest(arguments, published(), "1.87.2", rebuilt, "2026.10.09.2100")
+    assert [(note.kind, note.version) for note in found] == [(NoteKind.IMAGES, "20261009-3")]

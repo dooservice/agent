@@ -91,14 +91,19 @@ algo nuevo?». Si lo tiene:
 
 - **Lo que no molesta lo hace enseguida**: descargar las imágenes. La siguiente consola que se
   abra ya usa la nueva.
-- **Lo que reinicia algo lo deja para su ventana nocturna, de 2 a 5 h**: el agente, gitd,
-  PostgreSQL, PgDog y Traefik.
+- **Lo que corta servicio lo deja para su ventana de mantenimiento** (de 2 a 5 h si nadie la
+  cambió): PostgreSQL, PgDog y Traefik.
+- **El agente y gitd se reinician a cualquier hora en que no tengan trabajos**, porque no cortan
+  ningún contenedor. Si el dueño le puso una ventana propia al agente, esperan a esa.
 - **Los entornos de Odoo** toman su imagen nueva en su próximo despliegue, con «Aplicar
   ahora», o en la ventana si llevan 14 días sin desplegar.
 
-La ventana va por **el reloj del servidor**, no por el nuestro. Un servidor en UTC la tiene de
-2 a 5 UTC, que en Perú (UTC−5) son **de 21:00 a 00:00**. Para ver la zona de un servidor:
-`timedatectl | grep "Time zone"`. Se cambia en `[updates]` de su `agent.toml`.
+Las horas se ponen **desde el panel**, en la tarjeta «Plataforma» del servidor: su zona
+horaria, la ventana de mantenimiento, la del agente y si se actualiza solo. Se leen en la
+zona elegida; sin ella, en la del sistema del servidor, que el panel muestra. Un servidor en
+UTC sin zona elegida tiene la ventana de 2 a 5 UTC, que en Perú (UTC−5) son **de 21:00 a
+00:00**: se arregla eligiendo `America/Lima`. Hasta que el orquestador le manda sus horas, un
+servidor usa esas mismas por defecto. Ver [Horarios](#horarios).
 
 ### 4. Un ejemplo con horas reales
 
@@ -179,8 +184,8 @@ detalles, en [Una actualización de seguridad urgente](#una-actualización-de-se
    pidieron ir antes, luego todos. Cada hora un workflow decide si pasa al siguiente.
 3. Antes de avanzar pregunta al orquestador si los servidores que ya la tienen están bien. Si
    alguno falló, **se frena sola** y nos avisa.
-4. Cada servidor la aplica **en su ventana de mantenimiento** (2 a 5 de la madrugada, hora
-   local), pieza por pieza, comprobando cada una y **volviendo atrás solo esa pieza** si falla.
+4. Cada servidor la aplica **en su ventana de mantenimiento** (2 a 5 de la madrugada si nadie
+   la cambió desde el panel, en la zona horaria del servidor), pieza por pieza, comprobando cada una y **volviendo atrás solo esa pieza** si falla.
 5. Los entornos de Odoo de un cliente **nunca se reinician por sorpresa**: toman su imagen
    nueva en su próximo despliegue, o en la ventana pasadas dos semanas.
 
@@ -192,7 +197,7 @@ No hay que actualizar ningún servidor a mano. Para publicar basta con `make bum
 
 | Pieza | Qué es | Quién la cambia | Cuándo |
 |---|---|---|---|
-| Agente | `/usr/local/bin/dooservice-agent` | El actualizador (root) | En la ventana |
+| Agente | `/usr/local/bin/dooservice-agent` | El actualizador (root) | Cuando no tiene trabajos, o en su ventana si tiene una |
 | gitd | `/usr/local/bin/dooservice-gitd` | El actualizador (root) | Justo después del agente |
 | PgDog, Traefik, PostgreSQL | Contenedores compartidos del servidor | El agente | En la ventana, de uno en uno |
 | Imágenes de consola | `dooservice-operator:<versión de Odoo>` | El agente | Se descargan cuando llegan; la próxima consola usa la nueva |
@@ -288,7 +293,8 @@ Hay dos relojes.
 | +48 h en `early`, si todo bien | Pasa a `all` |
 
 **2. Cuándo cada servidor la instala.** Estar en el anillo es tener permiso. Cada servidor la
-aplica en su ventana, de 2 a 5 de la madrugada en su hora local, salvo:
+aplica según sus [horarios](#horarios): el agente en cuanto no tiene trabajos (o en su ventana,
+si tiene una) y lo que corta servicio en la ventana de mantenimiento, salvo:
 
 - **«Actualizar ahora»** en la ficha del servidor: en unos minutos.
 - **Urgente** (`URGENT=true`): el agente y los contenedores compartidos no esperan a la
@@ -338,7 +344,8 @@ Dos procesos con permisos distintos leen el mismo manifiesto.
 panel) se ocupa de los binarios:
 
 1. Lee el manifiesto y comprueba la firma.
-2. Decide si toca: ¿le llegó el anillo?, ¿está en su ventana?, ¿es urgente?, ¿ya falló aquí
+2. Decide si toca: ¿le llegó el anillo?, ¿puede reiniciarse el agente ahora según sus
+   horarios?, ¿es urgente?, ¿ya falló aquí
    esta versión?
 3. Comprueba que hay al menos 1 GB libre; si no, lo deja para la próxima hora.
 4. **Descarga todo antes de tocar nada**: el agente y gitd, verificando su sha256. Si la red
@@ -436,7 +443,8 @@ Lo que **no** cambia con `URGENT`:
 - Los entornos de Odoo no se reinician fuera de la ventana. La urgencia solo les quita los
   14 días de espera: toman la imagen nueva en la siguiente ventana, o antes si se despliegan
   o alguien pulsa «Aplicar ahora».
-- Un servidor con `automatic = false` no instala solo por `URGENT`; para obligarlo está `MIN=`.
+- Un servidor con las actualizaciones automáticas apagadas no instala solo por `URGENT`; para
+  obligarlo está `MIN=`.
 - La prueba antes de publicar se hace igual: una versión urgente rota sigue sin publicarse.
 
 Cuándo llega: en menos de una hora a todos los servidores encendidos con actualización
@@ -489,17 +497,47 @@ min_version = ""                             # un mínimo propio, solo puede sub
 rollout_token = "…"                          # el mismo valor que ROLLOUT_TOKEN
 ```
 
-**En cada servidor** (`/var/lib/dooservice/agent.toml`):
+### Novedades
 
-```toml
-[updates]
-automatic = true          # false: solo se instala lo obligatorio o lo pedido desde el panel
-window_start_hour = 2     # ventana, hora local, puede pasar de medianoche
-window_end_hour = 5
+Cada versión del agente lleva en su `CHANGELOG.md` una sección `### Novedades` para el
+cliente, con una línea por cambio y por idioma:
+
+```markdown
+## [1.97.0] — 2026-10-09
+
+### Novedades
+- es: Los horarios de actualización se configuran desde el panel.
+- en: Update hours are set from the panel.
+
+### Changed
+- (lo técnico, como siempre)
 ```
 
-Con `automatic = false` tampoco se cambian solos los contenedores compartidos ni los
-entornos; las descargas sí.
+`make bump` no etiqueta sin ella. Cada build de las imágenes lleva la suya en
+`docker-images/CHANGELOG.md`, y el workflow `platform` no firma sin ella. Van firmadas en el
+manifiesto, cada uno conserva las anteriores, y el panel muestra a cada servidor solo las que
+le llegan, en el idioma de quien mira.
+
+### Horarios
+
+En cada servidor, **desde el panel** (no en `agent.toml`, que ya no los lee y avisa en el log
+si todavía tiene `[updates]`):
+
+| Ajuste | Qué decide | Por defecto |
+|---|---|---|
+| Zona horaria | En qué hora se leen las dos ventanas | La del sistema del servidor |
+| Actualizaciones automáticas | Apagadas: solo lo obligatorio (`MIN=`) o lo pedido desde el panel | Encendidas |
+| Ventana de mantenimiento | Cambiar PostgreSQL, PgDog y Traefik, y recrear entornos con su imagen nueva | 02:00–05:00 |
+| Ventana del agente | Cuándo puede reiniciarse el agente para actualizarse | Ninguna: cualquier hora sin trabajos |
+
+Las ventanas pueden pasar de medianoche (22:00–02:00) y siguen el horario de verano de su
+zona. El orquestador las guarda y se las manda al agente, que las deja en
+`/var/lib/dooservice/update/schedule.json` para él y para el actualizador; si el servidor
+estaba apagado, se las reenvía cuando vuelve. El panel dice si el servidor ya las aplica.
+
+Con las automáticas apagadas tampoco se cambian solos los contenedores compartidos ni los
+entornos; las descargas sí. Una plataforma urgente sí cambia PostgreSQL, PgDog y Traefik
+fuera de la ventana de mantenimiento; los entornos de Odoo esperan siempre a ella.
 
 ---
 
@@ -541,7 +579,7 @@ curl -s https://get.dooservice.sh/agent/manifest.json | python3 -m json.tool
 ## Problemas frecuentes
 
 **«La versión no llega a un servidor».** Por orden: ¿le llegó el anillo? (`fleet` dice «not
-reached»); ¿está en su ventana?; ¿`automatic = false`?; ¿volvió atrás antes de esa versión?
+reached»); ¿está en su ventana?; ¿tiene las automáticas apagadas?; ¿volvió atrás antes de esa versión?
 (`update status`); ¿tiene disco? (el panel lo dice en «bloqueada»). «Actualizar ahora» se
 salta la ventana y lo de haber vuelto atrás.
 

@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 import logging
 from pathlib import Path
 import shutil
 import time
 
-from dooservice_transport.releases import AgentVersion, ReleaseManifest
+from dooservice_transport.protocol.update_schedule import UpdateSchedule
+from dooservice_transport.releases import ReleaseManifest
 
 from ..errors import AgentBusyError, UpdateFailedError
 from .busy import IdleWait
@@ -15,7 +17,7 @@ from .downloads import SignedDownloads
 from .gitd import GitdInstall
 from .health import HealthWait
 from .paths import UpdaterLimits, UpdaterPaths
-from .policy import UpdateDecision, UpdatePolicy
+from .policy import UpdateDecision, UpdateRules
 from .reports import FailedRelease, UpdaterState
 from .units import Units
 
@@ -24,36 +26,19 @@ log = logging.getLogger(__name__)
 
 class Updater:
     def __init__(
-        self, agent_id: str, current_version: str, policy: UpdatePolicy, releases_url: str,
+        self, agent_id: str, current_version: str, schedule: UpdateSchedule, releases_url: str,
         early: bool = False, gitd_socket: Path = Path("/run/dooservice/gitd.sock"),
     ) -> None:
         self.agent_id = agent_id
         self.current_version = current_version
-        self.policy = policy
+        self.schedule = schedule
         self.early = early
         self.downloads = SignedDownloads(releases_url)
         self.gitd = GitdInstall(self.downloads, gitd_socket)
 
-    def decide(self, release: ReleaseManifest, requested: bool, hour: int) -> UpdateDecision:
-        target = release.version
-        if not AgentVersion.older(self.current_version, target):
-            return UpdateDecision(install=False, reason=f"already on {self.current_version}")
-        if AgentVersion.older(self.current_version, release.min_version):
-            minimum = release.min_version
-            return UpdateDecision(install=True, reason=f"{self.current_version} is below the minimum {minimum}")
-        if requested:
-            return UpdateDecision(install=True, reason="asked for from the panel")
-        if FailedRelease.read() == target:
-            return UpdateDecision(install=False, reason=f"{target} was rolled back here before")
-        if not self.policy.automatic:
-            return UpdateDecision(install=False, reason="automatic updates are off")
-        if not release.reaches(self.agent_id, self.early):
-            return UpdateDecision(install=False, reason=f"the rollout of {target} has not reached this server")
-        if release.urgent:
-            return UpdateDecision(install=True, reason=f"{target} is urgent")
-        if not self.policy.in_window(hour):
-            return UpdateDecision(install=False, reason="outside the maintenance window")
-        return UpdateDecision(install=True, reason="inside the maintenance window")
+    def decide(self, release: ReleaseManifest, requested: bool, now: datetime | None = None) -> UpdateDecision:
+        rules = UpdateRules(self.agent_id, self.current_version, self.schedule, self.early)
+        return rules.decide(release, requested, now)
 
     async def download(self, release: ReleaseManifest) -> Path:
         """The new binary, staged in the updater's own folder once its hash and version check out."""

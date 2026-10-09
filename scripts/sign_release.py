@@ -33,6 +33,8 @@ def arguments() -> argparse.Namespace:
     parser.add_argument("--gitd-sha256", default="")
     parser.add_argument("--platform-images", default="", help="platform.toml, to pin its images anew")
     parser.add_argument("--images-from", default="", help="the images of an earlier platform, to go back to")
+    parser.add_argument("--image-notes", default="", help="docker-images' CHANGELOG.md, for the notes of new builds")
+    parser.add_argument("--changelog", default="", help="the agent's CHANGELOG.md; this repository's if omitted")
     parser.add_argument("--ring", default="", choices=["", *list(Ring)], help="move the platform to this ring")
     parser.add_argument("--rollout", type=int, default=100, help="share of everybody, in the `all` ring")
     parser.add_argument("--urgent", action="store_true", help="install without waiting for the window")

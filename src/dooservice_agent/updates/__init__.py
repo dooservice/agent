@@ -17,7 +17,7 @@ from __future__ import annotations
 
 from .busy import BusyReport, IdleWait
 from .paths import UpdaterLimits, UpdaterPaths
-from .policy import UpdateDecision, UpdatePolicy
+from .policy import UpdateDecision
 from .reports import FailedRelease, HealthReport, UpdateRequest, UpdaterState
 from .run import UpdateRun
 from .updater import Updater
@@ -28,7 +28,6 @@ __all__ = [
     "HealthReport",
     "IdleWait",
     "UpdateDecision",
-    "UpdatePolicy",
     "UpdateRequest",
     "UpdateRun",
     "Updater",

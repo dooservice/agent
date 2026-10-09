@@ -89,6 +89,8 @@ bump: ## Release a specific version: make bump VERSION=1.2.0
 	@[ "$(VERSION)" != "" ] || { echo "$(RED)Set VERSION: make bump VERSION=1.2.0$(NC)"; exit 1; }
 	@grep -q "## \[$(VERSION)\]" CHANGELOG.md || { \
 	    echo "$(RED)Add ## [$(VERSION)] section to CHANGELOG.md before releasing$(NC)"; exit 1; }
+	@cd scripts && uv run --frozen python release_notes.py $(VERSION) || { \
+	    echo "$(RED)Add a ### Novedades section, es and en, to $(VERSION) in CHANGELOG.md$(NC)"; exit 1; }
 	@git fetch -q origin main
 	@[ -z "$$(git rev-list origin/main..HEAD)" ] || { \
 	    echo "$(RED)Local branch is ahead of origin/main; a release must add nothing but its own bump:$(NC)" ; \

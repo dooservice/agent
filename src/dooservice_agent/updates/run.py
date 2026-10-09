@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import datetime
 import logging
 import shutil
 
@@ -29,7 +28,7 @@ class UpdateRun:
             release = await updater.downloads.manifest()
         except (httpx.HTTPError, ReleaseSignatureError) as unreachable:
             raise UpdateFailedError(f"could not read a trusted release manifest: {unreachable}") from unreachable
-        decision = updater.decide(release, requested, datetime.now().astimezone().hour)
+        decision = updater.decide(release, requested)
         log.info("Update check: %s", decision.reason)
         if decision.install:
             blocked = self.room_left()

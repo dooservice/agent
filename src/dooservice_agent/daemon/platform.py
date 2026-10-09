@@ -9,7 +9,6 @@ the heartbeat reports, with the agent and gitd added as the updater left them.
 from __future__ import annotations
 
 import asyncio
-from datetime import datetime
 from importlib.metadata import version
 import logging
 
@@ -25,6 +24,7 @@ from dooservice_sdk.console import ConsoleManager
 from dooservice_sdk.platform.convergence import PlatformConvergence
 from dooservice_sdk.platform.early import EarlyUpdates
 from dooservice_sdk.platform.report import ConvergenceRequest
+from dooservice_sdk.platform.schedule import ScheduleFile, UpdateClock
 
 from ..config import AgentConfig
 from ..updates import FailedRelease, UpdaterState
@@ -42,6 +42,7 @@ class PlatformWatcher:
         self.convergence = PlatformConvergence(sdk, consoles)
         self.downloads = SignedDownloads(config.releases_url)
         self.early = EarlyUpdates(config.sdk.data_dir)
+        self.schedule = ScheduleFile(config.sdk.data_dir)
         self.lock = asyncio.Lock()
 
     async def run(self) -> None:
@@ -58,13 +59,13 @@ class PlatformWatcher:
         except (httpx.HTTPError, ReleaseSignatureError):
             log.warning("Could not read a trusted release manifest; the platform waits for the next round")
             return self.convergence.state
-        policy = self.config.updates
+        schedule = self.schedule.read()
         async with self.lock:
             return await self.convergence.converge(ConvergenceRequest(
                 release=release,
                 reached=release.reaches(self.agent_id, self.early.enabled()),
                 agent_ready=not AgentVersion.older(AGENT_VERSION, release.version),
-                in_window=policy.automatic and policy.in_window(datetime.now().astimezone().hour),
+                in_window=schedule.automatic and UpdateClock(schedule).in_maintenance(),
             ))
 
     def state(self, gitd: GitdState) -> PlatformState:
@@ -87,4 +88,6 @@ class PlatformWatcher:
             blocked_by=report.blocked_by or updater.blocked_by,
             components=components,
             early=self.early.enabled(),
+            schedule=self.schedule.read(),
+            system_timezone=UpdateClock.system_timezone(),
         )

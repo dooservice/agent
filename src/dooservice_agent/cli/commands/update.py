@@ -11,6 +11,7 @@ import sys
 import cyclopts
 
 from dooservice_sdk.platform.early import EarlyUpdates
+from dooservice_sdk.platform.schedule import ScheduleFile
 
 from ...config import AgentConfig
 from ...errors import UpdateFailedError
@@ -41,7 +42,7 @@ def run(*, config: Path | None = None, now: bool = False) -> None:
     updater = Updater(
         agent_id=agent_config.resolve_agent_id(),
         current_version=version("dooservice-agent"),
-        policy=agent_config.updates,
+        schedule=ScheduleFile(agent_config.sdk.data_dir).read(),
         releases_url=agent_config.releases_url,
         early=EarlyUpdates(agent_config.sdk.data_dir).enabled(),
         gitd_socket=agent_config.sdk.gitd_socket,

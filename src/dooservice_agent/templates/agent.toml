@@ -22,14 +22,8 @@ orchestrator_url = ""
 server_ip = ""
 
 # ── Updates ───────────────────────────────────────────────────────────────────
-# A root timer checks the signed release every hour and installs new versions in
-# the window below, in this server's local time. Urgent releases do not wait for
-# the window, and a version the platform makes mandatory is installed even with
-# `automatic = false`. Your Odoo containers keep running while the agent restarts.
-[updates]
-automatic         = true
-window_start_hour = 2
-window_end_hour   = 5
+# The hours this server updates in — its time zone, the maintenance window and the
+# agent's own — are set from the panel, on the server's page, and not here.
 
 [sdk]
 # All subpaths derive from data_dir:

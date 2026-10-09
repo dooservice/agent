@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 import asyncio
+from datetime import UTC, datetime
 import hashlib
 from pathlib import Path
 
+from dooservice_transport.protocol.update_schedule import UpdateSchedule, UpdateWindow
 from dooservice_transport.releases import AgentBinary, ReleaseManifest
 import pytest
 
@@ -12,7 +14,6 @@ from dooservice_agent.updates import (
     BusyReport,
     FailedRelease,
     HealthReport,
-    UpdatePolicy,
     Updater,
     UpdateRequest,
     UpdaterLimits,
@@ -56,60 +57,66 @@ def release(**fields: object) -> ReleaseManifest:
     return ReleaseManifest(**{**defaults, **fields})
 
 
-def updater(policy: UpdatePolicy | None = None, current: str = "1.84.0") -> Updater:
-    return Updater(
-        "server-1", current, policy or UpdatePolicy(), "https://get.example.com", gitd_socket=Path("/nowhere"),
-    )
+#: A server whose agent restarts only between 02:00 and 05:00 UTC.
+NIGHTLY = UpdateSchedule(timezone="UTC", agent_window=UpdateWindow(2, 5))
+
+
+def at(hour: int) -> datetime:
+    return datetime(2026, 10, 9, hour, 30, tzinfo=UTC)
+
+
+def updater(schedule: UpdateSchedule = NIGHTLY, current: str = "1.84.0") -> Updater:
+    return Updater("server-1", current, schedule, "https://get.example.com", gitd_socket=Path("/nowhere"))
 
 
 def test_inside_the_window_it_installs() -> None:
-    assert updater().decide(release(), requested=False, hour=3).install
+    assert updater().decide(release(), requested=False, now=at(3)).install
 
 
 def test_outside_the_window_it_waits() -> None:
-    assert not updater().decide(release(), requested=False, hour=14).install
+    assert not updater().decide(release(), requested=False, now=at(14)).install
 
 
 def test_an_urgent_release_does_not_wait_for_the_window() -> None:
-    assert updater().decide(release(urgent=True), requested=False, hour=14).install
+    assert updater().decide(release(urgent=True), requested=False, now=at(14)).install
 
 
 def test_the_window_can_wrap_past_midnight() -> None:
-    policy = UpdatePolicy(window_start_hour=23, window_end_hour=2)
-    assert policy.in_window(23)
-    assert policy.in_window(1)
-    assert not policy.in_window(2)
+    window = UpdateWindow(23, 2)
+    assert window.contains(23)
+    assert window.contains(1)
+    assert not window.contains(2)
 
 
 def test_nothing_to_do_when_already_current() -> None:
-    assert not updater(current="1.85.0").decide(release(), requested=True, hour=3).install
+    assert not updater(current="1.85.0").decide(release(), requested=True, now=at(3)).install
 
 
 def test_never_downgrades() -> None:
-    assert not updater(current="1.90.0").decide(release(), requested=True, hour=3).install
+    assert not updater(current="1.90.0").decide(release(), requested=True, now=at(3)).install
 
 
 def test_automatic_off_waits_for_the_panel() -> None:
-    off = UpdatePolicy(automatic=False)
-    assert not updater(off).decide(release(urgent=True), requested=False, hour=3).install
-    assert updater(off).decide(release(), requested=True, hour=14).install
+    off = UpdateSchedule(timezone="UTC", automatic=False)
+    assert not updater(off).decide(release(urgent=True), requested=False, now=at(3)).install
+    assert updater(off).decide(release(), requested=True, now=at(14)).install
 
 
 def test_below_the_minimum_installs_whatever_the_settings() -> None:
-    off = UpdatePolicy(automatic=False)
-    decision = updater(off).decide(release(min_version="1.85.0", rollout_percent=0), requested=False, hour=14)
+    off = UpdateSchedule(timezone="UTC", automatic=False)
+    decision = updater(off).decide(release(min_version="1.85.0", rollout_percent=0), requested=False, now=at(14))
     assert decision.install
 
 
 def test_a_rollout_that_has_not_reached_this_server_waits() -> None:
-    assert not updater().decide(release(rollout_percent=0), requested=False, hour=3).install
-    assert updater().decide(release(rollout_percent=0, canary=["server-1"]), requested=False, hour=3).install
+    assert not updater().decide(release(rollout_percent=0), requested=False, now=at(3)).install
+    assert updater().decide(release(rollout_percent=0, canary=["server-1"]), requested=False, now=at(3)).install
 
 
 def test_a_release_rolled_back_here_is_not_retried_on_its_own() -> None:
     FailedRelease.remember("1.85.0")
-    assert not updater().decide(release(), requested=False, hour=3).install
-    assert updater().decide(release(), requested=True, hour=3).install
+    assert not updater().decide(release(), requested=False, now=at(3)).install
+    assert updater().decide(release(), requested=True, now=at(3)).install
 
 
 def test_the_request_is_taken_once() -> None:
@@ -178,10 +185,10 @@ async def test_a_download_that_does_not_match_changes_nothing(monkeypatch: pytes
 
 def test_a_server_that_asked_to_go_early_gets_the_early_ring() -> None:
     early = Updater(
-        "customer", "1.84.0", UpdatePolicy(), "https://get.example.com", early=True, gitd_socket=Path("/nowhere"),
+        "customer", "1.84.0", NIGHTLY, "https://get.example.com", early=True, gitd_socket=Path("/nowhere"),
     )
-    assert not early.decide(release(rollout_percent=0), requested=False, hour=3).install
-    assert early.decide(release(rollout_percent=0, early=True), requested=False, hour=3).install
+    assert not early.decide(release(rollout_percent=0), requested=False, now=at(3)).install
+    assert early.decide(release(rollout_percent=0, early=True), requested=False, now=at(3)).install
 
 
 def test_gitd_is_downloaded_before_the_agent_is_touched(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -234,3 +241,13 @@ def test_a_report_the_agent_stopped_writing_is_not_waited_for(monkeypatch: pytes
     BusyReport.write(["env.clone"])
     monkeypatch.setattr(UpdaterLimits, "BUSY_STALE_SECONDS", 0)
     assert BusyReport.read() == []
+
+
+def test_an_agent_without_a_window_of_its_own_updates_at_any_hour() -> None:
+    assert updater(UpdateSchedule(timezone="UTC")).decide(release(), requested=False, now=at(14)).install
+
+
+def test_the_agent_window_is_read_in_the_servers_time_zone() -> None:
+    lima = UpdateSchedule(timezone="America/Lima", agent_window=UpdateWindow(2, 5))
+    assert updater(lima).decide(release(), requested=False, now=at(8)).install
+    assert not updater(lima).decide(release(), requested=False, now=at(3)).install

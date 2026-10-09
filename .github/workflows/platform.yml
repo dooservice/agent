@@ -37,9 +37,14 @@ jobs:
       - name: Install dependencies
         run: uv sync --frozen
 
+      - name: Read what each build of the images brings
+        run: >-
+          curl -fsSL -H "Authorization: token ${{ secrets.GH_PAT }}"
+          https://raw.githubusercontent.com/dooservice/docker-images/main/CHANGELOG.md -o image-notes.md
+
       - name: Sign the manifest
         run: >-
-          uv run python scripts/sign_release.py --platform-images platform.toml
+          uv run python scripts/sign_release.py --platform-images platform.toml --image-notes image-notes.md
           --internal "${{ vars.AGENT_INTERNAL }}" --canary "${{ vars.AGENT_CANARY }}"
           --output dist/release
         env:

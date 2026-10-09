@@ -20,7 +20,7 @@ import sys
 from dooservice_transport.releases import Ring
 import httpx
 from published import PublishedManifest
-from release_rings import MINIMUM_HOURS, RingPlan
+from release_rings import RingPlan
 from sign_release import sign
 
 SILENT_SHARE = 0.05
@@ -60,7 +60,7 @@ def advance(arguments: argparse.Namespace) -> None:
         print("Nothing to do: no platform, halted, or everywhere already")
         return
     plan = RingPlan(arguments.internal, arguments.canary)
-    waited = RingPlan.hours_in(current) >= MINIMUM_HOURS[current.ring]
+    waited = RingPlan.hours_in(current) >= current.ring.minimum_hours
     if not waited and not plan.nobody_in(current.ring):
         print(f"{current.platform} stays in {current.ring}: its hours there are not up")
         return
@@ -79,6 +79,7 @@ def advance(arguments: argparse.Namespace) -> None:
 def signing(arguments: argparse.Namespace, ring: str = "", halt: bool = False) -> argparse.Namespace:
     return argparse.Namespace(
         version="", sha256="", gitd_version="", gitd_sha256="", platform_images="", images_from="",
+        image_notes="", changelog="",
         ring=str(ring), rollout=100, urgent=False, min_version=None, internal=arguments.internal,
         canary=arguments.canary, halt=halt, output=arguments.output,
     )

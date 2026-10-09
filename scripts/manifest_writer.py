@@ -17,6 +17,7 @@ from dooservice_transport.releases import (
 )
 import msgspec
 from platform_images import PlatformComposition
+from release_notes import ReleaseNotes
 from release_rings import RingPlan
 
 
@@ -41,6 +42,8 @@ class ReleaseManifestWriter:
         carried = Ring.INTERNAL if new_platform or previous is None else previous.ring
         ring = Ring(arguments.ring) if arguments.ring else carried
         moved = new_platform or previous is None or ring != previous.ring
+        platform = self.now.strftime("%Y.%m.%d.%H%M") if new_platform or not previous else previous.platform
+        images = self.images(previous)
         manifest = ReleaseManifest(
             version=version,
             binaries=self.binaries(version, previous),
@@ -48,10 +51,11 @@ class ReleaseManifestWriter:
             min_version=min_version,
             urgent=arguments.urgent,
             published_at=self.now.isoformat(timespec="seconds"),
-            platform=self.now.strftime("%Y.%m.%d.%H%M") if new_platform or not previous else previous.platform,
-            images=self.images(previous),
+            platform=platform,
+            images=images,
             ring_since=self.now.isoformat(timespec="seconds") if moved else previous.ring_since,
             halted=arguments.halt or bool(previous and previous.halted and not moved),
+            notes=ReleaseNotes.for_manifest(arguments, previous, version, images, platform),
         )
         RingPlan(arguments.internal, arguments.canary).place(manifest, ring, arguments.rollout)
         return manifest

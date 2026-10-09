@@ -92,6 +92,11 @@ El workflow (`docker-images/.github/workflows/build.yml`):
 3. Construye Postgres 16, 17 y 18.
 4. Sube cada imagen con su revisión y con la etiqueta de siempre.
 
+Después del build, y antes de fijarlo, se escribe su entrada en `docker-images/CHANGELOG.md`
+con una sección `### Novedades`: una línea por cambio y por idioma (`- es:`, `- en:`), escrita
+para el cliente. `make platform` no firma un build sin ella, y el panel se la muestra a los
+servidores que reciben esa plataforma.
+
 Un build de una sola versión solo crea esa revisión: la plataforma siguiente puede mezclar
 revisiones (18.0 del 10, las demás del 2), y su nota lo dice.
 

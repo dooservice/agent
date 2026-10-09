@@ -12,8 +12,6 @@ from datetime import UTC, datetime
 
 from dooservice_transport.releases import ReleaseManifest, Ring
 
-MINIMUM_HOURS = {Ring.INTERNAL: 2, Ring.CANARY: 24, Ring.EARLY: 48, Ring.ALL: 0}
-
 
 class RingPlan:
     def __init__(self, internal: str, canary: str) -> None:

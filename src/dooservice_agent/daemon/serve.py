@@ -39,6 +39,8 @@ log = logging.getLogger(__name__)
 RESULTS_CAPABILITY = "results/agent"
 #: The platform jobs: its owner's update settings, and an environment taking its new image.
 PLATFORM_CAPABILITY = "platform/1"
+#: The update hours set from the panel: this agent keeps them and updates by them.
+SCHEDULE_CAPABILITY = "schedule/1"
 AGENT_VERSION = version("dooservice-agent")
 
 
@@ -141,7 +143,7 @@ class HeartbeatSender:
         what this agent may publish to its own results.
         """
         consoles = self.consoles.capabilities() if self.transport.can_serve_consoles() else []
-        return [*consoles, PURGE_CAPABILITY, RESULTS_CAPABILITY, PLATFORM_CAPABILITY]
+        return [*consoles, PURGE_CAPABILITY, RESULTS_CAPABILITY, PLATFORM_CAPABILITY, SCHEDULE_CAPABILITY]
 
     async def collect_usage(self) -> list[EnvironmentUsage]:
         """What the platform bills from. Reported on the heartbeat rather than asked

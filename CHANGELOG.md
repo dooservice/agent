@@ -2,6 +2,39 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.97.0] — 2026-10-09
+
+### Novedades
+- es: Los horarios de actualización de cada servidor se configuran desde el panel, en su
+  zona horaria: una ventana de mantenimiento y, si quieres, otra para el agente.
+- en: Each server's update hours are set from the panel, in its time zone: a maintenance
+  window and, if you want, one for the agent.
+- es: El agente se actualiza en cuanto no tiene trabajos en curso, sin cortar ningún
+  servicio.
+- en: The agent updates as soon as it has no jobs running, without cutting any service.
+
+### Changed
+- **Los horarios de actualización se ponen desde el panel, no en `agent.toml`.** El agente
+  guarda los que le manda el orquestador en `update/schedule.json` y los usan él y el
+  actualizador: zona horaria, actualizaciones automáticas, ventana de mantenimiento y ventana
+  del agente. Hasta recibirlos usa los valores por defecto: zona del sistema, automáticas,
+  mantenimiento de 02:00 a 05:00 y sin ventana de agente. `[updates]` de `agent.toml` ya no
+  se lee y, si sigue ahí, se avisa en el log; la plantilla ya no lo trae.
+- **El agente se actualiza a cualquier hora en que no tenga trabajos**, salvo que tenga una
+  ventana propia: reiniciarlo no corta ningún contenedor. Lo que sí corta servicio
+  (PostgreSQL, PgDog, Traefik y recrear entornos) sigue esperando a la ventana de
+  mantenimiento, ahora en la zona horaria del servidor y con su horario de verano.
+- El latido lleva el horario aplicado y la zona del sistema, y anuncia la capacidad
+  `schedule/1`.
+- **Novedades para el cliente, firmadas en el manifiesto.** Cada versión de este CHANGELOG
+  lleva una sección `### Novedades` con líneas `- es:` y `- en:`, y cada build de las
+  imágenes la suya en `docker-images/CHANGELOG.md`. `make bump` no etiqueta una versión sin
+  ellas y el workflow `platform` no firma un build sin ellas (`scripts/release_notes.py`). El
+  manifiesto conserva las anteriores; el panel muestra a cada servidor las que le llegan.
+- Las horas mínimas de cada anillo vienen del core (`Ring.minimum_hours`), el mismo dato con
+  el que el orquestador estima cuándo llega cada etapa.
+- Core 3.11.0.
+
 ## [1.96.0] — 2026-10-09
 
 ### Changed
