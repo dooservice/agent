@@ -5,6 +5,7 @@ from .bridge import app as bridge_app
 from .enroll import app as enroll_app
 from .env import app as env_app
 from .git import app as git_app
+from .images import app as images_app
 from .pg import app as pg_app
 from .pgdog import app as pgdog_app
 from .proxy import app as proxy_app
@@ -18,6 +19,7 @@ __all__ = [
     "enroll_app",
     "env_app",
     "git_app",
+    "images_app",
     "pg_app",
     "pgdog_app",
     "proxy_app",

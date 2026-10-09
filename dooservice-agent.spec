@@ -43,6 +43,7 @@ a = Analysis(
         'dooservice_agent.cli.commands',
         'dooservice_agent.cli.commands.bootstrap',
         'dooservice_agent.cli.commands.bridge',
+        'dooservice_agent.cli.commands.images',
         'dooservice_agent.cli.commands.pg',
         'dooservice_agent.cli.commands.pgdog',
         'dooservice_agent.cli.commands.proxy',

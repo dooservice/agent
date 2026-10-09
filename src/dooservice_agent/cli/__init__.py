@@ -15,6 +15,7 @@ from .commands import (
     enroll_app,
     env_app,
     git_app,
+    images_app,
     pg_app,
     pgdog_app,
     proxy_app,
@@ -41,6 +42,7 @@ app.command(proxy_app)
 app.command(bridge_app)
 app.command(git_app)
 app.command(env_app)
+app.command(images_app)
 app.command(update_app)
 
 
