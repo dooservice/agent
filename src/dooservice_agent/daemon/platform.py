@@ -17,6 +17,7 @@ from dooservice_transport.errors import ReleaseSignatureError
 from dooservice_transport.protocol.server_state import ComponentState, ConvergenceState, GitdState, PlatformState
 from dooservice_transport.releases import AgentVersion
 import httpx
+import msgspec
 
 from dooservice_models.constants import PLATFORM_CHECK_SECONDS
 from dooservice_sdk import DooServiceSDK
@@ -67,7 +68,9 @@ class PlatformWatcher:
             ))
 
     def state(self, gitd: GitdState) -> PlatformState:
-        """The last round, with the agent and gitd as this process and the updater see them."""
+        """The last round, with the agent and gitd as this process and the updater see them.
+        Everything else goes as the round left it: a field added to the report reaches the
+        heartbeat without being copied here by hand."""
         report = self.convergence.state
         updater = UpdaterState.read()
         failed_agent = bool(FailedRelease.read()) and AgentVersion.older(AGENT_VERSION, FailedRelease.read())
@@ -77,14 +80,11 @@ class PlatformWatcher:
             running=gitd.version, healthy=bool(gitd.version) or not gitd.installed,
         )
         failed_step = report.failed_step or ("agent" if failed_agent else "") or updater.failed_step
-        return PlatformState(
-            applied=report.applied,
-            target=report.target,
+        return msgspec.structs.replace(
+            report,
             state=ConvergenceState.FAILED if failed_step else report.state,
             failed_step=failed_step,
             blocked_by=report.blocked_by or updater.blocked_by,
             components=components,
-            environments_pending_image=report.environments_pending_image,
-            environments_rejecting_image=report.environments_rejecting_image,
             early=self.early.enabled(),
         )

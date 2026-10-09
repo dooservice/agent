@@ -2,6 +2,14 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.94.1] — 2026-10-10
+
+### Fixed
+- **El latido no llevaba la plataforma adoptada ni las revisiones.** Al añadirle el agente y
+  gitd, el estado de la vuelta se copiaba campo por campo y los nuevos se quedaban fuera, así
+  que el panel no podía mostrar `Odoo 18.0 · rev. …` en cada entorno. Ahora se parte del estado
+  completo y solo se cambia lo que el agente añade.
+
 ## [1.94.0] — 2026-10-10
 
 Necesita core 3.8.0.

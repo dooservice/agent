@@ -1,0 +1,30 @@
+"""What the heartbeat says of the platform is the whole round, and not a copy of some of it."""
+
+from __future__ import annotations
+
+from types import SimpleNamespace
+
+from dooservice_transport.protocol.server_state import GitdState, PlatformState
+import pytest
+
+from dooservice_agent.daemon import platform as platform_module
+from dooservice_agent.daemon.platform import PlatformWatcher
+
+
+def test_the_revisions_of_the_round_reach_the_heartbeat(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(platform_module.FailedRelease, "read", staticmethod(lambda: ""))
+    monkeypatch.setattr(platform_module.UpdaterState, "read", staticmethod(platform_module.UpdaterState))
+    watcher = PlatformWatcher.__new__(PlatformWatcher)
+    watcher.early = SimpleNamespace(enabled=lambda: False)
+    watcher.convergence = SimpleNamespace(state=PlatformState(
+        adopted="2026.10.09.1653",
+        environment_revisions={"e1": "18.0-20261009"},
+        odoo_revisions={"18.0": "18.0-20261009"},
+    ))
+
+    sent = watcher.state(GitdState(installed=True, version="0.2.0"))
+
+    assert sent.adopted == "2026.10.09.1653"
+    assert sent.environment_revisions == {"e1": "18.0-20261009"}
+    assert sent.odoo_revisions == {"18.0": "18.0-20261009"}
+    assert sent.components["gitd"].running == "0.2.0"
