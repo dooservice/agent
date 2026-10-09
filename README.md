@@ -23,6 +23,7 @@ install on the server, no Python runtime, no dependencies to keep in step.
 - [CLI](#cli)
 - [Configuration](#configuration)
 - [Jobs it answers](#jobs-it-answers)
+- [Updates](#updates)
 - [Development](#development)
 
 ---
@@ -97,8 +98,10 @@ the region from the timezone, the name from the hostname — or already knows.
 | `--uninstall` | Remove the service, the binary and the configuration |
 | `--purge` | With `--uninstall`, also delete every instance and its data |
 
-Updating is a separate script, because the file being replaced is the one that
-would be doing the replacing:
+Servers keep themselves up to date — the agent, gitd, the images and the shared
+containers — ring by ring, in their maintenance window. How, when, and what to do when it
+stops: [docs/actualizaciones.md](docs/actualizaciones.md). By hand, an agent from before
+1.85.0 can still be updated with:
 
 ```bash
 curl -fsSL https://get.dooservice.sh/update.sh | sudo bash
@@ -187,6 +190,12 @@ root on. It does not any more.
 | Console | `console.open`, `console.close` |
 | Health | `query.db_health`, `query.deployments`, `query.backups` |
 | Credentials | `nats_credentials.set` |
+
+## Updates
+
+Releasing, rings, the hourly rollout and its brake, urgent security updates, what each
+server does step by step, and where to look when something goes wrong:
+[docs/actualizaciones.md](docs/actualizaciones.md).
 
 ## Development
 
