@@ -4,6 +4,7 @@ Cómo se mantiene al día todo lo que corre en los servidores de los clientes �
 gitd, las imágenes de Docker y la infraestructura— sin entrar a ninguno, y qué hacer cuando
 algo se tuerce.
 
+- [En corto](#en-corto)
 - [La idea en una página](#la-idea-en-una-página)
 - [Qué se actualiza](#qué-se-actualiza)
 - [La plataforma](#la-plataforma)
@@ -22,6 +23,151 @@ algo se tuerce.
 - [La base de datos del agente](#la-base-de-datos-del-agente)
 - [Las imágenes de Docker](#las-imágenes-de-docker) → [imagenes.md](imagenes.md)
 - [Dónde está cada cosa](#dónde-está-cada-cosa)
+
+---
+
+## En corto
+
+Lo justo para entender cómo llega una actualización a los servidores, sin detalles. El
+resto del documento es la referencia completa.
+
+### 1. El paquete: la plataforma
+
+Todo lo que corre en un servidor viaja en **un solo paquete firmado**, la plataforma:
+
+```
+┌──────────────── PLATAFORMA (un paquete firmado) ────────────────┐
+│  versión del agente y de gitd   +   versión de cada imagen Docker │
+│  (los programas)                    (odoo, consola, postgres…)    │
+└───────────────────────────────────────────────────────────────────┘
+```
+
+Solo hay dos formas de crear un paquete nuevo:
+
+| Si cambiaste… | Ejecutas | El paquete nuevo lleva |
+|---|---|---|
+| El código del agente | `make bump VERSION=x.y.z` | agente nuevo + **las mismas** imágenes |
+| Las imágenes (después de construirlas) | `make platform` | el **mismo** agente + imágenes nuevas |
+
+Construir imágenes (`gh workflow run build.yml --repo dooservice/docker-images`) **no las
+lleva a ningún servidor**: se quedan en ghcr hasta que un `make platform` las mete en un
+paquete.
+
+### 2. Las puertas: los anillos
+
+El paquete no llega a todos a la vez. Pasa por **puertas**, y en cada una espera un tiempo
+mínimo antes de pasar a la siguiente:
+
+| Puerta (anillo) | Quién está | Espera mínima ahí | Para qué |
+|---|---|---|---|
+| `internal` | Servidores de prueba, sin clientes (variable `AGENT_INTERNAL`) | **2 horas** | Ver que no rompe nada básico |
+| `canary` | Nuestros servidores con clientes reales (variable `AGENT_CANARY`) | **24 horas** | Un día entero de uso real |
+| `early` | Clientes que marcaron «Recibir las actualizaciones antes» | **48 horas** | Dos días más con pocos clientes |
+| `all` | Todos los demás | — (última puerta) | — |
+
+Una puerta **vacía no se espera**: se salta en la siguiente pasada.
+
+```
+ crear el paquete          de puerta en puerta                         parar / volver
+ ────────────────          ───────────────────                         ──────────────
+ make bump                 internal → canary → early → all             make halt
+ make platform                  ▲         ▲        ▲                   make rollback
+                                │         │        │
+                     el guardia (rollout) lo pasa solo cada hora,
+                     o lo llevas tú a mano (promote)
+```
+
+### 3. Los dos relojes
+
+Esto es lo que más confunde: hay **dos relojes distintos**.
+
+**Reloj 1: el guardia da el permiso.** Es el workflow `rollout` de GitHub. Corre **cada hora
+en el minuto 17** (13:17, 14:17, 15:17…). Cada vez mira si el paquete ya esperó lo que toca
+en su puerta y, si es así, lo pasa a la siguiente. **Solo da permiso; no instala nada.** El
+minuto 17 y no las :00 es porque a las :00 GitHub tiene la cola llena y retrasa las tareas.
+
+**Reloj 2: el servidor instala.** Cada servidor pregunta **cada hora** «¿tengo permiso para
+algo nuevo?». Si lo tiene:
+
+- **Lo que no molesta lo hace enseguida**: descargar las imágenes. La siguiente consola que se
+  abra ya usa la nueva.
+- **Lo que reinicia algo lo deja para su ventana nocturna, de 2 a 5 h**: el agente, gitd,
+  PostgreSQL, PgDog y Traefik.
+- **Los entornos de Odoo** toman su imagen nueva en su próximo despliegue, con «Aplicar
+  ahora», o en la ventana si llevan 14 días sin desplegar.
+
+La ventana va por **el reloj del servidor**, no por el nuestro. Un servidor en UTC la tiene de
+2 a 5 UTC, que en Perú (UTC−5) son **de 21:00 a 00:00**. Para ver la zona de un servidor:
+`timedatectl | grep "Time zone"`. Se cambia en `[updates]` de su `agent.toml`.
+
+### 4. Un ejemplo con horas reales
+
+Un paquete publicado un viernes a las 13:19, hora de Perú, con `internal` vacío y agent-1 en
+`canary`:
+
+```
+vie
+ 13:19  📦 make platform → internal
+         │  internal está vacío → no espera 2 h
+ 14:17  ⏰ → canary (agent-1)
+         │    agent-1, en su vuelta horaria: descarga las imágenes
+         │    agent-1, en su ventana (21:00–00:00 en Perú): instala el agente
+         │  ──── espera 24 h ────
+sáb
+ 14:17  ⏰ ¿cumplió 24 h? por segundos, quizá no
+ 15:17  ⏰ seguro sí → early
+         │
+         ├─ si early está VACÍO → 16:17 ⏰ → all (todos)
+         │
+         └─ si early TIENE clientes ──── espera 48 h ────
+lun
+ 15:17  ⏰ → all (todos)
+```
+
+Esas horas son cuándo cada grupo recibe **permiso**. Cada servidor descarga las imágenes en
+la hora siguiente e instala el resto esa noche, en su ventana.
+
+En cualquier puerta el guardia puede **frenar**: si un servidor que ya tiene el paquete
+falla, el paquete se queda donde está y GitHub manda un correo (ver [El freno](#el-freno)).
+
+### 5. Los comandos
+
+Todos desde la carpeta del agente:
+
+| Comando | En una frase | ¿Cuándo lo usas? |
+|---|---|---|
+| `make bump VERSION=…` | **Crea un paquete** con un agente nuevo | Cambiaste el código del agente |
+| `make platform` | **Crea un paquete** con imágenes nuevas | Construiste imágenes nuevas |
+| `make rollout` | **Llama al guardia ahora.** Pasa el paquete solo si ya esperó lo que toca; si ve fallos, lo frena | No esperar al minuto 17: justo después de publicar, cuando acaba de cumplirse un plazo, o para frenar antes |
+| `make promote RING=…` | **Lo llevas tú a la puerta que quieras**, sin esperar los plazos | Quieres adelantarlo |
+| `make halt` | **Paras el paquete** donde está | Algo va mal |
+| `make rollback PLATFORM=…` | **Vuelves a las imágenes** de un paquete anterior. El agente no vuelve atrás: se arregla con otro `make bump` | Las imágenes nuevas rompen algo |
+
+**rollout o promote**: con `rollout` decide el guardia y se respetan los tiempos; con
+`promote` decides tú.
+
+```
+ el paquete lleva 3 h en canary:
+
+   make rollout          → guardia: "le faltan 21 h, se queda"   (no cambia nada)
+   make promote RING=all → tú: "a todos ya"                       (pasa a todos)
+```
+
+**Ninguno de los dos instala nada**: solo mueven el permiso. En el día a día solo usas
+`make bump` o `make platform`; el guardia hace el resto.
+
+### 6. Para no esperar
+
+| Quieres | Haces | Qué pasa |
+|---|---|---|
+| Un servidor ya, sin esperar su ventana | **«Actualizar ahora»** en su ficha del panel | Instala en unos minutos |
+| Un entorno de Odoo con su imagen nueva | **«Aplicar ahora»** en el panel | Se reinicia con ella |
+| Todos con permiso, instalando esta noche | `make promote RING=all` | Cada uno en su ventana |
+| Todos ya: un fallo grave | `make promote RING=all URGENT=true MIN=x.y.z` | En menos de una hora, sin ventana. Los entornos de Odoo siguen esperando la suya. `MIN` obliga a todos a pasar de esa versión del agente |
+
+Para un fallo grave, primero se publica el arreglo (`make bump` si está en el agente; build y
+`make platform` si está en una imagen; los dos si está en ambos) y después el `promote`. Los
+detalles, en [Una actualización de seguridad urgente](#una-actualización-de-seguridad-urgente).
 
 ---
 

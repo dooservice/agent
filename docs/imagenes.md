@@ -2,7 +2,8 @@
 
 Qué es una revisión, cómo se construye, cómo llega a los servidores, en qué estado está
 cada imagen en un servidor y qué hacer —y qué no— con ellas. El proceso general de
-actualización está en [actualizaciones.md](actualizaciones.md).
+actualización está en [actualizaciones.md](actualizaciones.md); si es la primera vez, empieza
+por su sección [En corto](actualizaciones.md#en-corto).
 
 - [En una página](#en-una-página)
 - [Qué imágenes son de la plataforma](#qué-imágenes-son-de-la-plataforma)
