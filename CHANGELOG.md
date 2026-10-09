@@ -2,6 +2,14 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.93.0] — 2026-10-09
+
+Necesita core 3.7.0 y trae gitd 0.4.0.
+
+### Changed
+- `repo.branches` devuelve el commit de cada rama, para declarar como submódulo un
+  repositorio que GitHub no enseña a la app (fork de Odoo Enterprise).
+
 ## [1.92.0] — 2026-10-09
 
 Necesita core 3.6.0.
