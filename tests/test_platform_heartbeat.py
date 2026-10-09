@@ -8,7 +8,7 @@ from dooservice_transport.protocol.server_state import GitdState, PlatformState
 from dooservice_transport.protocol.update_schedule import UpdateSchedule
 import pytest
 
-from dooservice_agent.daemon import platform as platform_module
+from dooservice_agent.daemon import heartbeat_platform as platform_module
 from dooservice_agent.daemon.platform import PlatformWatcher
 
 LIMA = UpdateSchedule(timezone="America/Lima")

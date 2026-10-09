@@ -1,0 +1,51 @@
+"""«Update now» takes the published platform ahead of its ring, and only that one."""
+
+from __future__ import annotations
+
+import asyncio
+from pathlib import Path
+from types import SimpleNamespace
+
+from dooservice_transport.protocol.update_schedule import UpdateSchedule
+from dooservice_transport.releases import ReleaseManifest
+
+from dooservice_agent.daemon.platform import PlatformWatcher
+from dooservice_sdk.platform.requested import RequestedPlatform
+
+
+def watcher(tmp_path: Path, platform: str) -> tuple[PlatformWatcher, list]:
+    asked: list = []
+    release = ReleaseManifest(version="1.0.0", binaries={}, platform=platform, rollout_percent=0)
+    watching = PlatformWatcher.__new__(PlatformWatcher)
+    watching.agent_id = "customer-1"
+
+    async def manifest() -> ReleaseManifest:
+        return release
+
+    async def converge(request) -> object:
+        asked.append(request)
+        return request
+
+    watching.downloads = SimpleNamespace(manifest=manifest)
+    watching.convergence = SimpleNamespace(converge=converge, state=None)
+    watching.early = SimpleNamespace(enabled=lambda: False)
+    watching.schedule = SimpleNamespace(read=UpdateSchedule)
+    watching.requested = RequestedPlatform(tmp_path)
+    watching.lock = asyncio.Lock()
+    return watching, asked
+
+
+async def test_a_platform_asked_for_is_taken_before_its_ring(tmp_path: Path) -> None:
+    watching, asked = watcher(tmp_path, "2026.10.09.2018")
+    await watching.round()
+    await watching.take_now()
+    assert watching.asked is not None
+    await watching.asked
+    assert [request.reached for request in asked] == [False, True]
+
+
+async def test_the_next_platform_waits_for_its_ring_again(tmp_path: Path) -> None:
+    RequestedPlatform(tmp_path).set("2026.10.09.2018")
+    watching, asked = watcher(tmp_path, "2026.10.12.0300")
+    await watching.round()
+    assert asked[0].reached is False

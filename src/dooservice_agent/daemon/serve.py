@@ -42,6 +42,8 @@ RESULTS_CAPABILITY = "results/agent"
 PLATFORM_CAPABILITY = "platform/1"
 #: The update hours set from the panel: this agent keeps them and updates by them.
 SCHEDULE_CAPABILITY = "schedule/1"
+#: «Update now» takes the published platform too, not only the agent.
+TAKE_NOW_CAPABILITY = "platform-now/1"
 AGENT_VERSION = version("dooservice-agent")
 
 
@@ -144,7 +146,7 @@ class HeartbeatSender:
         what this agent may publish to its own results.
         """
         consoles = self.consoles.capabilities() if self.transport.can_serve_consoles() else []
-        return [*consoles, PURGE_CAPABILITY, RESULTS_CAPABILITY, PLATFORM_CAPABILITY, SCHEDULE_CAPABILITY]
+        return [*consoles, PURGE_CAPABILITY, RESULTS_CAPABILITY, PLATFORM_CAPABILITY, SCHEDULE_CAPABILITY, TAKE_NOW_CAPABILITY]
 
     async def collect_usage(self) -> list[EnvironmentUsage]:
         """What the platform bills from. Reported on the heartbeat rather than asked
@@ -190,8 +192,10 @@ class HeartbeatSender:
         return uptime_seconds, last_backup_at, last_backup_ok, cpu_percent, mem_percent, mem_used_gb, mem_total_gb, disk_used_gb, disk_total_gb
 
 
-async def request_update(job: JobSubmit, transport: AgentTransport) -> None:
-    """Hand the panel's "update now" to the root updater, which outlives this process."""
+async def request_update(job: JobSubmit, transport: AgentTransport, platform: PlatformWatcher) -> None:
+    """Hand the panel's "update now" to the root updater, which outlives this process, and
+    take the published platform with it rather than wait for its ring."""
+    await platform.take_now()
     try:
         UpdateRequest.write()
     except OSError as unwritable:
@@ -303,7 +307,7 @@ async def serve(config: AgentConfig, agent_id: str) -> None:
 
         async def dispatch_job(job: JobSubmit) -> None:
             if job.kind == JobKind.AGENT_UPDATE:
-                await request_update(job, transport)
+                await request_update(job, transport, platform)
                 return
             task = asyncio.create_task(dispatcher.run(
                 job_id=job.job_id,

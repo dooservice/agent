@@ -2,6 +2,25 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.99.0] — 2026-10-09
+
+### Novedades
+- es: «Actualizar ahora» instala el agente y la plataforma publicada sin esperar a la etapa
+  del servidor. Las operaciones que interrumpen el servicio se realizan en la ventana de
+  mantenimiento.
+- en: “Update now” installs the agent and the published platform without waiting for the
+  server's stage. Operations that interrupt service run in the maintenance window.
+
+### Changed
+- **«Actualizar ahora» trae también la plataforma.** El agente apunta la plataforma publicada
+  en `update/requested-platform` (core 3.13.0) y su ronda la toma al momento, aunque su anillo
+  no haya llegado: descarga y adopta las imágenes enseguida. PostgreSQL, PgDog y Traefik
+  esperan a la ventana de mantenimiento, que para esa plataforma rige aunque las
+  actualizaciones automáticas estén apagadas; los entornos, a su próximo despliegue. Solo esa
+  plataforma: la siguiente vuelve a ir por anillos. Capacidad `platform-now/1`.
+- El estado de la plataforma del latido se arma en `daemon/heartbeat_platform.py`.
+- Core 3.13.0.
+
 ## [1.98.0] — 2026-10-09
 
 ### Novedades
