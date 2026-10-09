@@ -2,6 +2,14 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.92.0] — 2026-10-09
+
+Necesita core 3.6.0.
+
+### Added
+- `repo.branches`: lista las ramas de un repositorio desde el servidor con la deploy key que
+  usaría un checkout, para los que GitHub no enseña a la app (fork de Odoo Enterprise).
+
 ## [1.91.0] — 2026-10-09
 
 Necesita core 3.5.0 y trae gitd 0.3.0.
