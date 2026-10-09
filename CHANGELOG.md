@@ -2,6 +2,20 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.89.0] — 2026-10-09
+
+Cada repositorio se lee con la credencial que decide la plataforma, y todo el git del
+servidor pasa por gitd. Necesita core 3.3.0 y trae gitd 0.2.0.
+
+### Changed
+- gitd 0.2.0: lee cada repositorio con la credencial que se le manda, sin probar otras.
+- El token de la cuenta conectada solo se usa para los repositorios privados donde se
+  colabora; los públicos y los propios se leen con su clave.
+- `dooservice-agent git check` pregunta a gitd con las claves del proyecto.
+
+### Removed
+- El git local sin gitd y los repositorios añadidos junto al código.
+
 ## [1.88.0] — 2026-10-09
 
 El servidor entero se actualiza con versión, por anillos y con vuelta atrás por pieza.
