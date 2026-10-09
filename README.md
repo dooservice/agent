@@ -195,7 +195,9 @@ root on. It does not any more.
 
 Releasing, rings, the hourly rollout and its brake, urgent security updates, what each
 server does step by step, and where to look when something goes wrong:
-[docs/actualizaciones.md](docs/actualizaciones.md).
+[docs/actualizaciones.md](docs/actualizaciones.md). The platform's Docker images — revisions,
+building, pinning, their life on a server and `dooservice-agent images`:
+[docs/imagenes.md](docs/imagenes.md).
 
 ## Development
 

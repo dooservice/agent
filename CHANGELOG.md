@@ -2,6 +2,28 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.94.0] — 2026-10-10
+
+Necesita core 3.8.0.
+
+### Added
+- **`dooservice-agent images`** lista las imágenes de la plataforma en el servidor y su estado
+  —fijada, anterior, en uso o sobrante— e **`images clean`** borra lo sobrante sin tocar lo
+  demás. En lugar de `docker prune`, que borra lo que el agente acaba de descargar.
+- **`make rollback PLATFORM=…`** vuelve a las imágenes de una plataforma anterior, en el anillo
+  al que había llegado la actual. Cada plataforma publicada se guarda firmada en
+  `agent/platforms/<plataforma>.json` para eso. El agente no vuelve atrás: se arregla hacia
+  delante.
+- El resumen de cada ejecución que firma una plataforma dice qué trae, imagen por imagen.
+- `docs/imagenes.md`: las revisiones, construir, fijar, el ciclo de vida en el servidor, volver
+  atrás y lo que no hay que hacer.
+
+### Changed
+- **Una release del agente ya no cambia imágenes**: lleva las de la plataforma publicada. Solo
+  `make platform` fija imágenes nuevas, así que un arreglo del agente nunca trae un Odoo nuevo.
+- La firma entiende las revisiones por fecha de `docker-images` (`18.0-20261010`,
+  `18.0-20261010-2`) además de las de fecha y hora.
+
 ## [1.93.0] — 2026-10-09
 
 Necesita core 3.7.0 y trae gitd 0.4.0.

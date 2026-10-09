@@ -20,7 +20,7 @@ algo se tuerce.
 - [Problemas frecuentes](#problemas-frecuentes)
 - [Reglas para no romper a nadie](#reglas-para-no-romper-a-nadie)
 - [La base de datos del agente](#la-base-de-datos-del-agente)
-- [Las imágenes de Docker](#las-imágenes-de-docker)
+- [Las imágenes de Docker](#las-imágenes-de-docker) → [imagenes.md](imagenes.md)
 - [Dónde está cada cosa](#dónde-está-cada-cosa)
 
 ---
@@ -81,16 +81,26 @@ almacenamiento de descargas sigue sin poder hacer que un servidor instale nada q
 firmado.
 
 Las imágenes salen de **`platform.toml`**, en la raíz de este repo. Ahí se escriben por
-etiqueta (`ghcr.io/dooservice/dooservice-odoo:18.0`) y al firmar cada una se convierte en el
-digest que tiene en ese momento. Si una imagen no existe en el registro, la plataforma no se
-firma.
+etiqueta (`ghcr.io/dooservice/dooservice-odoo:18.0`) y al firmar cada una se convierte en la
+revisión (`18.0-20261010`) y el digest que tiene en ese momento. Si una imagen no existe en el
+registro, la plataforma no se firma. Todo sobre las imágenes: [imagenes.md](imagenes.md).
 
 Hay plataforma nueva cuando:
 
-- sale un agente nuevo (`make bump`), o
-- se quieren fijar imágenes nuevas sin cambiar el agente (`make platform`).
+- sale un agente nuevo (`make bump`): **con las mismas imágenes** que la publicada; un
+  arreglo del agente nunca cambia una imagen;
+- se fijan imágenes nuevas sin cambiar el agente (`make platform`): es lo único que cambia
+  imágenes;
+- se vuelve a las imágenes de una plataforma anterior (`make rollback`).
 
 Mover una plataforma de anillo o frenarla **no** crea una plataforma nueva: es la misma.
+
+Cada plataforma publicada se guarda firmada en `agent/platforms/<plataforma>.json`, para poder
+volver a sus imágenes, y el resumen de su ejecución en GitHub dice qué trae, imagen por imagen.
+
+**El ritmo:** una plataforma de imágenes por semana (o cada dos), releases del agente cuando
+hagan falta, urgencias solo por seguridad. Cada plataforma nueva vuelve a empezar por
+`internal`: si se publican varias al día, ninguna madura en los anillos.
 
 ---
 
@@ -240,8 +250,9 @@ Todos desde la carpeta del agente; usan `gh`.
 
 | Comando | Qué hace |
 |---|---|
-| `make bump VERSION=1.89.0` | Publica un agente nuevo: prueba, compila, sube y firma una plataforma nueva en `internal` |
-| `make platform` | Plataforma nueva con el mismo agente y las imágenes actuales de `platform.toml` |
+| `make bump VERSION=1.89.0` | Publica un agente nuevo, con las imágenes de la plataforma publicada: prueba, compila, sube y firma una plataforma nueva en `internal` |
+| `make platform` | Plataforma nueva con el mismo agente y las revisiones actuales de `platform.toml` |
+| `make rollback PLATFORM=2026.10.09.0737` | Vuelve a las imágenes de esa plataforma, en el anillo al que había llegado la actual |
 | `make rollout` | Ejecuta ahora la pasada horaria (avanzar o frenar) |
 | `make promote RING=canary` | Mueve la plataforma a un anillo, sin esperar los plazos; también reanuda una frenada |
 | `make promote RING=all PERCENT=50` | En `all`, solo a una parte de los servidores (siempre los mismos primero) |
@@ -438,44 +449,14 @@ automático apagado. El orquestador tiene que seguir trabajando con él.
 
 ## Las imágenes de Docker
 
-Se construyen en el repo `docker-images` (`odoo/`, `operator/`, `postgres/`, cada uno con su
-`build.sh`). Cada build sube la etiqueta de siempre (`18.0`) y otra fechada que no se mueve
-(`18.0-20261009-0450`, fecha y hora UTC), para que el digest que fijó una plataforma siga
-existiendo.
+Están en su propio documento: [imagenes.md](imagenes.md). Lo esencial:
 
-**Cómo se llaman en un servidor.** La plataforma fija cada imagen por digest, pero en el
-servidor se ven por un nombre legible:
-
-```
-ghcr.io/dooservice/dooservice-odoo:18.0-20261009-0450       4a756bb1238d   2.92GB   U
-ghcr.io/dooservice/dooservice-operator:18.0-20261009-0450   3535a6fa8644   3.63GB
-traefik:v3.7.14                                             575fa15b135    253MB    U
-```
-
-- El nombre lo decide la firma de la plataforma: la etiqueta fechada del build que tiene el
-  mismo digest, o, para una imagen nuestra construida antes de esas etiquetas, su versión y
-  la fecha de la plataforma. Una imagen que no cambia conserva su nombre en las plataformas
-  siguientes. Las de otros (Traefik, PgDog) conservan su versión.
-- El agente la descarga por ese nombre, que el registro no mueve, y comprueba que su digest
-  es el firmado; si no lo es, o el registro no tiene ese nombre, la baja por digest y le pone
-  el nombre. Así sale una sola vez en `docker image ls`: bajada por digest, Docker 29 la
-  listaría además como `repositorio@sha256:…`. Los contenedores se crean con ese nombre, así
-  que `docker ps` también dice qué compilación corre cada entorno.
-- Si alguien borra o renombra una de esas imágenes a mano, el agente lo corrige en su
-  siguiente vuelta, y al crear un contenedor la vuelve a bajar por su digest si falta.
-- Al adoptar una plataforma borra lo que ya sobra: los nombres de hace dos plataformas y las
-  etiquetas con las que se bajaban las imágenes antes de las plataformas
-  (`dooservice-odoo:18.0`, `traefik:latest`…). Lo que un contenedor todavía usa, Docker no lo
-  deja borrar y se queda hasta que nadie lo use. Las de la plataforma anterior se quedan para
-  poder volver atrás; las de otros (`postgres:16`, la de cualquier otra aplicación del
-  servidor) no se tocan nunca. Por eso no hace falta `docker system prune`.
-
-Construir una imagen **no la manda a ningún servidor**. Llega solo con una plataforma nueva:
-
-```bash
-cd docker-images/operator && ./build.sh 18.0   # construir y subir
-cd dooservice-agent && make platform           # fijarla y empezar el rollout
-```
+- Cada build pone a todas sus imágenes una **revisión**, su fecha: `18.0-20261010`. No se
+  mueve nunca.
+- Construir no manda nada a ningún servidor: llegan con `make platform`.
+- En un servidor cada imagen está disponible, adoptada, en uso, anterior o sobrante, y se ve
+  siempre por su revisión. `dooservice-agent images` lo enseña e `images clean` borra lo que
+  sobra. **Nunca `docker prune`.**
 
 ---
 
