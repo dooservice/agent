@@ -2,6 +2,14 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.95.0] — 2026-10-09
+
+Necesita core 3.9.0.
+
+### Added
+- **La consola abre la IA en modo código o funcional**, según lo que se eligió en el panel.
+  En modo funcional el repositorio se monta en solo lectura y la IA solo configura.
+
 ## [1.94.1] — 2026-10-10
 
 ### Fixed
