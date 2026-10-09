@@ -15,6 +15,7 @@ agent's own business, in `daemon.platform`: they need Docker, not root.
 
 from __future__ import annotations
 
+from .busy import BusyReport, IdleWait
 from .paths import UpdaterLimits, UpdaterPaths
 from .policy import UpdateDecision, UpdatePolicy
 from .reports import FailedRelease, HealthReport, UpdateRequest, UpdaterState
@@ -22,8 +23,10 @@ from .run import UpdateRun
 from .updater import Updater
 
 __all__ = [
+    "BusyReport",
     "FailedRelease",
     "HealthReport",
+    "IdleWait",
     "UpdateDecision",
     "UpdatePolicy",
     "UpdateRequest",

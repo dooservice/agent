@@ -10,10 +10,10 @@ from dooservice_transport.errors import ReleaseSignatureError
 from dooservice_transport.releases import ReleaseManifest
 import httpx
 
-from ..errors import UpdateFailedError
+from ..errors import AgentBusyError, UpdateFailedError
 from .paths import UpdaterLimits, UpdaterPaths
 from .policy import UpdateDecision
-from .reports import UpdaterState
+from .reports import UpdateRequest, UpdaterState
 from .updater import Updater
 
 log = logging.getLogger(__name__)
@@ -36,10 +36,23 @@ class UpdateRun:
             if blocked:
                 UpdaterState(version=release.version, blocked_by=blocked).write()
                 return UpdateDecision(install=False, reason=f"postponed until there is room ({blocked})")
-            await updater.install(release)
+            try:
+                await updater.install(release)
+            except AgentBusyError as busy:
+                return self.postponed(release, busy, requested)
         elif updater.current_version == release.version:
             await self.keep_gitd(updater, release)
         return decision
+
+    @staticmethod
+    def postponed(release: ReleaseManifest, busy: AgentBusyError, requested: bool) -> UpdateDecision:
+        """Not now: the agent is in the middle of something. A request from the panel is
+        put back, so the updater tries again as soon as this run ends; otherwise the
+        next round of the timer does."""
+        UpdaterState(version=release.version, blocked_by=f"busy: {', '.join(busy.work)}").write()
+        if requested:
+            UpdateRequest.write()
+        return UpdateDecision(install=False, reason=f"postponed: {busy}")
 
     @staticmethod
     def room_left() -> str:

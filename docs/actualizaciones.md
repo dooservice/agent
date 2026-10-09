@@ -197,12 +197,16 @@ panel) se ocupa de los binarios:
 3. Comprueba que hay al menos 1 GB libre; si no, lo deja para la próxima hora.
 4. **Descarga todo antes de tocar nada**: el agente y gitd, verificando su sha256. Si la red
    se corta aquí, no ha cambiado nada.
-5. Guarda el agente actual, pone el nuevo, reescribe las unidades de systemd y lo reinicia.
-6. Espera hasta 3 minutos a que el agente diga que está sano en la versión nueva. Si no,
+5. **Espera a que el agente esté libre**, hasta 20 minutos. El agente escribe en
+   `/var/lib/dooservice/update/busy.json` lo que está haciendo: trabajos, copias programadas,
+   una ronda de la plataforma. Si sigue ocupado, aplaza sin tocar nada. Lo pedido desde el
+   panel se reintenta en cuanto acaba esa ejecución, y lo de la ventana, a la hora siguiente.
+6. Guarda el agente actual, pone el nuevo, reescribe las unidades de systemd y lo reinicia.
+7. Espera hasta 3 minutos a que el agente diga que está sano en la versión nueva. Si no,
    **vuelve a poner el anterior** y no reintenta esa versión solo.
-7. Instala gitd y comprueba que responde en su socket en menos de un minuto. Si no, **vuelve
+8. Instala gitd y comprueba que responde en su socket en menos de un minuto. Si no, **vuelve
    al gitd anterior**; el agente hace git por su cuenta mientras tanto.
-8. Deja su estado en `/var/lib/dooservice-updater/state.json`.
+9. Deja su estado en `/var/lib/dooservice-updater/state.json`.
 
 **El agente** (cada hora) se ocupa de las imágenes y los contenedores:
 
@@ -394,6 +398,13 @@ curl -s https://get.dooservice.sh/agent/manifest.json | python3 -m json.tool
 reached»); ¿está en su ventana?; ¿`automatic = false`?; ¿volvió atrás antes de esa versión?
 (`update status`); ¿tiene disco? (el panel lo dice en «bloqueada»). «Actualizar ahora» se
 salta la ventana y lo de haber vuelto atrás.
+
+**«La actualización está aplazada: busy».** El agente tenía trabajos en marcha. El panel no
+deja pedir «Actualizar ahora» mientras el servidor tiene trabajos en cola o en marcha, y el
+actualizador espera a que acaben. Si un trabajo se cortó de todos modos (el servidor se
+apagó, el agente se cayó), al volver el agente deshace lo que ese trabajo estaba creando y lo
+informa como fallido. Los trabajos de un agente anterior a 1.96.0 los cierra el orquestador
+con el latido.
 
 **«El rollout se frenó».** El correo de GitHub y el paso «Decide» del workflow dicen por qué y
 qué servidores. Mirar ese servidor en el panel y en `journalctl -u dooservice-agent`. Cuando

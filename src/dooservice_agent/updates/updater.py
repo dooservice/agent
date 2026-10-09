@@ -9,7 +9,8 @@ import time
 
 from dooservice_transport.releases import AgentVersion, ReleaseManifest
 
-from ..errors import UpdateFailedError
+from ..errors import AgentBusyError, UpdateFailedError
+from .busy import IdleWait
 from .downloads import SignedDownloads
 from .gitd import GitdInstall
 from .health import HealthWait
@@ -72,9 +73,13 @@ class Updater:
         Units.run("restart", UpdaterLimits.SERVICE_NAME)
 
     async def install(self, release: ReleaseManifest) -> None:
-        """Everything downloaded first, so a failed download has changed nothing."""
+        """Everything downloaded first, so a failed download has changed nothing, and the
+        restart only once the agent is idle, so it cuts no job off."""
         staged = await self.download(release)
         gitd = await self.gitd.stage(release)
+        busy = await IdleWait.until_idle()
+        if busy:
+            raise AgentBusyError(busy)
         shutil.copy2(UpdaterPaths.INSTALLED_BINARY, UpdaterPaths.PREVIOUS_BINARY)
         started = time.time()
         log.info("Installing %s over %s", release.version, self.current_version)

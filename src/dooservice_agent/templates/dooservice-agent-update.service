@@ -6,11 +6,13 @@ Wants=network-online.target
 [Service]
 Type=oneshot
 # Root, unlike the agent: replacing the binary and restarting the agent are what
-# this is for. It trusts nothing the agent's user wrote beyond the request existing;
-# what it installs comes from the signed release manifest.
+# this is for. It trusts nothing the agent's user wrote beyond the request existing
+# and what the agent says it is busy with, which can only postpone a restart; what
+# it installs comes from the signed release manifest. Long enough to wait for the
+# agent to be idle, download, and hear it healthy again.
 User=root
 ExecStart={exec_start} update run --config {config_path}
-TimeoutStartSec=900
+TimeoutStartSec=2400
 StandardOutput=journal
 StandardError=journal
 SyslogIdentifier=dooservice-agent-update

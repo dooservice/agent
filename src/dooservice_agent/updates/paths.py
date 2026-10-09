@@ -16,6 +16,7 @@ class UpdaterPaths:
     REQUEST_DIR = DEFAULT_DATA_DIR / "update"
     REQUEST_FILE = REQUEST_DIR / "request"
     HEALTH_FILE = REQUEST_DIR / "health.json"
+    BUSY_FILE = REQUEST_DIR / "busy.json"
     UPDATER_DIR = Path("/var/lib/dooservice-updater")
     FAILED_FILE = UPDATER_DIR / "failed"
     STATE_FILE = UPDATER_DIR / "state.json"
@@ -32,3 +33,6 @@ class UpdaterLimits:
     HEALTH_REPORT_MAX_BYTES = 4096
     DOWNLOAD_TIMEOUT_SECONDS = 300
     MIN_FREE_BYTES = 1024**3
+    IDLE_WAIT_SECONDS = 1200
+    IDLE_POLL_SECONDS = 10
+    BUSY_STALE_SECONDS = 180

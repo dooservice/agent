@@ -9,6 +9,7 @@ import pytest
 
 from dooservice_agent.errors import UpdateFailedError
 from dooservice_agent.updates import (
+    BusyReport,
     FailedRelease,
     HealthReport,
     UpdatePolicy,
@@ -29,6 +30,7 @@ def server(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setattr(UpdaterPaths, "REQUEST_DIR", request_dir)
     monkeypatch.setattr(UpdaterPaths, "REQUEST_FILE", request_dir / "request")
     monkeypatch.setattr(UpdaterPaths, "HEALTH_FILE", request_dir / "health.json")
+    monkeypatch.setattr(UpdaterPaths, "BUSY_FILE", request_dir / "busy.json")
     monkeypatch.setattr(UpdaterPaths, "UPDATER_DIR", updater_dir)
     monkeypatch.setattr(UpdaterPaths, "FAILED_FILE", updater_dir / "failed")
     monkeypatch.setattr(UpdaterPaths, "STATE_FILE", updater_dir / "state.json")
@@ -38,6 +40,8 @@ def server(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setattr(UpdaterPaths, "GITD_BINARY", tmp_path / "bin" / "dooservice-gitd")
     monkeypatch.setattr(UpdaterLimits, "HEALTH_TIMEOUT_SECONDS", 0.3)
     monkeypatch.setattr(UpdaterLimits, "HEALTH_POLL_SECONDS", 0.05)
+    monkeypatch.setattr(UpdaterLimits, "IDLE_WAIT_SECONDS", 0.3)
+    monkeypatch.setattr(UpdaterLimits, "IDLE_POLL_SECONDS", 0.05)
     (tmp_path / "bin").mkdir()
     (tmp_path / "bin" / "dooservice-agent").write_bytes(b"old agent")
     return tmp_path
@@ -196,3 +200,37 @@ def test_gitd_is_downloaded_before_the_agent_is_touched(monkeypatch: pytest.Monk
 def test_there_has_to_be_room_to_stage_a_release(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(UpdaterLimits, "MIN_FREE_BYTES", 2**62)
     assert UpdateRun.room_left().startswith("disk:")
+
+
+async def test_a_busy_agent_is_not_restarted_and_a_request_is_kept(monkeypatch: pytest.MonkeyPatch) -> None:
+    subject = updater()
+    monkeypatch.setattr(subject, "download", FakeDownload(b"new agent"))
+    restarts: list[Path] = []
+    monkeypatch.setattr(Updater, "switch_to", staticmethod(restarts.append))
+    async def manifest() -> ReleaseManifest:
+        return signed_for(b"new agent")
+    monkeypatch.setattr(subject.downloads, "manifest", manifest)
+    BusyReport.write(["env.clone"])
+    decision = await UpdateRun(subject).run(requested=True)
+    assert not decision.install
+    assert restarts == []
+    assert UpdaterPaths.INSTALLED_BINARY.read_bytes() == b"old agent"
+    assert UpdateRequest.take()
+
+
+async def test_the_agent_finishing_its_job_lets_the_update_go_on(monkeypatch: pytest.MonkeyPatch) -> None:
+    subject = updater()
+    monkeypatch.setattr(subject, "download", FakeDownload(b"new agent"))
+    monkeypatch.setattr(Updater, "switch_to", staticmethod(lambda binary: (
+        binary.replace(UpdaterPaths.INSTALLED_BINARY), HealthReport.write("1.85.0"),
+    )))
+    BusyReport.write(["env.clone"])
+    asyncio.get_running_loop().call_later(0.1, BusyReport.write, [])
+    await subject.install(signed_for(b"new agent"))
+    assert UpdaterPaths.INSTALLED_BINARY.read_bytes() == b"new agent"
+
+
+def test_a_report_the_agent_stopped_writing_is_not_waited_for(monkeypatch: pytest.MonkeyPatch) -> None:
+    BusyReport.write(["env.clone"])
+    monkeypatch.setattr(UpdaterLimits, "BUSY_STALE_SECONDS", 0)
+    assert BusyReport.read() == []

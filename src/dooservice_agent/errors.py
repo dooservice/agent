@@ -35,6 +35,14 @@ class OrchestratorUrlMissingError(EnrollmentError):
         super().__init__("orchestrator_url is required in agent.toml to enroll")
 
 
+class AgentBusyError(AgentError):
+    """The agent was still running jobs when the wait for it to be idle ran out."""
+
+    def __init__(self, work: list[str]) -> None:
+        self.work = work
+        super().__init__(f"the agent is busy with {', '.join(work)}")
+
+
 class UpdateFailedError(AgentError):
     """An update that was not installed, or was rolled back."""
 

@@ -32,6 +32,7 @@ from ..network import resolve_server_ip
 from ..updates import FailedRelease, HealthReport, UpdateRequest, UpdaterPaths
 from .platform import PlatformWatcher
 from .scheduler import BackupScheduler
+from .work import WorkInProgress
 
 log = logging.getLogger(__name__)
 
@@ -65,12 +66,14 @@ class HeartbeatSender:
         sdk:       DooServiceSDK,
         consoles:  ConsoleManager,
         platform:  PlatformWatcher,
+        work:      WorkInProgress,
     ) -> None:
         self.transport  = transport
         self.interval   = interval
         self.sdk        = sdk
         self.consoles   = consoles
         self.platform   = platform
+        self.work       = work
         self.start_time = time.monotonic()
 
     async def run(self) -> None:
@@ -95,8 +98,10 @@ class HeartbeatSender:
                     update_failed=FailedRelease.read(),
                     gitd=gitd,
                     platform=self.platform.state(gitd),
+                    running_jobs=self.work.jobs(),
                 )
                 self.report_healthy()
+                self.work.report()
             except Exception:
                 log.exception("Failed to send heartbeat")
             await asyncio.sleep(self.interval)
@@ -280,7 +285,10 @@ async def serve(config: AgentConfig, agent_id: str) -> None:
         RetiredCases.remove(config.sdk.data_dir)
         dispatcher = WorkflowDispatcher(sdk, scheduler, consoles)
         platform   = PlatformWatcher(config, agent_id, sdk, consoles)
-        sender     = HeartbeatSender(transport, config.heartbeat_interval, sdk, consoles, platform)
+        work       = WorkInProgress(dispatcher, scheduler, platform)
+        dispatcher.on_change = work.report
+        sender     = HeartbeatSender(transport, config.heartbeat_interval, sdk, consoles, platform, work)
+        await dispatcher.settle_cut_off(transport.report_completed, transport.report_failed)
 
         background_tasks: set[asyncio.Task] = set()
 

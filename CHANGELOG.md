@@ -2,6 +2,27 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.96.0] — 2026-10-09
+
+### Changed
+- **El actualizador no reinicia el agente en mitad de un trabajo.** El agente escribe en
+  `update/busy.json` lo que está haciendo (trabajos, copias programadas, una ronda de la
+  plataforma) cada vez que cambia y con cada latido. El actualizador, con todo ya
+  descargado, espera hasta 20 minutos a que esté libre. Si no lo está, aplaza: la
+  actualización pedida desde el panel se vuelve a intentar en cuanto acaba esa ejecución y la
+  de la ventana, en la siguiente vuelta del temporizador. Un informe con más de 3 minutos se
+  da por un agente parado. `TimeoutStartSec` del servicio del actualizador pasa a 2400 s.
+  Rige desde la actualización siguiente a esta: la que instala 1.96.0 la hace todavía el
+  actualizador anterior.
+- **Al arrancar, el agente resuelve los trabajos que un reinicio dejó cortados** (core
+  3.10.0): deshace lo que creaba una clonación o un aprovisionamiento y los informa como
+  fallidos, en lugar de que sigan «en curso».
+- El latido lleva los ids de los trabajos en marcha (`running_jobs`), con los que el
+  orquestador cierra los que un agente antiguo dejó sin informar.
+- Un aprovisionamiento o una clonación que fallan se deshacen enteros: también el volumen,
+  la carpeta y la copia temporal.
+- Core 3.10.0.
+
 ## [1.95.0] — 2026-10-09
 
 Necesita core 3.9.0.
