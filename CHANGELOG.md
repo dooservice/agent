@@ -2,6 +2,15 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.90.0] — 2026-10-09
+
+Necesita core 3.4.0.
+
+### Removed
+- `extra-addons`: los entornos ya no lo crean ni lo montan, y Odoo solo carga el
+  repositorio del proyecto con sus submódulos. Lo que hubiera en ese directorio se queda en
+  disco y deja de cargarse cuando se reescribe el `odoo.conf` del entorno.
+
 ## [1.89.1] — 2026-10-09
 
 Necesita core 3.3.1.
