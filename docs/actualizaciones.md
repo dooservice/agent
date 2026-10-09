@@ -206,7 +206,8 @@ panel) se ocupa de los binarios:
    contenedor viejo, crea el nuevo, comprueba que responde y, si no, borra el nuevo y vuelve
    a poner el viejo tal cual. Uno a la vez, para que un fallo nunca deje dos piezas tocadas.
 7. Renueva los entornos de Odoo que toquen (ver abajo).
-8. Borra las imágenes de hace dos plataformas; las de la anterior se quedan para poder volver.
+8. Pone a cada imagen su nombre legible y borra las nuestras que nada usa ni fija; las de la
+   plataforma anterior se quedan para poder volver.
 9. Lo cuenta todo en cada latido: plataforma aplicada, estado, pieza que falló, qué lo bloquea,
    entornos con imagen pendiente.
 
@@ -439,7 +440,33 @@ automático apagado. El orquestador tiene que seguir trabajando con él.
 
 Se construyen en el repo `docker-images` (`odoo/`, `operator/`, `postgres/`, cada uno con su
 `build.sh`). Cada build sube la etiqueta de siempre (`18.0`) y otra fechada que no se mueve
-(`18.0-202610090450`), para que el digest que fijó una plataforma siga existiendo.
+(`18.0-20261009-0450`, fecha y hora UTC), para que el digest que fijó una plataforma siga
+existiendo.
+
+**Cómo se llaman en un servidor.** La plataforma fija cada imagen por digest, pero en el
+servidor se ven por un nombre legible:
+
+```
+ghcr.io/dooservice/dooservice-odoo:18.0-20261009-0450       4a756bb1238d   2.92GB   U
+ghcr.io/dooservice/dooservice-operator:18.0-20261009-0450   3535a6fa8644   3.63GB
+traefik:v3.7.14                                             575fa15b135    253MB    U
+```
+
+- El nombre lo decide la firma de la plataforma: la etiqueta fechada del build que tiene el
+  mismo digest, o, para una imagen nuestra construida antes de esas etiquetas, su versión y
+  la fecha de la plataforma. Una imagen que no cambia conserva su nombre en las plataformas
+  siguientes. Las de otros (Traefik, PgDog) conservan su versión.
+- El agente descarga por digest y le pone ese nombre; los contenedores se crean con él, así
+  que `docker ps` también dice qué compilación corre cada entorno. El digest sigue a mano:
+  `docker image ls --digests`.
+- Si alguien borra o renombra una de esas imágenes a mano, el agente lo corrige en su
+  siguiente vuelta, y al crear un contenedor la vuelve a bajar por su digest si falta.
+- Al adoptar una plataforma borra lo que ya sobra: los nombres de hace dos plataformas y las
+  etiquetas con las que se bajaban las imágenes antes de las plataformas
+  (`dooservice-odoo:18.0`, `traefik:latest`…). Lo que un contenedor todavía usa, Docker no lo
+  deja borrar y se queda hasta que nadie lo use. Las de la plataforma anterior se quedan para
+  poder volver atrás; las de otros (`postgres:16`, la de cualquier otra aplicación del
+  servidor) no se tocan nunca. Por eso no hace falta `docker system prune`.
 
 Construir una imagen **no la manda a ningún servidor**. Llega solo con una plataforma nueva:
 

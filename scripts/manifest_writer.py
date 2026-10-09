@@ -92,6 +92,7 @@ class ReleaseManifestWriter:
         return {}
 
     def images(self, previous: ReleaseManifest | None) -> PlatformImages:
-        if self.arguments.platform_images:
-            return PlatformComposition.resolve(Path(self.arguments.platform_images))
-        return previous.images if previous else PlatformImages()
+        if not self.arguments.platform_images:
+            return previous.images if previous else PlatformImages()
+        resolved = PlatformComposition.resolve(Path(self.arguments.platform_images), self.now.strftime("%Y%m%d-%H%M"))
+        return PlatformComposition.keep_names(resolved, previous.images if previous else PlatformImages())

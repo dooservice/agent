@@ -2,6 +2,17 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.89.1] — 2026-10-09
+
+Necesita core 3.3.1.
+
+### Changed
+- Al firmar una plataforma, cada imagen nuestra lleva el nombre con el que la verán los
+  servidores: la etiqueta fechada de su build con el mismo digest (`18.0-20261015-1210`), o
+  su versión y la fecha de la plataforma si no la tiene. Una imagen que no cambia conserva su
+  nombre en las plataformas siguientes.
+- `docs/actualizaciones.md` explica cómo se llaman y se limpian las imágenes en un servidor.
+
 ## [1.89.0] — 2026-10-09
 
 Cada repositorio se lee con la credencial que decide la plataforma, y todo el git del

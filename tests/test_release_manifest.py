@@ -6,7 +6,9 @@ import argparse
 from datetime import UTC, datetime, timedelta
 
 from dooservice_transport.releases import AgentBinary, PinnedImage, PlatformImages, ReleaseManifest, Ring
+import httpx
 from manifest_writer import ReleaseManifestWriter
+from platform_images import PlatformComposition, RegistryDigests
 from release_rings import MINIMUM_HOURS, RingPlan
 
 BINARY = AgentBinary(path="agent/1.87.2/dooservice-agent", sha256="a" * 64)
@@ -71,3 +73,38 @@ def test_a_ring_with_nobody_named_in_it_is_not_waited_for() -> None:
 def test_the_hours_in_a_ring_count_from_when_it_got_there() -> None:
     since = (datetime.now(UTC) - timedelta(hours=MINIMUM_HOURS[Ring.CANARY] + 1)).isoformat()
     assert RingPlan.hours_in(published(ring_since=since)) > MINIMUM_HOURS[Ring.CANARY]
+
+
+def registry(tags: dict[str, str]) -> RegistryDigests:
+    """A registry where each tag has a digest, answering without a token."""
+
+    def answer(request: httpx.Request) -> httpx.Response:
+        if request.url.path.endswith("/tags/list"):
+            return httpx.Response(200, json={"tags": list(tags)})
+        tag = request.url.path.rpartition("/")[2]
+        return httpx.Response(200, headers={"docker-content-digest": tags[tag]})
+
+    return RegistryDigests(httpx.Client(transport=httpx.MockTransport(answer)))
+
+
+def test_an_image_is_pinned_under_the_dated_tag_it_was_built_with() -> None:
+    tags = {"18.0": "sha256:new", "18.0-20261015-1210": "sha256:new", "18.0-20261009-0450": "sha256:old"}
+    image = registry(tags).digest("ghcr.io/dooservice/dooservice-odoo:18.0", "20261020-0900")
+    assert image.tag == "18.0-20261015-1210"
+    assert image.digest == "sha256:new"
+
+
+def test_an_image_built_before_dated_tags_takes_the_platform_date() -> None:
+    image = registry({"18.0": "sha256:new"}).digest("ghcr.io/dooservice/dooservice-odoo:18.0", "20261020-0900")
+    assert image.tag == "18.0-20261020-0900"
+
+
+def test_anybody_elses_image_keeps_its_own_tag() -> None:
+    assert registry({"v3.7.14": "sha256:t"}).digest("traefik:v3.7.14", "20261020-0900").tag == "v3.7.14"
+
+
+def test_the_same_image_keeps_its_name_on_the_next_platform() -> None:
+    named = PinnedImage(repository="ghcr.io/dooservice/dooservice-odoo", tag="18.0-20261009-0450", digest="sha256:a")
+    renamed = PinnedImage(repository="ghcr.io/dooservice/dooservice-odoo", tag="18.0-20261020-0900", digest="sha256:a")
+    kept = PlatformComposition.keep_names(PlatformImages(odoo={"18.0": renamed}), PlatformImages(odoo={"18.0": named}))
+    assert kept.odoo["18.0"].tag == "18.0-20261009-0450"
