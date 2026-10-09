@@ -11,8 +11,9 @@ import shutil
 import sys
 import time
 
+from dooservice_git.gitd import GitdClient
 from dooservice_transport.agent import AgentTransport
-from dooservice_transport.protocol.messages import EnvironmentUsage, JobSubmit
+from dooservice_transport.protocol.messages import EnvironmentUsage, GitdState, JobSubmit
 from dooservice_transport.subjects import agent_inbox_prefix
 import psutil
 
@@ -28,7 +29,7 @@ from dooservice_sdk.sealing import Sealing
 from ..config import AgentConfig
 from ..credentials import refresh_if_needed
 from ..network import resolve_server_ip
-from ..updates import FailedRelease, HealthReport, UpdateRequest
+from ..updates import GITD_BINARY, FailedRelease, HealthReport, UpdateRequest
 from .scheduler import BackupScheduler
 
 log = logging.getLogger(__name__)
@@ -86,6 +87,7 @@ class HeartbeatSender:
                     sealing_key=Sealing(self.sdk.config.data_dir).public(),
                     agent_version=AGENT_VERSION,
                     update_failed=FailedRelease.read(),
+                    gitd=await self.gitd_state(),
                 )
                 self.report_healthy()
             except Exception:
@@ -99,6 +101,14 @@ class HeartbeatSender:
             HealthReport.write(AGENT_VERSION)
         except OSError:
             log.warning("Could not write the health report the updater reads", exc_info=True)
+
+    async def gitd_state(self) -> GitdState:
+        """Whether gitd is in place and answering, for the panel to say so. One that does
+        not answer is not an alarm: this server does its git itself meanwhile."""
+        answer = await GitdClient(self.sdk.config.gitd_socket).info()
+        if answer is None:
+            return GitdState(installed=GITD_BINARY.exists())
+        return GitdState(installed=GITD_BINARY.exists(), version=answer.version, pools_bytes=answer.pools_bytes)
 
     def capabilities(self) -> list[str]:
         """What this agent can do beyond the baseline, judged by the live connection.

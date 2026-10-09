@@ -136,14 +136,57 @@ jobs:
             --file dist/dooservice-agent
             --content-type application/octet-stream
 
-      # The manifest is what servers update from, so it moves only once the binary it
-      # names is in place. A tag reaches the canary servers alone; `make promote`
+      # gitd travels with the agent: the version in GITD_VERSION, taken from gitd's own
+      # release, checked against the checksum published beside it, and put next to the
+      # agent under its own versioned path.
+      - name: Fetch the gitd this release ships
+        id: gitd
+        run: |
+          version="$(tr -d '[:space:]' < GITD_VERSION)"
+          gh release download "${version}" --repo dooservice/gitd --dir dist/gitd \
+            --pattern dooservice-gitd-linux-amd64 --pattern dooservice-gitd-linux-amd64.sha256
+          expected="$(tr -d '[:space:]' < dist/gitd/dooservice-gitd-linux-amd64.sha256)"
+          actual="$(sha256sum dist/gitd/dooservice-gitd-linux-amd64 | cut -d' ' -f1)"
+          [ "${expected}" = "${actual}" ] || { echo "gitd ${version} does not match its checksum"; exit 1; }
+          mv dist/gitd/dooservice-gitd-linux-amd64 dist/gitd/dooservice-gitd
+          echo "${actual}" > dist/gitd/dooservice-gitd.sha256
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          echo "sha256=${actual}" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+
+      - name: Publish gitd
+        uses: cloudflare/wrangler-action@v3
+        with:
+          wranglerVersion: "3.90.0"
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: >-
+            r2 object put ${{ vars.R2_BUCKET }}/gitd/${{ steps.gitd.outputs.version }}/dooservice-gitd
+            --file dist/gitd/dooservice-gitd
+            --content-type application/octet-stream
+
+      - name: Publish the gitd checksum
+        uses: cloudflare/wrangler-action@v3
+        with:
+          wranglerVersion: "3.90.0"
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: >-
+            r2 object put ${{ vars.R2_BUCKET }}/gitd/${{ steps.gitd.outputs.version }}/dooservice-gitd.sha256
+            --file dist/gitd/dooservice-gitd.sha256
+            --content-type text/plain
+
+      # The manifest is what servers update from, so it moves only once the binaries it
+      # names are in place. A tag reaches the canary servers alone; `make promote`
       # takes it further.
       - name: Sign the release manifest
         run: >-
           uv run python scripts/sign_release.py
           --version "${{ steps.tag.outputs.version }}"
           --sha256 "$(cat dist/dooservice-agent.sha256)"
+          --gitd-version "${{ steps.gitd.outputs.version }}"
+          --gitd-sha256 "${{ steps.gitd.outputs.sha256 }}"
           --rollout 0
           --canary "${{ vars.AGENT_CANARY }}"
           --output dist/release

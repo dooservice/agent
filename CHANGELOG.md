@@ -2,6 +2,26 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.87.0] — 2026-10-09
+
+### Added
+- **gitd viaja con el agente.** El release publica la versión de `GITD_VERSION` junto al
+  agente y la firma en el mismo manifiesto; el actualizador la instala cuando su hash
+  cambia y reinicia `dooservice-gitd`. `agent install` escribe su unidad y
+  `/etc/dooservice/gitd.toml` desde el directorio de datos del agente. Si gitd no se
+  instala o no responde, el agente sigue haciendo git por su cuenta.
+- El git de los entornos pasa por gitd cuando responde (core 3.1.0): un pool por
+  repositorio, entornos que ocupan solo su código, forks y Enterprise leídos con el token
+  sin claves, y los clones de antes adoptados la primera vez que se tocan.
+- **Publicar desde la consola** (`dooservice publish`) y desde el panel: ramas nuevas y
+  pull requests en el proyecto y en los submódulos que cambiaron.
+- Las conversaciones de IA de la consola se guardan por persona y entorno, y se retoman.
+- El latido informa si gitd está instalado, qué versión responde y lo que ocupan sus pools.
+- El instalador lanza el actualizador al terminar, para que gitd llegue sin esperar una hora.
+
+### Changed
+- Core 3.1.0.
+
 ## [1.86.0] — 2026-10-08
 
 ### Changed

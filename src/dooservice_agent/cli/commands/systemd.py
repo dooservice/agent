@@ -11,6 +11,7 @@ import cyclopts
 
 from dooservice_models import DEFAULT_DATA_DIR
 
+from ...config import AgentConfig
 from ...updates import REQUEST_DIR, REQUEST_FILE
 from ..errors import ExitCode
 from ..output import output
@@ -26,6 +27,8 @@ DEFAULT_CONFIG = DEFAULT_DATA_DIR / "agent.toml"
 UPDATER_NAME   = f"{SERVICE_NAME}-update"
 UPDATER_UNITS  = (f"{UPDATER_NAME}.service", f"{UPDATER_NAME}.timer", f"{UPDATER_NAME}.path")
 SYSTEMD_DIR    = Path("/etc/systemd/system")
+GITD_NAME      = "dooservice-gitd"
+GITD_CONFIG    = Path("/etc/dooservice/gitd.toml")
 
 
 @app.command
@@ -62,12 +65,35 @@ def install(*, config: Path = DEFAULT_CONFIG) -> None:
         shutil.chown(REQUEST_DIR, user=SERVICE_USER, group=SERVICE_USER)
     except LookupError:
         output.warn(f"No '{SERVICE_USER}' user here; the panel's update requests will not reach the updater.")
+    install_gitd(config)
 
     subprocess.run(["systemctl", "daemon-reload"], check=True)
     subprocess.run(["systemctl", "enable", "--now", f"{UPDATER_NAME}.timer", f"{UPDATER_NAME}.path"], check=True)
     output.success(f"Service '{SERVICE_NAME}' installed at {UNIT_PATH}, with its hourly updater.")
     output.info("  Run 'dooservice-agent agent enable' to start on boot.")
     output.info("  Run 'dooservice-agent agent start' to start now.")
+
+
+def install_gitd(config: Path) -> None:
+    """gitd's unit and configuration, rooted where this agent keeps its projects.
+
+    The binary is the updater's to install, from the signed manifest; until it is there
+    the unit is written and left alone. Its directories are created here, owned by the
+    agent's user, because the service may write nowhere else and cannot create them.
+    """
+    data_dir = AgentConfig.load(config).sdk.data_dir if config.exists() else DEFAULT_DATA_DIR
+    GITD_CONFIG.parent.mkdir(parents=True, exist_ok=True)
+    GITD_CONFIG.write_text(
+        f'state = "{data_dir / "gitd"}"\nroots = ["{data_dir / "projects"}"]\n'
+    )
+    for directory in (data_dir / "gitd", data_dir / "projects"):
+        directory.mkdir(parents=True, exist_ok=True)
+        try:
+            shutil.chown(directory, user=SERVICE_USER, group=SERVICE_USER)
+        except LookupError:
+            output.warn(f"No '{SERVICE_USER}' user here; gitd will not be able to write in {directory}.")
+    unit = (TEMPLATES_DIR / f"{GITD_NAME}.service").read_text().format(gitd_config=GITD_CONFIG, data_dir=data_dir)
+    (SYSTEMD_DIR / f"{GITD_NAME}.service").write_text(unit)
 
 
 @app.command

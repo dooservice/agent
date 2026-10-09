@@ -448,6 +448,10 @@ install_service() {
     "${INSTALL_DIR}/${BINARY_NAME}" agent install --config "${CONFIG_PATH}"
     systemctl enable "${BINARY_NAME}" >/dev/null 2>&1
     success "Installed and enabled at boot"
+    # gitd travels with the agent in the signed manifest, and the updater is what puts
+    # it in place. Run once now rather than in an hour; without it the agent does its
+    # git itself, so a failure here is not one.
+    systemctl start --no-block "${BINARY_NAME}-update.service" >/dev/null 2>&1 || true
 }
 
 bootstrap_infrastructure() {
