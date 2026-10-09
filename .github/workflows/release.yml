@@ -205,9 +205,10 @@ jobs:
             --content-type text/plain
 
       # The manifest is what servers update from, so it moves only once the binaries it
-      # names are in place. A release is a new platform — this agent and the images of
-      # platform.toml, by digest — and starts in the internal ring; the hourly rollout
-      # takes it further while the servers it reached stay well.
+      # names are in place. A release is a new platform with this agent and the images the
+      # published platform already pins: an agent release never changes an image, only
+      # `make platform` does. It starts in the internal ring; the hourly rollout takes it
+      # further while the servers it reached stay well.
       - name: Sign the release manifest
         run: >-
           uv run python scripts/sign_release.py
@@ -215,7 +216,6 @@ jobs:
           --sha256 "$(cat dist/dooservice-agent.sha256)"
           --gitd-version "${{ steps.gitd.outputs.version }}"
           --gitd-sha256 "${{ steps.gitd.outputs.sha256 }}"
-          --platform-images platform.toml
           --internal "${{ vars.AGENT_INTERNAL }}"
           --canary "${{ vars.AGENT_CANARY }}"
           --output dist/release

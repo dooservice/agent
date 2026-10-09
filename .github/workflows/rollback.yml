@@ -1,0 +1,73 @@
+name: Rollback
+
+# Back to the images of an earlier platform, when the published one brought a bad image.
+# The agent stays as it is — servers never go back to an older agent, an agent is fixed
+# forward — and the platform keeps the ring it had reached, so every server that took the
+# bad images takes the earlier ones within the hour. They still have them on disk.
+#
+#   make rollback PLATFORM=2026.10.09.0737
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: "The earlier platform whose images to go back to"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: manifest
+  cancel-in-progress: false
+
+jobs:
+  rollback:
+    name: Re-sign with the earlier images
+    runs-on: ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Authenticate git for private core repo
+        run: |
+          git config --global url."https://x-access-token:${{ secrets.GH_PAT }}@github.com/".insteadOf "https://github.com/"
+
+      - uses: astral-sh/setup-uv@v4
+        with:
+          version: "latest"
+
+      - name: Install Python 3.13
+        run: uv python install 3.13
+
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      - name: Take the earlier images, checked against their signature
+        run: |
+          base="https://get.dooservice.sh/agent/platforms/${PLATFORM}.json"
+          curl -fsSL "${base}" -o earlier.json
+          curl -fsSL "${base}.sig" -o earlier.json.sig
+          uv run python -c "
+          import msgspec, sys
+          from dooservice_transport.releases import ReleaseSignature
+          earlier = ReleaseSignature.verify(open('earlier.json', 'rb').read(), open('earlier.json.sig').read())
+          open('images.json', 'wb').write(msgspec.json.encode(earlier.images))
+          "
+          echo "ring=$(curl -fsSL https://get.dooservice.sh/agent/manifest.json | jq -r .ring)" >> "$GITHUB_ENV"
+        env:
+          PLATFORM: ${{ inputs.platform }}
+
+      - name: Sign the manifest
+        run: >-
+          uv run python scripts/sign_release.py --images-from images.json --ring "${ring}"
+          --internal "${{ vars.AGENT_INTERNAL }}" --canary "${{ vars.AGENT_CANARY }}"
+          --output dist/release
+        env:
+          AGENT_SIGNING_KEY: ${{ secrets.AGENT_SIGNING_KEY }}
+
+      - uses: ./.github/actions/publish-manifest
+        with:
+          directory: dist/release
+          bucket: ${{ vars.R2_BUCKET }}
+          api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

@@ -1,4 +1,4 @@
-.PHONY: help promote halt platform rollout install clean test test-fast lint lint-fix format format-check \
+.PHONY: help promote halt platform rollout rollback install clean test test-fast lint lint-fix format format-check \
         typecheck check ci agent-build bump bump-patch bump-minor bump-major
 
 .DEFAULT_GOAL := help
@@ -121,6 +121,11 @@ halt: ## Stop the platform where it is: make halt
 platform: ## A new platform with the same agent and the images of platform.toml: make platform
 	gh workflow run platform.yml --repo dooservice/agent
 	@echo "$(GREEN)✓ Pinning the images of platform.toml — it starts in the internal ring$(NC)"
+
+rollback: ## Back to the images of an earlier platform: make rollback PLATFORM=2026.10.09.0737
+	@[ "$(PLATFORM)" != "" ] || { echo "$(RED)Set PLATFORM: make rollback PLATFORM=2026.10.09.0737$(NC)"; exit 1; }
+	gh workflow run rollback.yml --repo dooservice/agent -f platform=$(PLATFORM)
+	@echo "$(YELLOW)✓ Going back to the images of $(PLATFORM) — servers take them within the hour$(NC)"
 
 rollout: ## Run the hourly rollout now: make rollout
 	gh workflow run rollout.yml --repo dooservice/agent

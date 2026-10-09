@@ -16,6 +16,37 @@ inputs:
 runs:
   using: composite
   steps:
+    # Every platform is kept under its own name too, signed, so a later one can go back to
+    # its images (`make rollback PLATFORM=…`), and the run's summary says what it brings.
+    - name: Name the platform
+      id: platform
+      shell: bash
+      run: |
+        echo "platform=$(jq -r .platform '${{ inputs.directory }}/manifest.json')" >> "$GITHUB_OUTPUT"
+        [ -f '${{ inputs.directory }}/notes.md' ] && cat '${{ inputs.directory }}/notes.md' >> "$GITHUB_STEP_SUMMARY" || true
+
+    - name: Keep the platform
+      uses: cloudflare/wrangler-action@v3
+      with:
+        wranglerVersion: "3.90.0"
+        apiToken: ${{ inputs.api-token }}
+        accountId: ${{ inputs.account-id }}
+        command: >-
+          r2 object put ${{ inputs.bucket }}/agent/platforms/${{ steps.platform.outputs.platform }}.json
+          --file ${{ inputs.directory }}/manifest.json
+          --content-type application/json
+
+    - name: Keep its signature
+      uses: cloudflare/wrangler-action@v3
+      with:
+        wranglerVersion: "3.90.0"
+        apiToken: ${{ inputs.api-token }}
+        accountId: ${{ inputs.account-id }}
+        command: >-
+          r2 object put ${{ inputs.bucket }}/agent/platforms/${{ steps.platform.outputs.platform }}.json.sig
+          --file ${{ inputs.directory }}/manifest.json.sig
+          --content-type text/plain
+
     - name: Publish the signature
       uses: cloudflare/wrangler-action@v3
       with:

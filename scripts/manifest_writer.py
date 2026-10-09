@@ -7,23 +7,17 @@ from datetime import UTC, datetime
 from pathlib import Path
 import sys
 
-from dooservice_transport.errors import ReleaseSignatureError
 from dooservice_transport.releases import (
-    MANIFEST_PATH,
     PLATFORM,
-    SIGNATURE_PATH,
     AgentBinary,
     AgentVersion,
     PlatformImages,
     ReleaseManifest,
-    ReleaseSignature,
     Ring,
 )
-import httpx
+import msgspec
 from platform_images import PlatformComposition
 from release_rings import RingPlan
-
-RELEASES_URL = "https://get.dooservice.sh"
 
 
 class ReleaseManifestWriter:
@@ -31,25 +25,13 @@ class ReleaseManifestWriter:
         self.arguments = arguments
         self.now = datetime.now(UTC)
 
-    @staticmethod
-    def current() -> ReleaseManifest | None:
-        """The manifest being replaced, if there is a trusted one."""
-        try:
-            document = httpx.get(f"{RELEASES_URL}/{MANIFEST_PATH}", timeout=30)
-            signature = httpx.get(f"{RELEASES_URL}/{SIGNATURE_PATH}", timeout=30)
-            document.raise_for_status()
-            signature.raise_for_status()
-            return ReleaseSignature.verify(document.content, signature.text)
-        except (httpx.HTTPError, ReleaseSignatureError):
-            return None
-
     def build(self, previous: ReleaseManifest | None) -> ReleaseManifest:
         arguments = self.arguments
         version = arguments.version or (previous.version if previous else "")
         if not version:
             sys.exit("there is no published release to carry over; give --version and --sha256")
         new_agent = previous is None or version != previous.version
-        new_images = bool(arguments.platform_images)
+        new_images = bool(arguments.platform_images or arguments.images_from)
         new_platform = new_agent or new_images
         min_version = arguments.min_version if arguments.min_version is not None else (
             previous.min_version if previous else ""
@@ -92,7 +74,11 @@ class ReleaseManifestWriter:
         return {}
 
     def images(self, previous: ReleaseManifest | None) -> PlatformImages:
+        """The published images, carried over — an agent release never changes them; the
+        images of `platform.toml` resolved now; or those of a platform being gone back to."""
+        if self.arguments.images_from:
+            return msgspec.json.decode(Path(self.arguments.images_from).read_bytes(), type=PlatformImages)
         if not self.arguments.platform_images:
             return previous.images if previous else PlatformImages()
-        resolved = PlatformComposition.resolve(Path(self.arguments.platform_images), self.now.strftime("%Y%m%d-%H%M"))
+        resolved = PlatformComposition.resolve(Path(self.arguments.platform_images), self.now.strftime("%Y%m%d"))
         return PlatformComposition.keep_names(resolved, previous.images if previous else PlatformImages())

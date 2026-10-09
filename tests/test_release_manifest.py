@@ -4,11 +4,14 @@ from __future__ import annotations
 
 import argparse
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
 from dooservice_transport.releases import AgentBinary, PinnedImage, PlatformImages, ReleaseManifest, Ring
 import httpx
 from manifest_writer import ReleaseManifestWriter
+import msgspec
 from platform_images import PlatformComposition, RegistryDigests
+from published import PublishedManifest
 from release_rings import MINIMUM_HOURS, RingPlan
 
 BINARY = AgentBinary(path="agent/1.87.2/dooservice-agent", sha256="a" * 64)
@@ -25,7 +28,8 @@ def published(**fields: object) -> ReleaseManifest:
 
 def given(**fields: object) -> argparse.Namespace:
     defaults: dict[str, object] = {
-        "version": "", "sha256": "", "gitd_version": "", "gitd_sha256": "", "platform_images": "", "ring": "",
+        "version": "", "sha256": "", "gitd_version": "", "gitd_sha256": "", "platform_images": "", "images_from": "",
+        "ring": "",
         "rollout": 100, "urgent": False, "min_version": None, "internal": "lab-1", "canary": "agent-1,agent-2",
         "halt": False, "output": "dist",
     }
@@ -108,3 +112,34 @@ def test_the_same_image_keeps_its_name_on_the_next_platform() -> None:
     renamed = PinnedImage(repository="ghcr.io/dooservice/dooservice-odoo", tag="18.0-20261020-0900", digest="sha256:a")
     kept = PlatformComposition.keep_names(PlatformImages(odoo={"18.0": renamed}), PlatformImages(odoo={"18.0": named}))
     assert kept.odoo["18.0"].tag == "18.0-20261009-0450"
+
+
+def test_an_agent_release_keeps_the_published_images() -> None:
+    manifest = ReleaseManifestWriter(given(version="1.94.0", sha256="c" * 64)).build(published())
+    assert manifest.platform != "2026.10.01.0300"
+    assert manifest.images == IMAGES
+
+
+def test_going_back_takes_the_images_of_an_earlier_platform(tmp_path: Path) -> None:
+    earlier = PlatformImages(odoo={"18.0": PinnedImage(repository="odoo", tag="18.0-20261002", digest="sha256:e")})
+    images_file = tmp_path / "images.json"
+    images_file.write_bytes(msgspec.json.encode(earlier))
+    manifest = ReleaseManifestWriter(given(images_from=str(images_file), ring="canary")).build(published())
+    assert manifest.images == earlier
+    assert manifest.version == "1.87.2"
+    assert manifest.ring is Ring.CANARY
+
+
+def test_a_revision_is_told_by_its_date() -> None:
+    for tag in ("18.0-20261010", "16-20261010-2", "18.0-20261009-0718"):
+        assert PlatformComposition.dated(tag)
+    for tag in ("18.0", "v3.7.14", "v0.1.34", "16"):
+        assert not PlatformComposition.dated(tag)
+
+
+def test_the_notes_say_what_changed_and_what_did_not() -> None:
+    newer = PinnedImage(repository="odoo", tag="18.0-20261010", digest="sha256:n")
+    notes = PublishedManifest.notes(published(), published(images=PlatformImages(odoo={"18.0": newer})))
+    assert "`18.0` → **`18.0-20261010`**" in notes
+    assert "unchanged" not in notes
+    assert "unchanged" in PublishedManifest.notes(published(), published())

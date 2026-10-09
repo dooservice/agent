@@ -1,9 +1,6 @@
-"""The images of `platform.toml`, each tag resolved to the digest it has right now.
-
-Asked of the registry the way Docker asks it: anonymously, with the token the registry's
-own challenge names. A tag that is not there stops the platform from being signed, which
-is the point — a server should never be told to run an image nobody can pull.
-"""
+"""The images of `platform.toml`, each tag resolved to the digest it has right now, asked of
+the registry anonymously the way Docker asks it. A tag that is not there stops the platform
+from being signed: a server should never be told to run an image nobody can pull."""
 
 from __future__ import annotations
 
@@ -41,7 +38,7 @@ class RegistryDigests:
         return first, rest, tag
 
     def get(self, url: str, method: str = "HEAD") -> httpx.Response:
-        """A request to the registry, with the anonymous token its challenge names when it asks."""
+        """A request to the registry, with the token its challenge names when it asks for one."""
         answer = self.client.request(method, url, headers={"Accept": MANIFEST_TYPES})
         if answer.status_code != httpx.codes.UNAUTHORIZED:
             return answer
@@ -51,11 +48,9 @@ class RegistryDigests:
         return self.client.request(method, url, headers={"Accept": MANIFEST_TYPES, "Authorization": f"Bearer {token}"})
 
     def digest(self, label: str, stamp: str) -> PinnedImage:
-        """The image under `label` now, with the tag servers will call it by.
-
-        Ours by the dated tag it was built with, `18.0-20261015-1210`, or when it has none,
-        its tag and the platform's date. Anybody else's by its own tag, `v3.7.14`.
-        """
+        """The image under `label` now, with the tag servers will call it by: ours by the
+        revision it was built with, `18.0-20261010`, or its tag and the platform's date when
+        it has none; anybody else's by its own tag, `v3.7.14`."""
         registry, repository, tag = self.split(label)
         answer = self.get(f"https://{registry}/v2/{repository}/manifests/{tag}")
         if answer.status_code != httpx.codes.OK or "docker-content-digest" not in answer.headers:
@@ -67,10 +62,11 @@ class RegistryDigests:
         return PinnedImage(repository=published, tag=tag, digest=digest)
 
     def dated_tag(self, registry: str, repository: str, tag: str, digest: str) -> str:
-        """The newest `<tag>-yyyymmdd-hhmm` with this digest, or nothing when none has it."""
+        """The newest revision of `tag` with this digest, or nothing when none has it."""
         listed = self.get(f"https://{registry}/v2/{repository}/tags/list?n=1000", method="GET")
         tags = (listed.json().get("tags") or []) if listed.status_code == httpx.codes.OK else []
-        for name in sorted((name for name in tags if name.startswith(f"{tag}-")), reverse=True)[:DATED_TAGS_TRIED]:
+        revisions = (name for name in tags if name.startswith(f"{tag}-") and PlatformComposition.dated(name))
+        for name in sorted(revisions, reverse=True)[:DATED_TAGS_TRIED]:
             answer = self.get(f"https://{registry}/v2/{repository}/manifests/{name}")
             if answer.headers.get("docker-content-digest") == digest:
                 return name
@@ -78,6 +74,11 @@ class RegistryDigests:
 
 
 class PlatformComposition:
+    @staticmethod
+    def dated(tag: str) -> bool:
+        """Whether a tag names a revision: `18.0-20261010`, `16-20261010-2`, `18.0-20261009-0718`."""
+        return any(len(part) == 8 and part.isdigit() for part in tag.split("-")[1:])
+
     @staticmethod
     def resolve(path: Path, stamp: str) -> PlatformImages:
         listed = tomllib.loads(path.read_text())
@@ -90,11 +91,10 @@ class PlatformComposition:
 
     @staticmethod
     def keep_names(resolved: PlatformImages, published: PlatformImages) -> PlatformImages:
-        """An image the published platform already names by a date keeps that name, so the
-        same bytes are not renamed on every server each time a platform is signed."""
+        """An image the published platform names by a revision keeps that name everywhere."""
         for section in ("infrastructure", "odoo", "operator"):
             before, pinned = getattr(published, section), getattr(resolved, section)
             for key, image in pinned.items():
-                if key in before and before[key].digest == image.digest and before[key].tag.count("-") >= 2:
+                if key in before and before[key].digest == image.digest and PlatformComposition.dated(before[key].tag):
                     pinned[key] = before[key]
         return resolved

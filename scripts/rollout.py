@@ -19,7 +19,7 @@ import sys
 
 from dooservice_transport.releases import Ring
 import httpx
-from manifest_writer import ReleaseManifestWriter
+from published import PublishedManifest
 from release_rings import MINIMUM_HOURS, RingPlan
 from sign_release import sign
 
@@ -55,7 +55,7 @@ class RolloutHealth:
 
 
 def advance(arguments: argparse.Namespace) -> None:
-    current = ReleaseManifestWriter.current()
+    current = PublishedManifest.read()
     if current is None or current.halted or (current.ring == Ring.ALL and current.rollout_percent >= 100):
         print("Nothing to do: no platform, halted, or everywhere already")
         return
@@ -78,9 +78,9 @@ def advance(arguments: argparse.Namespace) -> None:
 
 def signing(arguments: argparse.Namespace, ring: str = "", halt: bool = False) -> argparse.Namespace:
     return argparse.Namespace(
-        version="", sha256="", gitd_version="", gitd_sha256="", platform_images="", ring=str(ring), rollout=100,
-        urgent=False, min_version=None, internal=arguments.internal, canary=arguments.canary, halt=halt,
-        output=arguments.output,
+        version="", sha256="", gitd_version="", gitd_sha256="", platform_images="", images_from="",
+        ring=str(ring), rollout=100, urgent=False, min_version=None, internal=arguments.internal,
+        canary=arguments.canary, halt=halt, output=arguments.output,
     )
 
 
