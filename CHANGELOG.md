@@ -2,6 +2,15 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.87.1] — 2026-10-09
+
+### Fixed
+- **gitd quedaba instalado sin su servicio** en un servidor cuyo agente llegó a 1.87.0 sin
+  pasar por `agent install` (con `update.sh`, por ejemplo): el binario estaba, la unidad
+  de systemd no, y el actualizador decía que gitd estaba instalado. Ahora escribe las
+  unidades antes de activarlo, y si `agent install` o `systemctl` fallan, el log dice lo
+  que contestaron en lugar de darlo por hecho.
+
 ## [1.87.0] — 2026-10-09
 
 ### Added

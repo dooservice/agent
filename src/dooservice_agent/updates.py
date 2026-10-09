@@ -229,8 +229,14 @@ class Updater:
         except (httpx.HTTPError, OSError, UpdateFailedError) as failed:
             log.error("gitd was not installed, the agent does its git itself meanwhile: %s", failed)
             return
-        subprocess.run(["systemctl", "enable", GITD_SERVICE], capture_output=True, timeout=120, check=False)
-        subprocess.run(["systemctl", "restart", GITD_SERVICE], capture_output=True, timeout=120, check=False)
+        rewrite_units()
+        for action in ("enable", "restart"):
+            done = subprocess.run(
+                ["systemctl", action, GITD_SERVICE], capture_output=True, text=True, timeout=120, check=False
+            )
+            if done.returncode != 0:
+                log.error("systemctl %s %s failed: %s", action, GITD_SERVICE, done.stderr.strip())
+                return
         log.info("gitd of %s installed", release.version)
 
     @staticmethod
@@ -247,7 +253,7 @@ class Updater:
     def switch_to(binary: Path) -> None:
         """Put `binary` in place in one move, rewrite the units it brings, and restart the agent."""
         os.replace(binary, INSTALLED_BINARY)
-        subprocess.run([str(INSTALLED_BINARY), "agent", "install"], capture_output=True, timeout=120, check=False)
+        rewrite_units()
         subprocess.run(["systemctl", "restart", SERVICE_NAME], capture_output=True, timeout=120, check=False)
 
     @staticmethod
@@ -291,6 +297,20 @@ class Updater:
         elif self.current_version == release.version:
             await self.ensure_gitd(release)
         return decision
+
+
+def rewrite_units() -> None:
+    """The units the installed agent brings, gitd's among them, written again.
+
+    Done before gitd is enabled too, and not only when the agent changes: a server whose
+    agent arrived by another path has the binary and not the unit to start it with. When
+    it fails, what it said is logged rather than lost.
+    """
+    done = subprocess.run(
+        [str(INSTALLED_BINARY), "agent", "install"], capture_output=True, text=True, timeout=120, check=False
+    )
+    if done.returncode != 0:
+        log.error("agent install failed: %s", (done.stderr or done.stdout).strip())
 
 
 def sha256_of(path: Path) -> str:
