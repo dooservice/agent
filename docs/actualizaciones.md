@@ -456,9 +456,11 @@ traefik:v3.7.14                                             575fa15b135    253MB
   mismo digest, o, para una imagen nuestra construida antes de esas etiquetas, su versión y
   la fecha de la plataforma. Una imagen que no cambia conserva su nombre en las plataformas
   siguientes. Las de otros (Traefik, PgDog) conservan su versión.
-- El agente descarga por digest y le pone ese nombre; los contenedores se crean con él, así
-  que `docker ps` también dice qué compilación corre cada entorno. El digest sigue a mano:
-  `docker image ls --digests`.
+- El agente la descarga por ese nombre, que el registro no mueve, y comprueba que su digest
+  es el firmado; si no lo es, o el registro no tiene ese nombre, la baja por digest y le pone
+  el nombre. Así sale una sola vez en `docker image ls`: bajada por digest, Docker 29 la
+  listaría además como `repositorio@sha256:…`. Los contenedores se crean con ese nombre, así
+  que `docker ps` también dice qué compilación corre cada entorno.
 - Si alguien borra o renombra una de esas imágenes a mano, el agente lo corrige en su
   siguiente vuelta, y al crear un contenedor la vuelve a bajar por su digest si falta.
 - Al adoptar una plataforma borra lo que ya sobra: los nombres de hace dos plataformas y las

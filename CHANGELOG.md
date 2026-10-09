@@ -6,6 +6,11 @@ All notable changes to `dooservice-agent` are documented here.
 
 Necesita core 3.4.0.
 
+### Fixed
+- Las imágenes de la plataforma se bajan por su nombre con fecha y se comprueba su digest,
+  así que en el servidor salen una sola vez y no también como `repositorio@sha256:…`. Las que
+  una versión anterior ya bajó por digest siguen saliendo duplicadas hasta que se borran.
+
 ### Removed
 - `extra-addons`: los entornos ya no lo crean ni lo montan, y Odoo solo carga el
   repositorio del proyecto con sus submódulos. Lo que hubiera en ese directorio se queda en
