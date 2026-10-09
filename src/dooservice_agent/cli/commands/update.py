@@ -16,12 +16,19 @@ from ...updates import FailedRelease, HealthReport, Updater, UpdateRequest
 from ..errors import ExitCode
 from ..output import output
 
+log = logging.getLogger(__name__)
+
 app = cyclopts.App(name="update", help="Check for and install new agent releases")
 
 
 @app.command
 def run(*, config: Path | None = None, now: bool = False) -> None:
     """Check the signed release and install it if this server is due. Run by the update timer as root.
+
+    What it says at the end goes through `logging`, already loaded, and not through the
+    console: by then this process may have replaced its own executable, and a PyInstaller
+    binary reads the modules it has not imported yet from that file — the new one, at the
+    old offsets — so importing anything new fails with a zlib error after a good install.
 
     Args:
         config: Path to the agent.toml config file.
@@ -39,9 +46,9 @@ def run(*, config: Path | None = None, now: bool = False) -> None:
     try:
         decision = asyncio.run(updater.run(requested))
     except UpdateFailedError as failure:
-        output.error(str(failure))
+        log.error("%s", failure)
         sys.exit(ExitCode.GENERAL_ERROR)
-    output.info(decision.reason)
+    log.info("%s", decision.reason)
 
 
 @app.command

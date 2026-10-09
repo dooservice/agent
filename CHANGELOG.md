@@ -2,6 +2,16 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.87.2] — 2026-10-09
+
+### Fixed
+- **Una actualización buena terminaba con un error de zlib.** El actualizador escribía su
+  último mensaje con la consola de `rich`, que carga un módulo nuevo; para entonces el
+  proceso ya había sustituido su propio ejecutable, y PyInstaller lee los módulos que
+  faltan de ese archivo, que ya es el nuevo. La instalación estaba hecha; solo fallaba el
+  mensaje. Ahora sale por `logging`, ya cargado. Se nota a partir de la actualización que
+  haga esta versión.
+
 ## [1.87.1] — 2026-10-09
 
 ### Fixed
