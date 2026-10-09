@@ -1,0 +1,67 @@
+name: Rollout
+
+# Every hour, the published platform one ring further — internal, canary, early, all —
+# once it has spent its hours in the ring and the orchestrator says the servers it reached
+# are well. When they are not, it is halted where it is and this run fails, which is what
+# mails somebody; it goes on only by `make promote`.
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: manifest
+  cancel-in-progress: false
+
+jobs:
+  rollout:
+    name: Advance or halt
+    runs-on: ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Authenticate git for private core repo
+        run: |
+          git config --global url."https://x-access-token:${{ secrets.GH_PAT }}@github.com/".insteadOf "https://github.com/"
+
+      - uses: astral-sh/setup-uv@v4
+        with:
+          version: "latest"
+
+      - name: Install Python 3.13
+        run: uv python install 3.13
+
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      - name: Decide
+        id: decide
+        run: |
+          set +e
+          uv run python scripts/rollout.py --internal "${{ vars.AGENT_INTERNAL }}" \
+            --canary "${{ vars.AGENT_CANARY }}" --output dist/release
+          status=$?
+          echo "halted=$([ ${status} -ne 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          echo "signed=$([ -f dist/release/manifest.json ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+        env:
+          AGENT_SIGNING_KEY: ${{ secrets.AGENT_SIGNING_KEY }}
+          ORCHESTRATOR_URL: ${{ vars.ORCHESTRATOR_URL }}
+          ROLLOUT_TOKEN: ${{ secrets.ROLLOUT_TOKEN }}
+
+      - if: steps.decide.outputs.signed == 'true'
+        uses: ./.github/actions/publish-manifest
+        with:
+          directory: dist/release
+          bucket: ${{ vars.R2_BUCKET }}
+          api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Say it was halted
+        if: steps.decide.outputs.halted == 'true'
+        run: |
+          echo "The platform was halted; see the Decide step for why. Resume with make promote RING=<ring>."
+          exit 1

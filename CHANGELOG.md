@@ -2,6 +2,34 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.88.0] — 2026-10-09
+
+El servidor entero se actualiza con versión, por anillos y con vuelta atrás por pieza.
+Necesita core 3.2.0.
+
+### Added
+- **Actualizador por pasos**: comprueba que hay espacio, descarga el agente y gitd antes de
+  tocar nada, instala el agente, espera a que reporte sano, instala gitd y comprueba que
+  responde en su socket; si no, vuelve al gitd anterior. Deja su estado en
+  `/var/lib/dooservice-updater/state.json`.
+- **Plataforma**: cada hora el agente lee el manifiesto firmado y lleva las imágenes y los
+  contenedores compartidos a lo que fija, sin cortar nada fuera de la ventana salvo que la
+  plataforma sea urgente. El latido dice dónde está.
+- **Anillos**: `internal` y `canary` por nombre (`AGENT_INTERNAL`, `AGENT_CANARY`), `early`
+  para los servidores cuyo dueño lo pidió, `all` para el resto. `make platform` firma una
+  plataforma nueva con las imágenes de `platform.toml`; `make promote RING=…` y `make halt`
+  la mueven o la paran; el workflow horario `rollout` la lleva al siguiente anillo cuando ha
+  pasado su tiempo y el orquestador dice que los servidores alcanzados están bien, y la
+  para si no.
+- **Prueba de actualización en el CI**: antes de publicar nada, el agente que corren hoy
+  los servidores se instala en el runner y se actualiza a la versión nueva con su propio
+  actualizador; falla si falta una unidad, si gitd no responde o si el agente no reporta.
+- Migraciones de la base del agente al arrancar (core 3.2.0).
+
+### Changed
+- `make promote` ya no lleva `VERSION` ni `PERCENT` por defecto: mueve la plataforma
+  publicada a un anillo (`RING=`), con `PERCENT` solo para `all`.
+
 ## [1.87.2] — 2026-10-09
 
 ### Fixed

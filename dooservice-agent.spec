@@ -3,6 +3,8 @@
 from importlib.util import find_spec
 from pathlib import Path
 
+from PyInstaller.utils.hooks import collect_submodules
+
 # The bridge's payload runs inside the environment's Odoo image, never in this process, so
 # it travels as data rather than as code: Docker mounts these files from the host. Left out
 # of the bundle, the mount points at a directory that does not exist on a customer's
@@ -23,7 +25,14 @@ a = Analysis(
             'dooservice_sdk/bridge/runtime',
         ),
     ],
-    hiddenimports=[
+    # Tortoise finds the agent's migrations by listing their package at run time, which
+    # the analysis cannot see; the updater and the platform packages are listed whole so a
+    # module added to them is never left out of the binary.
+    hiddenimports=collect_submodules('dooservice_db_agent.migrations')
+    + collect_submodules('dooservice_agent.updates')
+    + collect_submodules('dooservice_sdk.platform')
+    + [
+        'dooservice_agent.daemon.platform',
         # ── Agent ────────────────────────────────────────────────────────
         'dooservice_agent',
         'dooservice_agent.config',

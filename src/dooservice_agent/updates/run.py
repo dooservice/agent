@@ -1,0 +1,58 @@
+"""What the update timer runs every hour, and the panel's "update now" runs at once."""
+
+from __future__ import annotations
+
+from datetime import datetime
+import logging
+import shutil
+
+from dooservice_transport.errors import ReleaseSignatureError
+from dooservice_transport.releases import ReleaseManifest
+import httpx
+
+from ..errors import UpdateFailedError
+from .paths import UpdaterLimits, UpdaterPaths
+from .policy import UpdateDecision
+from .reports import UpdaterState
+from .updater import Updater
+
+log = logging.getLogger(__name__)
+
+
+class UpdateRun:
+    def __init__(self, updater: Updater) -> None:
+        self.updater = updater
+
+    async def run(self, requested: bool) -> UpdateDecision:
+        updater = self.updater
+        try:
+            release = await updater.downloads.manifest()
+        except (httpx.HTTPError, ReleaseSignatureError) as unreachable:
+            raise UpdateFailedError(f"could not read a trusted release manifest: {unreachable}") from unreachable
+        decision = updater.decide(release, requested, datetime.now().astimezone().hour)
+        log.info("Update check: %s", decision.reason)
+        if decision.install:
+            blocked = self.room_left()
+            if blocked:
+                UpdaterState(version=release.version, blocked_by=blocked).write()
+                return UpdateDecision(install=False, reason=f"postponed until there is room ({blocked})")
+            await updater.install(release)
+        elif updater.current_version == release.version:
+            await self.keep_gitd(updater, release)
+        return decision
+
+    @staticmethod
+    def room_left() -> str:
+        """Why there is no room to stage a release, or nothing when there is."""
+        UpdaterPaths.UPDATER_DIR.mkdir(mode=0o755, parents=True, exist_ok=True)
+        free = shutil.disk_usage(UpdaterPaths.UPDATER_DIR).free
+        return "" if free >= UpdaterLimits.MIN_FREE_BYTES else f"disk: {free // 1024**2} MB free"
+
+    @staticmethod
+    async def keep_gitd(updater: Updater, release: ReleaseManifest) -> None:
+        """The gitd of the release in place, unless it was put back on this release already."""
+        state = UpdaterState.read()
+        if state.version == release.version and state.failed_step == "gitd":
+            return
+        healthy = await updater.gitd.ensure(release)
+        UpdaterState(version=release.version, failed_step="" if healthy else "gitd").write()

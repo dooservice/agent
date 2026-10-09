@@ -1,0 +1,40 @@
+name: Publish the manifest
+description: >-
+  Put a signed manifest where every server reads it, signature first: a server that
+  reads the new manifest with the old signature refuses it and tries again within the
+  hour, while the other way round it would trust nothing new.
+inputs:
+  directory:
+    description: Where sign_release.py wrote manifest.json and manifest.json.sig
+    required: true
+  bucket:
+    required: true
+  api-token:
+    required: true
+  account-id:
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Publish the signature
+      uses: cloudflare/wrangler-action@v3
+      with:
+        wranglerVersion: "3.90.0"
+        apiToken: ${{ inputs.api-token }}
+        accountId: ${{ inputs.account-id }}
+        command: >-
+          r2 object put ${{ inputs.bucket }}/agent/manifest.json.sig
+          --file ${{ inputs.directory }}/manifest.json.sig
+          --content-type text/plain
+          --cache-control no-cache
+    - name: Publish the manifest
+      uses: cloudflare/wrangler-action@v3
+      with:
+        wranglerVersion: "3.90.0"
+        apiToken: ${{ inputs.api-token }}
+        accountId: ${{ inputs.account-id }}
+        command: >-
+          r2 object put ${{ inputs.bucket }}/agent/manifest.json
+          --file ${{ inputs.directory }}/manifest.json
+          --content-type application/json
+          --cache-control no-cache

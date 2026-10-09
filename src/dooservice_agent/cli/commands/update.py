@@ -10,9 +10,11 @@ import sys
 
 import cyclopts
 
+from dooservice_sdk.platform.early import EarlyUpdates
+
 from ...config import AgentConfig
 from ...errors import UpdateFailedError
-from ...updates import FailedRelease, HealthReport, Updater, UpdateRequest
+from ...updates import FailedRelease, HealthReport, Updater, UpdateRequest, UpdateRun
 from ..errors import ExitCode
 from ..output import output
 
@@ -41,10 +43,12 @@ def run(*, config: Path | None = None, now: bool = False) -> None:
         current_version=version("dooservice-agent"),
         policy=agent_config.updates,
         releases_url=agent_config.releases_url,
+        early=EarlyUpdates(agent_config.sdk.data_dir).enabled(),
+        gitd_socket=agent_config.sdk.gitd_socket,
     )
     requested = UpdateRequest.take() or now
     try:
-        decision = asyncio.run(updater.run(requested))
+        decision = asyncio.run(UpdateRun(updater).run(requested))
     except UpdateFailedError as failure:
         log.error("%s", failure)
         sys.exit(ExitCode.GENERAL_ERROR)

@@ -1,0 +1,53 @@
+name: Platform
+
+# A new platform with the same agent: the images of platform.toml, each tag resolved to
+# the digest it has now. For an image rebuilt without an agent release — a new operator
+# image, a Postgres minor. It starts in the internal ring like any other platform.
+#
+#   make platform
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: manifest
+  cancel-in-progress: false
+
+jobs:
+  platform:
+    name: Pin the images and sign
+    runs-on: ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Authenticate git for private core repo
+        run: |
+          git config --global url."https://x-access-token:${{ secrets.GH_PAT }}@github.com/".insteadOf "https://github.com/"
+
+      - uses: astral-sh/setup-uv@v4
+        with:
+          version: "latest"
+
+      - name: Install Python 3.13
+        run: uv python install 3.13
+
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      - name: Sign the manifest
+        run: >-
+          uv run python scripts/sign_release.py --platform-images platform.toml
+          --internal "${{ vars.AGENT_INTERNAL }}" --canary "${{ vars.AGENT_CANARY }}"
+          --output dist/release
+        env:
+          AGENT_SIGNING_KEY: ${{ secrets.AGENT_SIGNING_KEY }}
+
+      - uses: ./.github/actions/publish-manifest
+        with:
+          directory: dist/release
+          bucket: ${{ vars.R2_BUCKET }}
+          api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

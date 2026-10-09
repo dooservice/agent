@@ -29,12 +29,15 @@ from dooservice_sdk.sealing import Sealing
 from ..config import AgentConfig
 from ..credentials import refresh_if_needed
 from ..network import resolve_server_ip
-from ..updates import GITD_BINARY, FailedRelease, HealthReport, UpdateRequest
+from ..updates import FailedRelease, HealthReport, UpdateRequest, UpdaterPaths
+from .platform import PlatformWatcher
 from .scheduler import BackupScheduler
 
 log = logging.getLogger(__name__)
 
 RESULTS_CAPABILITY = "results/agent"
+#: The platform jobs: its owner's update settings, and an environment taking its new image.
+PLATFORM_CAPABILITY = "platform/1"
 AGENT_VERSION = version("dooservice-agent")
 
 
@@ -61,17 +64,20 @@ class HeartbeatSender:
         interval:  int,
         sdk:       DooServiceSDK,
         consoles:  ConsoleManager,
+        platform:  PlatformWatcher,
     ) -> None:
         self.transport  = transport
         self.interval   = interval
         self.sdk        = sdk
         self.consoles   = consoles
+        self.platform   = platform
         self.start_time = time.monotonic()
 
     async def run(self) -> None:
         while True:
             try:
                 uptime, last_backup_at, last_backup_ok, cpu, mem_pct, mem_used, mem_total, disk_used, disk_total = await self.collect_metrics()
+                gitd = await self.gitd_state()
                 await self.transport.send_heartbeat(
                     uptime_seconds=uptime,
                     last_backup_at=last_backup_at,
@@ -87,7 +93,8 @@ class HeartbeatSender:
                     sealing_key=Sealing(self.sdk.config.data_dir).public(),
                     agent_version=AGENT_VERSION,
                     update_failed=FailedRelease.read(),
-                    gitd=await self.gitd_state(),
+                    gitd=gitd,
+                    platform=self.platform.state(gitd),
                 )
                 self.report_healthy()
             except Exception:
@@ -107,8 +114,10 @@ class HeartbeatSender:
         not answer is not an alarm: this server does its git itself meanwhile."""
         answer = await GitdClient(self.sdk.config.gitd_socket).info()
         if answer is None:
-            return GitdState(installed=GITD_BINARY.exists())
-        return GitdState(installed=GITD_BINARY.exists(), version=answer.version, pools_bytes=answer.pools_bytes)
+            return GitdState(installed=UpdaterPaths.GITD_BINARY.exists())
+        return GitdState(
+            installed=UpdaterPaths.GITD_BINARY.exists(), version=answer.version, pools_bytes=answer.pools_bytes,
+        )
 
     def capabilities(self) -> list[str]:
         """What this agent can do beyond the baseline, judged by the live connection.
@@ -127,7 +136,7 @@ class HeartbeatSender:
         what this agent may publish to its own results.
         """
         consoles = self.consoles.capabilities() if self.transport.can_serve_consoles() else []
-        return [*consoles, PURGE_CAPABILITY, RESULTS_CAPABILITY]
+        return [*consoles, PURGE_CAPABILITY, RESULTS_CAPABILITY, PLATFORM_CAPABILITY]
 
     async def collect_usage(self) -> list[EnvironmentUsage]:
         """What the platform bills from. Reported on the heartbeat rather than asked
@@ -265,12 +274,13 @@ async def serve(config: AgentConfig, agent_id: str) -> None:
     async with sdk, scheduler:
         await transport.connect()
         assert transport.nc is not None
-        images     = OperatorImages(sdk.docker, development_versions)
+        images     = OperatorImages(sdk.docker, development_versions, sdk.pins)
         consoles   = ConsoleManager(agent_id, transport.nc, sdk.docker, config.sdk.consoles_dir, images)
         await consoles.recover()
         RetiredCases.remove(config.sdk.data_dir)
         dispatcher = WorkflowDispatcher(sdk, scheduler, consoles)
-        sender     = HeartbeatSender(transport, config.heartbeat_interval, sdk, consoles)
+        platform   = PlatformWatcher(config, agent_id, sdk, consoles)
+        sender     = HeartbeatSender(transport, config.heartbeat_interval, sdk, consoles, platform)
 
         background_tasks: set[asyncio.Task] = set()
 
@@ -297,6 +307,7 @@ async def serve(config: AgentConfig, agent_id: str) -> None:
         heartbeat_task = asyncio.create_task(sender.run())
         images_task    = asyncio.create_task(images.run())
         remount_task   = asyncio.create_task(remount_addons(sdk))
+        platform_task  = asyncio.create_task(platform.run())
         try:
             await asyncio.Event().wait()
         except (asyncio.CancelledError, KeyboardInterrupt):
@@ -305,5 +316,6 @@ async def serve(config: AgentConfig, agent_id: str) -> None:
             heartbeat_task.cancel()
             images_task.cancel()
             remount_task.cancel()
+            platform_task.cancel()
             await consoles.shutdown()
             await transport.close()

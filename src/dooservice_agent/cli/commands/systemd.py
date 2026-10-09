@@ -12,7 +12,7 @@ import cyclopts
 from dooservice_models import DEFAULT_DATA_DIR
 
 from ...config import AgentConfig
-from ...updates import REQUEST_DIR, REQUEST_FILE
+from ...updates import UpdaterPaths
 from ..errors import ExitCode
 from ..output import output
 
@@ -57,12 +57,12 @@ def install(*, config: Path = DEFAULT_CONFIG) -> None:
         content = (TEMPLATES_DIR / unit).read_text().format(
             exec_start=binary,
             config_path=config,
-            request_file=REQUEST_FILE,
+            request_file=UpdaterPaths.REQUEST_FILE,
         )
         (SYSTEMD_DIR / unit).write_text(content)
-    REQUEST_DIR.mkdir(parents=True, exist_ok=True)
+    UpdaterPaths.REQUEST_DIR.mkdir(parents=True, exist_ok=True)
     try:
-        shutil.chown(REQUEST_DIR, user=SERVICE_USER, group=SERVICE_USER)
+        shutil.chown(UpdaterPaths.REQUEST_DIR, user=SERVICE_USER, group=SERVICE_USER)
     except LookupError:
         output.warn(f"No '{SERVICE_USER}' user here; the panel's update requests will not reach the updater.")
     install_gitd(config)

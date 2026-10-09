@@ -1,14 +1,23 @@
 from __future__ import annotations
 
+import asyncio
 import hashlib
 from pathlib import Path
 
+from dooservice_transport.releases import AgentBinary, ReleaseManifest
 import pytest
 
-from dooservice_agent import updates
 from dooservice_agent.errors import UpdateFailedError
-from dooservice_agent.updates import FailedRelease, HealthReport, UpdatePolicy, Updater, UpdateRequest
-from dooservice_transport.releases import AgentBinary, ReleaseManifest
+from dooservice_agent.updates import (
+    FailedRelease,
+    HealthReport,
+    UpdatePolicy,
+    Updater,
+    UpdateRequest,
+    UpdaterLimits,
+    UpdaterPaths,
+    UpdateRun,
+)
 
 
 @pytest.fixture(autouse=True)
@@ -17,16 +26,18 @@ def server(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     request_dir = tmp_path / "data" / "update"
     updater_dir = tmp_path / "updater"
     updater_dir.mkdir(parents=True)
-    monkeypatch.setattr(updates, "REQUEST_DIR", request_dir)
-    monkeypatch.setattr(updates, "REQUEST_FILE", request_dir / "request")
-    monkeypatch.setattr(updates, "HEALTH_FILE", request_dir / "health.json")
-    monkeypatch.setattr(updates, "UPDATER_DIR", updater_dir)
-    monkeypatch.setattr(updates, "FAILED_FILE", updater_dir / "failed")
-    monkeypatch.setattr(updates, "STAGED_BINARY", updater_dir / "staged")
-    monkeypatch.setattr(updates, "INSTALLED_BINARY", tmp_path / "bin" / "dooservice-agent")
-    monkeypatch.setattr(updates, "PREVIOUS_BINARY", tmp_path / "bin" / "dooservice-agent.previous")
-    monkeypatch.setattr(updates, "HEALTH_TIMEOUT_SECONDS", 0.3)
-    monkeypatch.setattr(updates, "HEALTH_POLL_SECONDS", 0.05)
+    monkeypatch.setattr(UpdaterPaths, "REQUEST_DIR", request_dir)
+    monkeypatch.setattr(UpdaterPaths, "REQUEST_FILE", request_dir / "request")
+    monkeypatch.setattr(UpdaterPaths, "HEALTH_FILE", request_dir / "health.json")
+    monkeypatch.setattr(UpdaterPaths, "UPDATER_DIR", updater_dir)
+    monkeypatch.setattr(UpdaterPaths, "FAILED_FILE", updater_dir / "failed")
+    monkeypatch.setattr(UpdaterPaths, "STATE_FILE", updater_dir / "state.json")
+    monkeypatch.setattr(UpdaterPaths, "STAGED_BINARY", updater_dir / "staged")
+    monkeypatch.setattr(UpdaterPaths, "INSTALLED_BINARY", tmp_path / "bin" / "dooservice-agent")
+    monkeypatch.setattr(UpdaterPaths, "PREVIOUS_BINARY", tmp_path / "bin" / "dooservice-agent.previous")
+    monkeypatch.setattr(UpdaterPaths, "GITD_BINARY", tmp_path / "bin" / "dooservice-gitd")
+    monkeypatch.setattr(UpdaterLimits, "HEALTH_TIMEOUT_SECONDS", 0.3)
+    monkeypatch.setattr(UpdaterLimits, "HEALTH_POLL_SECONDS", 0.05)
     (tmp_path / "bin").mkdir()
     (tmp_path / "bin" / "dooservice-agent").write_bytes(b"old agent")
     return tmp_path
@@ -42,7 +53,9 @@ def release(**fields: object) -> ReleaseManifest:
 
 
 def updater(policy: UpdatePolicy | None = None, current: str = "1.84.0") -> Updater:
-    return Updater("server-1", current, policy or UpdatePolicy(), "https://get.example.com")
+    return Updater(
+        "server-1", current, policy or UpdatePolicy(), "https://get.example.com", gitd_socket=Path("/nowhere"),
+    )
 
 
 def test_inside_the_window_it_installs() -> None:
@@ -104,8 +117,8 @@ def test_the_request_is_taken_once() -> None:
 def test_the_health_report_is_not_read_through_a_link(server: Path) -> None:
     secret = server / "secret"
     secret.write_text('{"version": "1.85.0", "at": 9999999999}')
-    updates.REQUEST_DIR.mkdir(parents=True, exist_ok=True)
-    updates.HEALTH_FILE.symlink_to(secret)
+    UpdaterPaths.REQUEST_DIR.mkdir(parents=True, exist_ok=True)
+    UpdaterPaths.HEALTH_FILE.symlink_to(secret)
     assert HealthReport.read() == ("", 0.0)
 
 
@@ -119,8 +132,8 @@ class FakeDownload:
         binary = release.binary()
         if hashlib.sha256(self.content).hexdigest() != binary.sha256:
             raise UpdateFailedError("does not match the signed hash")
-        updates.STAGED_BINARY.write_bytes(self.content)
-        return updates.STAGED_BINARY
+        UpdaterPaths.STAGED_BINARY.write_bytes(self.content)
+        return UpdaterPaths.STAGED_BINARY
 
 
 def signed_for(content: bytes) -> ReleaseManifest:
@@ -132,21 +145,22 @@ async def test_a_healthy_agent_keeps_the_new_binary(monkeypatch: pytest.MonkeyPa
     subject = updater()
     monkeypatch.setattr(subject, "download", FakeDownload(b"new agent"))
     monkeypatch.setattr(Updater, "switch_to", staticmethod(lambda binary: (
-        updates.os.replace(binary, updates.INSTALLED_BINARY), HealthReport.write("1.85.0"),
+        binary.replace(UpdaterPaths.INSTALLED_BINARY), HealthReport.write("1.85.0"),
     )))
     await subject.install(signed_for(b"new agent"))
-    assert updates.INSTALLED_BINARY.read_bytes() == b"new agent"
-    assert updates.PREVIOUS_BINARY.read_bytes() == b"old agent"
+    assert UpdaterPaths.INSTALLED_BINARY.read_bytes() == b"new agent"
+    assert UpdaterPaths.PREVIOUS_BINARY.read_bytes() == b"old agent"
     assert FailedRelease.read() == ""
 
 
 async def test_an_agent_that_never_reports_healthy_is_rolled_back(monkeypatch: pytest.MonkeyPatch) -> None:
     subject = updater()
     monkeypatch.setattr(subject, "download", FakeDownload(b"broken agent"))
-    monkeypatch.setattr(Updater, "switch_to", staticmethod(lambda binary: updates.os.replace(binary, updates.INSTALLED_BINARY)))
+    installs = staticmethod(lambda binary: binary.replace(UpdaterPaths.INSTALLED_BINARY))
+    monkeypatch.setattr(Updater, "switch_to", installs)
     with pytest.raises(UpdateFailedError):
         await subject.install(signed_for(b"broken agent"))
-    assert updates.INSTALLED_BINARY.read_bytes() == b"old agent"
+    assert UpdaterPaths.INSTALLED_BINARY.read_bytes() == b"old agent"
     assert FailedRelease.read() == "1.85.0"
 
 
@@ -155,4 +169,30 @@ async def test_a_download_that_does_not_match_changes_nothing(monkeypatch: pytes
     monkeypatch.setattr(subject, "download", FakeDownload(b"tampered"))
     with pytest.raises(UpdateFailedError):
         await subject.install(signed_for(b"the real one"))
-    assert updates.INSTALLED_BINARY.read_bytes() == b"old agent"
+    assert UpdaterPaths.INSTALLED_BINARY.read_bytes() == b"old agent"
+
+
+def test_a_server_that_asked_to_go_early_gets_the_early_ring() -> None:
+    early = Updater(
+        "customer", "1.84.0", UpdatePolicy(), "https://get.example.com", early=True, gitd_socket=Path("/nowhere"),
+    )
+    assert not early.decide(release(rollout_percent=0), requested=False, hour=3).install
+    assert early.decide(release(rollout_percent=0, early=True), requested=False, hour=3).install
+
+
+def test_gitd_is_downloaded_before_the_agent_is_touched(monkeypatch: pytest.MonkeyPatch) -> None:
+    subject = updater()
+    monkeypatch.setattr(subject, "download", FakeDownload(b"new agent"))
+
+    async def unreachable(release: ReleaseManifest) -> Path:
+        raise UpdateFailedError("the gitd could not be downloaded")
+
+    monkeypatch.setattr(subject.gitd, "stage", unreachable)
+    with pytest.raises(UpdateFailedError):
+        asyncio.run(subject.install(signed_for(b"new agent")))
+    assert UpdaterPaths.INSTALLED_BINARY.read_bytes() == b"old agent"
+
+
+def test_there_has_to_be_room_to_stage_a_release(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(UpdaterLimits, "MIN_FREE_BYTES", 2**62)
+    assert UpdateRun.room_left().startswith("disk:")

@@ -1,4 +1,4 @@
-.PHONY: help promote install clean test test-fast lint lint-fix format format-check \
+.PHONY: help promote halt platform rollout install clean test test-fast lint lint-fix format format-check \
         typecheck check ci agent-build bump bump-patch bump-minor bump-major
 
 .DEFAULT_GOAL := help
@@ -106,11 +106,21 @@ bump: ## Release a specific version: make bump VERSION=1.2.0
 	git push origin $(VERSION)
 	@echo "$(GREEN)✓ Agent v$(VERSION) tagged — CI will build and publish the binary$(NC)"
 
-promote: ## Take a release to more servers: make promote VERSION=1.85.0 PERCENT=100 [URGENT=true] [MIN=1.85.0]
-	@[ "$(VERSION)" != "" ] || { echo "$(RED)Set VERSION: make promote VERSION=1.85.0 PERCENT=100$(NC)"; exit 1; }
+promote: ## Move the platform to a ring: make promote RING=canary [PERCENT=100] [URGENT=true] [MIN=1.88.0]
 	gh workflow run promote.yml --repo dooservice/agent \
-	    -f version=$(VERSION) \
+	    -f ring=$(RING) \
 	    -f rollout_percent=$(or $(PERCENT),100) \
 	    -f urgent=$(or $(URGENT),false) \
 	    -f min_version=$(MIN)
-	@echo "$(GREEN)✓ Promoting $(VERSION) to $(or $(PERCENT),100)% — servers pick it up within the hour$(NC)"
+	@echo "$(GREEN)✓ Promoting the platform$(if $(RING), to $(RING),) — servers pick it up within the hour$(NC)"
+
+halt: ## Stop the platform where it is: make halt
+	gh workflow run promote.yml --repo dooservice/agent -f halt=true
+	@echo "$(YELLOW)✓ Halting the platform — it goes on only with make promote$(NC)"
+
+platform: ## A new platform with the same agent and the images of platform.toml: make platform
+	gh workflow run platform.yml --repo dooservice/agent
+	@echo "$(GREEN)✓ Pinning the images of platform.toml — it starts in the internal ring$(NC)"
+
+rollout: ## Run the hourly rollout now: make rollout
+	gh workflow run rollout.yml --repo dooservice/agent

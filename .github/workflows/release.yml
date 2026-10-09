@@ -14,6 +14,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: manifest
+  cancel-in-progress: false
+
 jobs:
   build-and-release:
     name: Build & publish standalone binary
@@ -45,6 +49,9 @@ jobs:
       - name: Smoke test
         run: ./dist/dooservice-agent --version
 
+      - name: Checksum
+        run: sha256sum dist/dooservice-agent | cut -d' ' -f1 > dist/dooservice-agent.sha256
+
       - name: Extract version
         id: tag
         run: echo "version=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
@@ -57,6 +64,48 @@ jobs:
           echo "body<<EOF" >> "$GITHUB_OUTPUT"
           echo "$BODY" >> "$GITHUB_OUTPUT"
           echo "EOF" >> "$GITHUB_OUTPUT"
+
+      # gitd travels with the agent: the version in GITD_VERSION, taken from gitd's own
+      # release, checked against the checksum published beside it, and put next to the
+      # agent under its own versioned path.
+      - name: Fetch the gitd this release ships
+        id: gitd
+        run: |
+          version="$(tr -d '[:space:]' < GITD_VERSION)"
+          gh release download "${version}" --repo dooservice/gitd --dir dist/gitd \
+            --pattern dooservice-gitd-linux-amd64 --pattern dooservice-gitd-linux-amd64.sha256
+          expected="$(tr -d '[:space:]' < dist/gitd/dooservice-gitd-linux-amd64.sha256)"
+          actual="$(sha256sum dist/gitd/dooservice-gitd-linux-amd64 | cut -d' ' -f1)"
+          [ "${expected}" = "${actual}" ] || { echo "gitd ${version} does not match its checksum"; exit 1; }
+          mv dist/gitd/dooservice-gitd-linux-amd64 dist/gitd/dooservice-gitd
+          echo "${actual}" > dist/gitd/dooservice-gitd.sha256
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          echo "sha256=${actual}" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+
+      # The update every server is about to take, taken here first: the agent servers run
+      # today, installed on this runner as a server has it, updates itself to this build
+      # through its own updater, from a manifest signed for this runner alone. Nothing is
+      # published until it has.
+      - name: Lay out the release for the upgrade test
+        run: |
+          served=/tmp/upgrade-release
+          mkdir -p "${served}/agent/${VERSION}" "${served}/gitd/${GITD}"
+          cp dist/dooservice-agent "${served}/agent/${VERSION}/dooservice-agent"
+          cp dist/gitd/dooservice-gitd "${served}/gitd/${GITD}/dooservice-gitd"
+          uv run python scripts/sign_release.py \
+            --version "${VERSION}" --sha256 "$(cat dist/dooservice-agent.sha256)" \
+            --gitd-version "${GITD}" --gitd-sha256 "${GITD_SHA256}" \
+            --ring internal --internal "$(hostname)" --output "${served}/agent" > /dev/null
+        env:
+          VERSION: ${{ steps.tag.outputs.version }}
+          GITD: ${{ steps.gitd.outputs.version }}
+          GITD_SHA256: ${{ steps.gitd.outputs.sha256 }}
+          AGENT_SIGNING_KEY: ${{ secrets.AGENT_SIGNING_KEY }}
+
+      - name: Upgrade test
+        run: sudo bash scripts/upgrade_test.sh "${{ steps.tag.outputs.version }}" /tmp/upgrade-release
 
       - name: Check the release settings are present
         run: |
@@ -85,9 +134,6 @@ jobs:
       # The installer is published from here too, beside the binary it installs —
       # the two are one artefact, and a customer running the current installer
       # should never get last month's agent.
-      - name: Checksum
-        run: sha256sum dist/dooservice-agent | cut -d' ' -f1 > dist/dooservice-agent.sha256
-
       - name: Publish the checksum
         uses: cloudflare/wrangler-action@v3
         with:
@@ -136,25 +182,6 @@ jobs:
             --file dist/dooservice-agent
             --content-type application/octet-stream
 
-      # gitd travels with the agent: the version in GITD_VERSION, taken from gitd's own
-      # release, checked against the checksum published beside it, and put next to the
-      # agent under its own versioned path.
-      - name: Fetch the gitd this release ships
-        id: gitd
-        run: |
-          version="$(tr -d '[:space:]' < GITD_VERSION)"
-          gh release download "${version}" --repo dooservice/gitd --dir dist/gitd \
-            --pattern dooservice-gitd-linux-amd64 --pattern dooservice-gitd-linux-amd64.sha256
-          expected="$(tr -d '[:space:]' < dist/gitd/dooservice-gitd-linux-amd64.sha256)"
-          actual="$(sha256sum dist/gitd/dooservice-gitd-linux-amd64 | cut -d' ' -f1)"
-          [ "${expected}" = "${actual}" ] || { echo "gitd ${version} does not match its checksum"; exit 1; }
-          mv dist/gitd/dooservice-gitd-linux-amd64 dist/gitd/dooservice-gitd
-          echo "${actual}" > dist/gitd/dooservice-gitd.sha256
-          echo "version=${version}" >> "$GITHUB_OUTPUT"
-          echo "sha256=${actual}" >> "$GITHUB_OUTPUT"
-        env:
-          GH_TOKEN: ${{ secrets.GH_PAT }}
-
       - name: Publish gitd
         uses: cloudflare/wrangler-action@v3
         with:
@@ -178,8 +205,9 @@ jobs:
             --content-type text/plain
 
       # The manifest is what servers update from, so it moves only once the binaries it
-      # names are in place. A tag reaches the canary servers alone; `make promote`
-      # takes it further.
+      # names are in place. A release is a new platform — this agent and the images of
+      # platform.toml, by digest — and starts in the internal ring; the hourly rollout
+      # takes it further while the servers it reached stay well.
       - name: Sign the release manifest
         run: >-
           uv run python scripts/sign_release.py
@@ -187,35 +215,19 @@ jobs:
           --sha256 "$(cat dist/dooservice-agent.sha256)"
           --gitd-version "${{ steps.gitd.outputs.version }}"
           --gitd-sha256 "${{ steps.gitd.outputs.sha256 }}"
-          --rollout 0
+          --platform-images platform.toml
+          --internal "${{ vars.AGENT_INTERNAL }}"
           --canary "${{ vars.AGENT_CANARY }}"
           --output dist/release
         env:
           AGENT_SIGNING_KEY: ${{ secrets.AGENT_SIGNING_KEY }}
 
-      - name: Publish the manifest signature
-        uses: cloudflare/wrangler-action@v3
+      - uses: ./.github/actions/publish-manifest
         with:
-          wranglerVersion: "3.90.0"
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: >-
-            r2 object put ${{ vars.R2_BUCKET }}/agent/manifest.json.sig
-            --file dist/release/manifest.json.sig
-            --content-type text/plain
-            --cache-control no-cache
-
-      - name: Publish the manifest
-        uses: cloudflare/wrangler-action@v3
-        with:
-          wranglerVersion: "3.90.0"
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: >-
-            r2 object put ${{ vars.R2_BUCKET }}/agent/manifest.json
-            --file dist/release/manifest.json
-            --content-type application/json
-            --cache-control no-cache
+          directory: dist/release
+          bucket: ${{ vars.R2_BUCKET }}
+          api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
       - name: Publish the installer
         uses: cloudflare/wrangler-action@v3
