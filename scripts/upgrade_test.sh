@@ -26,10 +26,10 @@ reports() {
     grep -q "\"version\": \"$1\"" /var/lib/dooservice/update/health.json 2>/dev/null
 }
 
-docker run -d --name upgrade-nats -p 4222:4222 nats:2.10 >/dev/null
 id -u dooservice >/dev/null 2>&1 || useradd --system --uid 1500 --create-home --shell /usr/sbin/nologin dooservice
 usermod -aG docker dooservice
 install -d -o dooservice -g dooservice /var/lib/dooservice
+bash "$(dirname "$0")/test_nats.sh" /var/lib/dooservice/nats.creds
 
 curl -fsSL https://get.dooservice.sh/agent/latest/dooservice-agent -o /usr/local/bin/dooservice-agent
 chmod 755 /usr/local/bin/dooservice-agent
