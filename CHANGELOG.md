@@ -2,6 +2,21 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.98.0] — 2026-10-09
+
+### Novedades
+- es: Los entornos de desarrollo ya no se quedan congelados cuando reciben muchas visitas a
+  la vez.
+- en: Development environments no longer freeze when many requests arrive at once.
+
+### Fixed
+- **Al arrancar, el agente reescribe el `odoo.conf` de cada entorno que haya cambiado** (core
+  3.12.0, sin `dbfilter`) y reinicia en el momento los de desarrollo. Con el filtro, Odoo
+  listaba las bases en cada petición sin sesión, agotaba las tres conexiones a `postgres`
+  que da PgDog y un entorno sin workers se congelaba 15 s cada vez. Los de producción toman
+  el fichero nuevo en su próximo despliegue o renovación de imagen.
+- Core 3.12.0.
+
 ## [1.97.0] — 2026-10-09
 
 ### Novedades

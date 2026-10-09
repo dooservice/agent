@@ -23,6 +23,7 @@ from dooservice_protocol.jobs import JobKind
 from dooservice_sdk import DooServiceSDK
 from dooservice_sdk.backup.retention import PURGE_CAPABILITY
 from dooservice_sdk.console import ConsoleManager, OperatorImages
+from dooservice_sdk.environments.conf_refresh import ConfRefresh
 from dooservice_sdk.jobs.dispatcher import WorkflowDispatcher
 from dooservice_sdk.sealing import Sealing
 
@@ -209,17 +210,23 @@ async def development_versions() -> set[str]:
     }
 
 
-async def remount_addons(sdk: DooServiceSDK) -> None:
-    """Catch up the containers that were created before addons had their own mounts.
+async def catch_up_environments(sdk: DooServiceSDK) -> None:
+    """Catch up the environments with what this version gives them: the mounts of their
+    addons, then the odoo.conf it writes.
 
     Runs beside the agent rather than before it: recreating a container takes as long as
     stopping it, and a server that comes back from an update should be answering the
-    orchestrator while it does this, not missing from it.
+    orchestrator while it does this, not missing from it. One after the other, so they
+    never touch the same container at once.
     """
     try:
         await sdk.environments.remount_addons()
     except Exception:
         log.warning("Could not check the addon mounts of this server", exc_info=True)
+    try:
+        await ConfRefresh(sdk.environments, sdk.config.pgdog.default_pool_size).run()
+    except Exception:
+        log.warning("Could not bring the odoo.conf of this server's environments up to date", exc_info=True)
 
 
 def run(config_path: Path | None = None) -> None:
@@ -316,7 +323,7 @@ async def serve(config: AgentConfig, agent_id: str) -> None:
 
         heartbeat_task = asyncio.create_task(sender.run())
         images_task    = asyncio.create_task(images.run())
-        remount_task   = asyncio.create_task(remount_addons(sdk))
+        remount_task   = asyncio.create_task(catch_up_environments(sdk))
         platform_task  = asyncio.create_task(platform.run())
         try:
             await asyncio.Event().wait()
