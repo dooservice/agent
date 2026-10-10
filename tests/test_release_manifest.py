@@ -78,6 +78,13 @@ def test_a_ring_with_nobody_named_in_it_is_not_waited_for() -> None:
     assert not RingPlan("", "").nobody_in(Ring.EARLY)
 
 
+def test_the_internal_servers_are_named_before_the_ring_reaches_them() -> None:
+    manifest = ReleaseManifest(version="1.0.0", binaries={})
+    RingPlan("ours", "agent-1").place(manifest, Ring.INTERNAL, 0)
+    assert manifest.canary == ["ours"]
+    assert manifest.internal_servers == ["ours", "agent-1"]
+
+
 def test_the_hours_in_a_ring_count_from_when_it_got_there() -> None:
     since = (datetime.now(UTC) - timedelta(hours=Ring.CANARY.minimum_hours + 1)).isoformat()
     assert RingPlan.hours_in(published(ring_since=since)) > Ring.CANARY.minimum_hours

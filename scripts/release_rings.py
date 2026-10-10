@@ -36,6 +36,7 @@ class RingPlan:
     def place(self, manifest: ReleaseManifest, ring: Ring, percent: int) -> None:
         manifest.ring = ring
         manifest.canary = self.members(ring)
+        manifest.internal_servers = self.members(Ring.CANARY)
         manifest.early = ring.includes(Ring.EARLY)
         manifest.rollout_percent = max(0, min(100, percent)) if ring == Ring.ALL else 0
 
