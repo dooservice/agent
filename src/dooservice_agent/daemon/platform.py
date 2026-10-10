@@ -1,10 +1,11 @@
 """The images and shared containers of this server, kept on the published platform.
 
 The agent's half of an update, beside the root updater's: it reads the same signed manifest
-every hour and hands it to the SDK's convergence, which downloads first and changes nothing
-outside the window unless the platform is urgent. A platform asked for with «update now» is
-taken ahead of its ring, and its window then applies even with automatic updates off. What
-it found is what the heartbeat reports, with the agent and gitd as the updater left them.
+every hour and as the maintenance window opens, and hands it to the SDK's convergence, which
+downloads first and changes nothing outside the window unless the platform is urgent. A
+platform asked for with «update now» is taken ahead of its ring, and its window then applies
+even with automatic updates off. What it found is what the heartbeat reports, with the agent
+and gitd as the updater left them.
 """
 
 from __future__ import annotations
@@ -17,7 +18,6 @@ from dooservice_transport.protocol.server_state import GitdState, PlatformState
 from dooservice_transport.releases import AgentVersion
 import httpx
 
-from dooservice_models.constants import PLATFORM_CHECK_SECONDS
 from dooservice_sdk import DooServiceSDK
 from dooservice_sdk.console import ConsoleManager
 from dooservice_sdk.platform.convergence import PlatformConvergence
@@ -29,6 +29,7 @@ from dooservice_sdk.platform.schedule import ScheduleFile, UpdateClock
 from ..config import AgentConfig
 from ..updates.downloads import SignedDownloads
 from .heartbeat_platform import AGENT_VERSION, HeartbeatPlatform
+from .next_round import NextRound
 
 log = logging.getLogger(__name__)
 
@@ -51,7 +52,7 @@ class PlatformWatcher:
                 await self.round()
             except Exception:
                 log.exception("Could not bring this server to the published platform")
-            await asyncio.sleep(PLATFORM_CHECK_SECONDS)
+            await asyncio.sleep(NextRound(self.schedule.read()).seconds())
 
     async def round(self) -> PlatformState:
         try:

@@ -2,6 +2,21 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.100.0] — 2026-10-10
+
+### Novedades
+- es: Las operaciones de mantenimiento comienzan al abrirse la ventana configurada, en lugar
+  de hacerlo dentro de la hora siguiente.
+- en: Maintenance operations now start when the configured window opens, instead of within
+  the following hour.
+
+### Changed
+- **La ronda de plataforma corre también al abrirse la ventana de mantenimiento.** Antes
+  corría cada hora desde que arrancó el agente, y una ventana que abría entre dos rondas
+  esperaba hasta una hora: el panel decía 19:01 y el cambio llegaba a las 19:4x. Ahora espera
+  lo que llegue antes, la hora o la apertura de la ventana más 30 s, leída en la zona del
+  servidor (`daemon/next_round.py`).
+
 ## [1.99.0] — 2026-10-09
 
 ### Novedades

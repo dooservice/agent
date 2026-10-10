@@ -92,7 +92,8 @@ algo nuevo?». Si lo tiene:
 - **Lo que no molesta lo hace enseguida**: descargar las imágenes. La siguiente consola que se
   abra ya usa la nueva.
 - **Lo que corta servicio lo deja para su ventana de mantenimiento** (de 2 a 5 h si nadie la
-  cambió): PostgreSQL, PgDog y Traefik.
+  cambió): PostgreSQL, PgDog y Traefik. Además de la pregunta de cada hora, el agente hace una
+  justo al abrirse la ventana (30 s después), así que empiezan a la hora de apertura.
 - **El agente y gitd se reinician a cualquier hora en que no tengan trabajos**, porque no cortan
   ningún contenedor. Si el dueño le puso una ventana propia al agente, esperan a esa.
 - **Los entornos de Odoo** toman su imagen nueva en su próximo despliegue, con «Aplicar
@@ -361,7 +362,7 @@ panel) se ocupa de los binarios:
    al gitd anterior**; el agente hace git por su cuenta mientras tanto.
 9. Deja su estado en `/var/lib/dooservice-updater/state.json`.
 
-**El agente** (cada hora) se ocupa de las imágenes y los contenedores:
+**El agente** (cada hora y al abrirse la ventana de mantenimiento) se ocupa de las imágenes y los contenedores:
 
 1. Lee el manifiesto.
 2. Comprueba que hay 5 GB libres.
