@@ -1,6 +1,6 @@
 [project]
 name = "dooservice-agent"
-version = "1.101.0"
+version = "1.101.1"
 description = "dooservice agent — daemon that runs on tenant VPS servers"
 requires-python = ">=3.13"
 license = "AGPL-3.0-or-later"
@@ -34,14 +34,14 @@ packages   = ["src/dooservice_agent"]
 artifacts  = ["src/dooservice_agent/templates/*"]
 
 [tool.uv.sources]
-dooservice-sdk       = { git = "https://github.com/dooservice/core", subdirectory = "packages/dooservice-sdk",       tag = "3.14.1" }
-dooservice-models    = { git = "https://github.com/dooservice/core", subdirectory = "packages/dooservice-models",    tag = "3.14.1" }
-dooservice-db-agent  = { git = "https://github.com/dooservice/core", subdirectory = "packages/dooservice-db-agent",  tag = "3.14.1" }
-dooservice-docker    = { git = "https://github.com/dooservice/core", subdirectory = "packages/dooservice-docker",    tag = "3.14.1" }
-dooservice-git       = { git = "https://github.com/dooservice/core", subdirectory = "packages/dooservice-git",       tag = "3.14.1" }
-dooservice-dns       = { git = "https://github.com/dooservice/core", subdirectory = "packages/dooservice-dns",       tag = "3.14.1" }
-dooservice-protocol  = { git = "https://github.com/dooservice/core", subdirectory = "packages/dooservice-protocol",  tag = "3.14.1" }
-dooservice-transport = { git = "https://github.com/dooservice/core", subdirectory = "packages/dooservice-transport", tag = "3.14.1" }
+dooservice-sdk       = { git = "https://github.com/dooservice/core", subdirectory = "packages/dooservice-sdk",       tag = "3.14.2" }
+dooservice-models    = { git = "https://github.com/dooservice/core", subdirectory = "packages/dooservice-models",    tag = "3.14.2" }
+dooservice-db-agent  = { git = "https://github.com/dooservice/core", subdirectory = "packages/dooservice-db-agent",  tag = "3.14.2" }
+dooservice-docker    = { git = "https://github.com/dooservice/core", subdirectory = "packages/dooservice-docker",    tag = "3.14.2" }
+dooservice-git       = { git = "https://github.com/dooservice/core", subdirectory = "packages/dooservice-git",       tag = "3.14.2" }
+dooservice-dns       = { git = "https://github.com/dooservice/core", subdirectory = "packages/dooservice-dns",       tag = "3.14.2" }
+dooservice-protocol  = { git = "https://github.com/dooservice/core", subdirectory = "packages/dooservice-protocol",  tag = "3.14.2" }
+dooservice-transport = { git = "https://github.com/dooservice/core", subdirectory = "packages/dooservice-transport", tag = "3.14.2" }
 
 [dependency-groups]
 dev = [

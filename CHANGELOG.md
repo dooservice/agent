@@ -2,6 +2,24 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.101.1] — 2026-10-10
+
+### Novedades
+- es: Los pull requests que publica la consola siguen una estructura fija en tu idioma
+  (título y secciones) y se firman como Dooservice; los commits de la IA llevan a
+  Dooservice como coautor.
+- en: Pull requests published from the console follow a fixed structure in your language
+  (title and sections) and are signed by Dooservice; commits made by the AI are
+  co-authored by Dooservice.
+
+### Changed
+- **`dooservice publish` comprueba el pull request antes de empujar** (core 3.14.2): título
+  `[TAG] modulo: resumen` y las secciones `Resumen`, `Motivo`, `Cambios`, `Cómo probar`,
+  `Despliegue`, `Riesgos` y `Referencias` en el idioma de quien publica; si no se
+  cumplen, no publica y dice qué falta. Cada pull request termina con «🤖 Generado con
+  Dooservice». El coautor lo pone la imagen de la consola del 10 oct 2026.
+- Core 3.14.2.
+
 ## [1.101.0] — 2026-10-10
 
 ### Novedades
