@@ -2,6 +2,22 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.101.0] — 2026-10-10
+
+### Novedades
+- es: Se corrige la actualización de PostgreSQL dentro de su misma versión, que no se
+  completaba con las imágenes publicadas a partir del 9 de octubre.
+- en: Fixed PostgreSQL updates within the same version, which did not complete with the
+  images published from October 9.
+
+### Fixed
+- **PostgreSQL se actualiza dentro de su mayor** (core 3.14.1). Con las etiquetas fechadas
+  (`16-20261009-3`), el agente creía que la imagen nueva era de otra mayor y se negaba a
+  cambiarla: «that needs a guided migration», sin tocar el contenedor. Como el paso quedaba
+  fallido para esa plataforma, tampoco migraba los entornos. Esta versión firma una
+  plataforma nueva, que vuelve a intentarlo.
+- Core 3.14.1.
+
 ## [1.100.0] — 2026-10-10
 
 ### Novedades
