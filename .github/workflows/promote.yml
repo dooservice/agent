@@ -61,10 +61,12 @@ jobs:
       - name: Install dependencies
         run: uv sync --frozen
 
+      # A promotion brings no new build, so without the changelog it keeps the notes as signed.
       - name: Read what each build of the images brings
         run: >-
           curl -fsSL -H "Authorization: token ${{ secrets.GH_PAT }}"
           https://raw.githubusercontent.com/dooservice/docker-images/main/CHANGELOG.md -o image-notes.md
+          || echo "::warning::docker-images' CHANGELOG.md could not be read; the images' notes stay as signed"
 
       - name: Sign the manifest
         run: |
