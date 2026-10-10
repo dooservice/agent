@@ -2,6 +2,18 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.103.0] — 2026-10-10
+
+### Novedades
+- es: La lista de copias de seguridad indica dónde está cada copia y por qué se
+  conserva, y una restauración puede tomar la copia del servidor, de la ubicación
+  principal o de la inmutable.
+- en: The backup list shows where each copy is and why it is kept, and a restore can
+  take the copy from the server, the primary location or the immutable one.
+
+### Added
+- Core 3.16.0. Anuncia `backup/origin`.
+
 ## [1.102.1] — 2026-10-10
 
 ### Novedades
