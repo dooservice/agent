@@ -1,8 +1,9 @@
-"""Backup scheduler — daily at 03:00 per production-environment timezone."""
+"""Backup scheduler — daily at 03:00 per production-environment timezone, and the hourly round."""
 
 from __future__ import annotations
 
 import asyncio
+from datetime import UTC, datetime, timedelta
 import logging
 from uuid import UUID
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -11,6 +12,8 @@ from apscheduler.schedulers.asyncio import AsyncIOScheduler
 
 from dooservice_db_agent import EnvironmentRepository
 from dooservice_models import BackupSource, BackupType, EnvironmentMode, LifecycleState
+
+from .backup_round import FIRST_ROUND_AFTER_SECONDS, ROUND_SECONDS, BackupRound
 
 log = logging.getLogger(__name__)
 
@@ -26,10 +29,19 @@ class BackupScheduler:
         self.env_locks: dict[UUID, asyncio.Lock] = {}
         self.running_tasks: set[asyncio.Task] = set()
         self.apscheduler   = AsyncIOScheduler(timezone=ZoneInfo("UTC"))
+        self.round         = BackupRound(sdk, self.env_locks)
 
     async def __aenter__(self) -> BackupScheduler:
         self.apscheduler.start()
         await self.load_active_environments()
+        self.apscheduler.add_job(
+            self.round.run,
+            "interval",
+            seconds=ROUND_SECONDS,
+            id="backup_round",
+            replace_existing=True,
+            next_run_time=datetime.now(UTC) + timedelta(seconds=FIRST_ROUND_AFTER_SECONDS),
+        )
         log.info("Backup scheduler started")
         return self
 
@@ -124,7 +136,8 @@ class BackupScheduler:
 
         What it keeps now is a week of days, a month of weeks and a quarter of months,
         which is what somebody asks for when they call about something that broke on
-        Friday.
+        Friday. The hourly round runs the same policy for every environment, so this one
+        is only what makes the new night's windows apply at once.
         """
         try:
             retired = await self.sdk.backups.apply_retention(env_id, project_name)

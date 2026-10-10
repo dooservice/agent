@@ -21,7 +21,7 @@ from dooservice_db_agent.repositories import BackupRepository, EnvironmentReposi
 from dooservice_models import BackupStatus, EnvironmentMode, LifecycleState
 from dooservice_protocol.jobs import JobKind
 from dooservice_sdk import DooServiceSDK
-from dooservice_sdk.backup.retention import PURGE_CAPABILITY
+from dooservice_sdk.backup.capabilities import HISTORY_CAPABILITY, VERIFY_CAPABILITY
 from dooservice_sdk.console import ConsoleManager, OperatorImages
 from dooservice_sdk.environments.conf_refresh import ConfRefresh
 from dooservice_sdk.jobs.dispatcher import WorkflowDispatcher
@@ -140,13 +140,22 @@ class HeartbeatSender:
         Operator consoles are announced per Odoo version, and only once that version's
         image is on this server: the first one would otherwise sit through the pull.
 
-        A purge down to the newest backup is announced always: it needs nothing the
-        connection may lack, only an agent recent enough to know what it means. So are
-        results that carry this agent's id, which the orchestrator answers by narrowing
-        what this agent may publish to its own results.
+        Forgetting the history of retired backups and testing that a backup restores are
+        announced always: they need nothing the connection may lack, only an agent recent
+        enough to know what they mean. So are results that carry this agent's id, which
+        the orchestrator answers by narrowing what this agent may publish to its own
+        results.
         """
         consoles = self.consoles.capabilities() if self.transport.can_serve_consoles() else []
-        return [*consoles, PURGE_CAPABILITY, RESULTS_CAPABILITY, PLATFORM_CAPABILITY, SCHEDULE_CAPABILITY, TAKE_NOW_CAPABILITY]
+        return [
+            *consoles,
+            HISTORY_CAPABILITY,
+            VERIFY_CAPABILITY,
+            RESULTS_CAPABILITY,
+            PLATFORM_CAPABILITY,
+            SCHEDULE_CAPABILITY,
+            TAKE_NOW_CAPABILITY,
+        ]
 
     async def collect_usage(self) -> list[EnvironmentUsage]:
         """What the platform bills from. Reported on the heartbeat rather than asked

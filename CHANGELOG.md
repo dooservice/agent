@@ -2,6 +2,23 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.102.0] — 2026-10-10
+
+### Novedades
+- es: Los respaldos se cuidan solos cada hora: las copias que no subieron se reintentan,
+  los predeploy caducan a las 24 horas (6 en desarrollo) y una copia sospechosamente
+  pequeña ya no desplaza a las buenas.
+- en: Backups now look after themselves every hour: uploads that failed are retried,
+  pre-deploy backups expire after 24 hours (6 in development) and a suspiciously small
+  backup no longer pushes out the good ones.
+
+### Added
+- **Ronda de respaldos cada hora** (`daemon/backup_round.py`) para todos los entornos
+  activos, de producción y de desarrollo: reintenta las subidas del último día, aplica la
+  retención y libera disco si hace falta. Un paso que falla no detiene los demás.
+- Anuncia `backup/verify`: el orquestador puede pedirle una restauración de prueba.
+- Core 3.15.0.
+
 ## [1.101.1] — 2026-10-10
 
 ### Novedades
