@@ -2,6 +2,18 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.102.1] — 2026-10-10
+
+### Novedades
+- es: Corrige la actualización a 1.102.0, que se deshacía en los servidores con
+  respaldos guardados. Trae todo lo de 1.102.0.
+- en: Fixes the update to 1.102.0, which was rolled back on servers that had backups
+  stored. Brings everything in 1.102.0.
+
+### Fixed
+- Core 3.15.1: la migración de la huella de los backups arranca sobre una base con
+  backups.
+
 ## [1.102.0] — 2026-10-10
 
 ### Novedades
