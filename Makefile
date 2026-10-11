@@ -1,4 +1,4 @@
-.PHONY: help promote halt platform rollout rollback install clean test test-fast lint lint-fix format format-check \
+.PHONY: help core promote halt platform rollout rollback install clean test test-fast lint lint-fix format format-check \
         typecheck check ci agent-build bump bump-patch bump-minor bump-major
 
 .DEFAULT_GOAL := help
@@ -16,13 +16,14 @@ CYAN   := \033[0;36m
 RED    := \033[0;31m
 NC     := \033[0m
 
+CURRENT_CORE    = $(shell grep -m1 'github.com/dooservice/core' pyproject.toml | sed 's/.*tag = "//;s/".*//')
 CURRENT_VERSION = $(shell grep '^version' pyproject.toml | sed 's/version = "//;s/"//')
 
 help:
 	@echo "$(GREEN)dooservice agent — Development Commands$(NC)\n"
 	@awk 'BEGIN {FS = ":.*?## "} /^[a-zA-Z_-]+:.*?## / \
 	    {printf "  $(YELLOW)%-18s$(NC) %s\n", $$1, $$2}' $(MAKEFILE_LIST)
-	@echo "\n$(CYAN)Current version: $(CURRENT_VERSION)$(NC)"
+	@echo "\n$(CYAN)Current version: $(CURRENT_VERSION) · core $(CURRENT_CORE)$(NC)"
 
 install: ## Install dependencies and pre-commit hooks
 	$(UV) sync
@@ -60,6 +61,14 @@ ci: install check test ## Full CI pipeline locally
 agent-build: ## Compile standalone binary via PyInstaller
 	$(UV) run pyinstaller --clean --noconfirm $(AGENT_SPEC)
 	@echo "$(GREEN)Binary: $(AGENT_BINARY)$(NC)"
+
+core: ## Move every core package to one tag and lock: make core VERSION=3.17.0
+	@[ "$(VERSION)" != "" ] || { echo "$(RED)Set VERSION: make core VERSION=3.17.0$(NC)"; exit 1; }
+	@git ls-remote --exit-code --tags https://github.com/dooservice/core "refs/tags/$(VERSION)" >/dev/null || { \
+	    echo "$(RED)Core $(VERSION) is not tagged; release it first$(NC)"; exit 1; }
+	@sed -i '/github.com\/dooservice\/core/s/tag = "[^"]*"/tag = "$(VERSION)"/' pyproject.toml
+	@$(UV) lock -q
+	@echo "$(GREEN)✓ Core $(CURRENT_CORE) → $(VERSION) in pyproject.toml and uv.lock$(NC)"
 
 bump-patch: ## Bump patch version (1.0.0 → 1.0.1) and release
 	@CURRENT=$(CURRENT_VERSION) ; \
@@ -101,7 +110,8 @@ bump: ## Release a specific version: make bump VERSION=1.2.0
 	    git status --short -- . ':!pyproject.toml' ; \
 	    echo "$(RED)Commit and push them, then release.$(NC)" ; exit 1 ; }
 	sed -i 's/^version = .*/version = "$(VERSION)"/' pyproject.toml
-	git add pyproject.toml
+	$(UV) lock -q
+	git add pyproject.toml uv.lock
 	git diff --cached --quiet || git commit -m "chore: bump agent to $(VERSION)"
 	git tag $(VERSION)
 	git push origin HEAD:main
