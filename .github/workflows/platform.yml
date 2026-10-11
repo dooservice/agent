@@ -1,12 +1,30 @@
 name: Platform
 
-# A new platform with the same agent: the images of platform.toml, each tag resolved to
-# the digest it has now. For an image rebuilt without an agent release — a new operator
-# image, a Postgres minor. It starts in the internal ring like any other platform.
+# Everything done to the published platform besides releasing an agent, one action a run.
+# Each re-signs the manifest; nothing is rebuilt.
 #
-#   make platform
+#   make images                    a new platform with the images of platform.toml, in canary
+#   make promote RING=early        move it to a ring without waiting; also resumes a halted one
+#   make security                  to everybody now, nobody below this agent, without waiting
+#                                  for any server's window
+#   make halt                      stop it where it is
+#   make rollback PLATFORM=…       back to the images of an earlier platform, in the same ring
 on:
   workflow_dispatch:
+    inputs:
+      action:
+        description: "images, promote, security, halt or rollback"
+        type: choice
+        options: [images, promote, security, halt, rollback]
+        required: true
+      ring:
+        description: "For promote: canary, early or stable"
+        type: choice
+        options: ["", canary, early, stable]
+        default: ""
+      platform:
+        description: "For rollback: the earlier platform whose images to go back to"
+        default: ""
 
 permissions:
   contents: read
@@ -17,7 +35,7 @@ concurrency:
 
 jobs:
   platform:
-    name: Pin the images and sign
+    name: ${{ inputs.action }}
     runs-on: ubuntu-24.04
 
     steps:
@@ -37,18 +55,53 @@ jobs:
       - name: Install dependencies
         run: uv sync --frozen
 
+      - name: Check what was asked
+        run: |
+          case "${ACTION}" in
+            promote)  [ -n "${RING}" ] || { echo "promote needs a ring: canary, early or stable"; exit 1; } ;;
+            rollback) [ -n "${PLATFORM}" ] || { echo "rollback needs the platform to go back to"; exit 1; } ;;
+          esac
+        env:
+          ACTION: ${{ inputs.action }}
+          RING: ${{ inputs.ring }}
+          PLATFORM: ${{ inputs.platform }}
+
+      # Without the images' changelog a signing keeps their notes as they were signed.
       - name: Read what each build of the images brings
         run: >-
           curl -fsSL -H "Authorization: token ${{ secrets.GH_PAT }}"
           https://raw.githubusercontent.com/dooservice/docker-images/main/CHANGELOG.md -o image-notes.md
+          || { [ "${{ inputs.action }}" != "images" ] && echo "::warning::the images' notes stay as signed"; }
+
+      - name: Take the earlier images, checked against their signature
+        if: inputs.action == 'rollback'
+        run: |
+          base="https://get.dooservice.sh/agent/platforms/${PLATFORM}.json"
+          curl -fsSL "${base}" -o earlier.json
+          curl -fsSL "${base}.sig" -o earlier.json.sig
+          uv run python -c "
+          import msgspec
+          from dooservice_transport.releases import ReleaseSignature
+          earlier = ReleaseSignature.verify(open('earlier.json', 'rb').read(), open('earlier.json.sig').read())
+          open('images.json', 'wb').write(msgspec.json.encode(earlier.images))
+          "
+        env:
+          PLATFORM: ${{ inputs.platform }}
 
       - name: Sign the manifest
-        run: >-
-          uv run python scripts/sign_release.py --platform-images platform.toml --image-notes image-notes.md
-          --internal "${{ vars.AGENT_INTERNAL }}" --canary "${{ vars.AGENT_CANARY }}"
-          --output dist/release
+        run: |
+          case "${ACTION}" in
+            images)   asked=(--platform-images platform.toml) ;;
+            promote)  asked=(--ring "${RING}") ;;
+            security) asked=(--security) ;;
+            halt)     asked=(--halt) ;;
+            rollback) asked=(--images-from images.json) ;;
+          esac
+          uv run python scripts/sign_release.py --image-notes image-notes.md --output dist/release "${asked[@]}"
         env:
           AGENT_SIGNING_KEY: ${{ secrets.AGENT_SIGNING_KEY }}
+          ACTION: ${{ inputs.action }}
+          RING: ${{ inputs.ring }}
 
       - uses: ./.github/actions/publish-manifest
         with:

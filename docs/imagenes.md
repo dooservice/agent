@@ -24,10 +24,10 @@ por su sección [En corto](actualizaciones.md#en-corto).
 
 1. **Construir** sube cada imagen con una **revisión**, su fecha: `dooservice-odoo:18.0-20261010`.
    No llega a ningún servidor.
-2. **Fijar** (`make platform`) elige qué revisiones usan los servidores y lo firma: eso es
+2. **Fijar** (`make images`) elige qué revisiones usan los servidores y lo firma: eso es
    una plataforma. Es una decisión, y es la única que cambia imágenes.
-3. **Repartir**: la plataforma pasa por los anillos (`internal` → `canary` → `early` →
-   todos), con freno.
+3. **Repartir**: la plataforma pasa por los anillos (`canary` → `early` → `stable`), con
+   freno.
 4. **En el servidor**, el agente descarga cada imagen por su revisión, comprueba su digest,
    y cada contenedor la toma solo en su momento. Nada se borra mientras se use.
 
@@ -94,7 +94,7 @@ El workflow (`docker-images/.github/workflows/build.yml`):
 
 Después del build, y antes de fijarlo, se escribe su entrada en `docker-images/CHANGELOG.md`
 con una sección `### Novedades`: una línea por cambio y por idioma (`- es:`, `- en:`), escrita
-para el cliente. `make platform` no firma un build sin ella, y el panel se la muestra a los
+para el cliente. `make images` no firma un build sin ella, y el panel se la muestra a los
 servidores que reciben esa plataforma.
 
 Un build de una sola versión solo crea esa revisión: la plataforma siguiente puede mezclar
@@ -105,13 +105,13 @@ revisiones (18.0 del 10, las demás del 2), y su nota lo dice.
 ## Fijar: la plataforma
 
 ```bash
-cd dooservice-agent && make platform
+cd dooservice-agent && make images
 ```
 
 1. Lee `platform.toml`, que dice qué seguir: `dooservice-odoo:18.0`.
 2. Pregunta al registro qué digest tiene ahora esa etiqueta y qué revisión le corresponde.
 3. Una imagen que no cambió respecto a la plataforma publicada conserva su revisión.
-4. Firma la plataforma, la guarda para poder volver a ella y la publica en `internal`.
+4. Firma la plataforma, la guarda para poder volver a ella y la publica en `canary`.
 5. El resumen de la ejecución dice qué trae, imagen por imagen:
    `odoo 18.0: 18.0-20261002 → 18.0-20261010`, `postgres: 16-20261002, unchanged`.
 
@@ -123,11 +123,11 @@ Un servidor nunca descarga «lo último»: descarga exactamente lo que la plataf
 
 | Qué | Cuándo |
 |---|---|
-| Build de imágenes y `make platform` | Una vez por semana, o cada dos |
+| Build de imágenes y `make images` | Una vez por semana, o cada dos |
 | Release del agente (`make bump`) | Cuando haga falta; no cambia imágenes |
 | Plataforma urgente | Solo por seguridad |
 
-Cada plataforma nueva empieza otra vez por `internal`: si se publican varias al día, ninguna
+Cada plataforma nueva empieza otra vez por `canary`: si se publican varias al día, ninguna
 madura en los anillos y a los clientes no les llega nada. Agrupar es lo que hace que el freno
 proteja.
 
@@ -195,7 +195,7 @@ Odoo 18.0 · rev. 2 oct · la de 10 oct no arrancó  [Reintentar]
 Si una plataforma trajo una imagen mala:
 
 ```bash
-make rollback PLATFORM=2026.10.09.0737
+make rollback PLATFORM=2026.10.2
 ```
 
 - Firma de nuevo una plataforma con **las imágenes** de aquella, en el mismo anillo al que
@@ -248,7 +248,7 @@ contenedor ni las imágenes de otros (ni otro Traefik, ni el orquestador).
 | Construir y la revisión | `docker-images/.github/workflows/build.yml`, `*/build.sh` |
 | Qué seguir | `dooservice-agent/platform.toml` |
 | Fijar, guardar y la nota | `dooservice-agent/scripts/platform_images.py`, `manifest_writer.py`, `published.py` |
-| Volver atrás | `dooservice-agent/.github/workflows/rollback.yml` |
+| Volver atrás | `dooservice-agent/.github/workflows/platform.yml` (`action=rollback`) |
 | Descargar, nombrar, quitar | core: `dooservice_docker/client.py` (`ensure_image`), `images.py` (`remove_unused`) |
 | El ciclo de vida en el servidor | core: `dooservice_sdk/platform/` (`pins.py`, `convergence.py`, `downloads.py`) |
 | `images` y `images clean` | core: `platform/inventory.py`; agente: `cli/commands/images.py` |

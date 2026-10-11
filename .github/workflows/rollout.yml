@@ -1,6 +1,6 @@
 name: Rollout
 
-# Every hour, the published platform one ring further — internal, canary, early, all —
+# Every hour, the published platform one ring further — canary, early, stable —
 # once it has spent its hours in the ring and the orchestrator says the servers it reached
 # are well. When they are not, it is halted where it is and this run fails, which is what
 # mails somebody; it goes on only by `make promote`.
@@ -42,8 +42,7 @@ jobs:
         id: decide
         run: |
           set +e
-          uv run python scripts/rollout.py --internal "${{ vars.AGENT_INTERNAL }}" \
-            --canary "${{ vars.AGENT_CANARY }}" --output dist/release
+          uv run python scripts/rollout.py --output dist/release
           status=$?
           echo "halted=$([ ${status} -ne 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
           echo "signed=$([ -f dist/release/manifest.json ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
@@ -63,5 +62,5 @@ jobs:
       - name: Say it was halted
         if: steps.decide.outputs.halted == 'true'
         run: |
-          echo "The platform was halted; see the Decide step for why. Resume with make promote RING=<ring>."
+          echo "The platform was halted; see the Decide step for why. Resume with make promote RING=<early|stable>."
           exit 1

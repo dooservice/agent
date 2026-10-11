@@ -65,13 +65,13 @@ jobs:
           echo "$BODY" >> "$GITHUB_OUTPUT"
           echo "EOF" >> "$GITHUB_OUTPUT"
 
-      # gitd travels with the agent: the version in GITD_VERSION, taken from gitd's own
+      # gitd travels with the agent: the version in platform.toml, taken from gitd's own
       # release, checked against the checksum published beside it, and put next to the
       # agent under its own versioned path.
       - name: Fetch the gitd this release ships
         id: gitd
         run: |
-          version="$(tr -d '[:space:]' < GITD_VERSION)"
+          version="$(python3 -c "import tomllib; print(tomllib.load(open('platform.toml', 'rb'))['gitd']['version'])")"
           gh release download "${version}" --repo dooservice/gitd --dir dist/gitd \
             --pattern dooservice-gitd-linux-amd64 --pattern dooservice-gitd-linux-amd64.sha256
           expected="$(tr -d '[:space:]' < dist/gitd/dooservice-gitd-linux-amd64.sha256)"
@@ -94,10 +94,11 @@ jobs:
           mkdir -p "${served}/agent/${VERSION}" "${served}/gitd/${GITD}"
           cp dist/dooservice-agent "${served}/agent/${VERSION}/dooservice-agent"
           cp dist/gitd/dooservice-gitd "${served}/gitd/${GITD}/dooservice-gitd"
+          printf '[rings]\ncanary = ["%s"]\n' "$(hostname)" > /tmp/upgrade-rings.toml
           uv run python scripts/sign_release.py \
             --version "${VERSION}" --sha256 "$(cat dist/dooservice-agent.sha256)" \
             --gitd-version "${GITD}" --gitd-sha256 "${GITD_SHA256}" \
-            --ring internal --internal "$(hostname)" --output "${served}/agent" > /dev/null
+            --ring canary --rings /tmp/upgrade-rings.toml --output "${served}/agent" > /dev/null
         env:
           VERSION: ${{ steps.tag.outputs.version }}
           GITD: ${{ steps.gitd.outputs.version }}
@@ -207,7 +208,7 @@ jobs:
       # The manifest is what servers update from, so it moves only once the binaries it
       # names are in place. A release is a new platform with this agent and the images the
       # published platform already pins: an agent release never changes an image, only
-      # `make platform` does. It starts in the internal ring; the hourly rollout takes it
+      # `make images` does. It starts in canary; the hourly rollout takes it
       # further while the servers it reached stay well.
       - name: Sign the release manifest
         run: >-
@@ -216,8 +217,6 @@ jobs:
           --sha256 "$(cat dist/dooservice-agent.sha256)"
           --gitd-version "${{ steps.gitd.outputs.version }}"
           --gitd-sha256 "${{ steps.gitd.outputs.sha256 }}"
-          --internal "${{ vars.AGENT_INTERNAL }}"
-          --canary "${{ vars.AGENT_CANARY }}"
           --output dist/release
         env:
           AGENT_SIGNING_KEY: ${{ secrets.AGENT_SIGNING_KEY }}

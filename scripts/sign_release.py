@@ -1,14 +1,15 @@
 """Write and sign the manifest every server converges to.
 
     uv run python scripts/sign_release.py --version 1.88.0 --sha256 <hash> \
-        --gitd-version 0.1.0 --gitd-sha256 <hash> --platform-images platform.toml
+        --gitd-version 0.4.0 --gitd-sha256 <hash>
     uv run python scripts/sign_release.py --platform-images platform.toml
-    uv run python scripts/sign_release.py --ring canary
+    uv run python scripts/sign_release.py --ring early
+    uv run python scripts/sign_release.py --security
     uv run python scripts/sign_release.py --halt
 
-Run by the release, platform, promote and rollout workflows with the private key in
-AGENT_SIGNING_KEY. A new agent or a new set of images is a new platform, which starts in
-the `internal` ring; whatever is not given is carried over from the manifest being
+Run by the release, platform and rollout workflows with the private key in
+AGENT_SIGNING_KEY. A new agent or a new set of images is a new platform, `2026.10.3`, which
+starts in `canary`; whatever is not given is carried over from the manifest being
 replaced, so moving a platform to another ring changes nothing else about it.
 """
 
@@ -19,10 +20,11 @@ import os
 from pathlib import Path
 import sys
 
-from dooservice_transport.releases import ReleaseSignature, Ring
+from dooservice_transport.releases import ReleaseSignature
 from manifest_writer import ReleaseManifestWriter
 import msgspec
 from published import PublishedManifest
+from release_rings import PLATFORM_FILE, RING_NAMES, RingPlan
 
 
 def arguments() -> argparse.Namespace:
@@ -35,12 +37,9 @@ def arguments() -> argparse.Namespace:
     parser.add_argument("--images-from", default="", help="the images of an earlier platform, to go back to")
     parser.add_argument("--image-notes", default="", help="docker-images' CHANGELOG.md, for the notes of new builds")
     parser.add_argument("--changelog", default="", help="the agent's CHANGELOG.md; this repository's if omitted")
-    parser.add_argument("--ring", default="", choices=["", *list(Ring)], help="move the platform to this ring")
-    parser.add_argument("--rollout", type=int, default=100, help="share of everybody, in the `all` ring")
-    parser.add_argument("--urgent", action="store_true", help="install without waiting for the window")
-    parser.add_argument("--min-version", default=None, help="oldest agent still allowed; carried over if omitted")
-    parser.add_argument("--internal", default="", help="comma-separated ids of the internal ring")
-    parser.add_argument("--canary", default="", help="comma-separated ids of the canary ring")
+    parser.add_argument("--ring", default="", choices=["", *RING_NAMES], help="move the platform to this ring")
+    parser.add_argument("--security", action="store_true", help="to everybody now, and nobody below this agent")
+    parser.add_argument("--rings", default=str(PLATFORM_FILE), help="the platform.toml naming the canary servers")
     parser.add_argument("--halt", action="store_true", help="stop the platform where it is")
     parser.add_argument("--output", default="dist")
     return parser.parse_args()
@@ -51,7 +50,7 @@ def sign(arguments: argparse.Namespace) -> None:
     if not seed:
         sys.exit("AGENT_SIGNING_KEY is not set")
     previous = PublishedManifest.read()
-    manifest = ReleaseManifestWriter(arguments).build(previous)
+    manifest = ReleaseManifestWriter(arguments, RingPlan.of(Path(arguments.rings))).build(previous)
     document = msgspec.json.format(msgspec.json.encode(manifest), indent=2)
     output = Path(arguments.output)
     output.mkdir(parents=True, exist_ok=True)

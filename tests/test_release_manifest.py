@@ -9,7 +9,7 @@ from pathlib import Path
 from dooservice_transport.releases import AgentBinary, NoteKind, PinnedImage, PlatformImages, ReleaseManifest, Ring
 import httpx
 from manifest_notes import ManifestNotes
-from manifest_writer import ReleaseManifestWriter
+from manifest_writer import PlatformName, ReleaseManifestWriter
 import msgspec
 from platform_images import PlatformComposition, RegistryDigests
 from published import PublishedManifest
@@ -24,65 +24,112 @@ IMAGES = PlatformImages(odoo={"18.0": PinnedImage(repository="odoo", tag="18.0",
 
 def published(**fields: object) -> ReleaseManifest:
     defaults: dict[str, object] = {
-        "version": "1.87.2", "binaries": {"linux-amd64": BINARY}, "platform": "2026.10.01.0300", "images": IMAGES,
-        "ring": Ring.CANARY, "ring_since": "2026-10-01T03:00:00+00:00", "canary": ["agent-1"],
+        "version": "1.87.2",
+        "binaries": {"linux-amd64": BINARY},
+        "platform": "2026.10.01.0300",
+        "images": IMAGES,
+        "ring": Ring.CANARY,
+        "ring_since": "2026-10-01T03:00:00+00:00",
+        "canary": ["agent-1"],
     }
     return ReleaseManifest(**{**defaults, **fields})
 
 
 def given(**fields: object) -> argparse.Namespace:
     defaults: dict[str, object] = {
-        "version": "", "sha256": "", "gitd_version": "", "gitd_sha256": "", "platform_images": "", "images_from": "",
-        "ring": "", "image_notes": "", "changelog": str(NOTED),
-        "rollout": 100, "urgent": False, "min_version": None, "internal": "lab-1", "canary": "agent-1,agent-2",
-        "halt": False, "output": "dist",
+        "version": "",
+        "sha256": "",
+        "gitd_version": "",
+        "gitd_sha256": "",
+        "platform_images": "",
+        "images_from": "",
+        "ring": "",
+        "image_notes": "",
+        "changelog": str(NOTED),
+        "security": False,
+        "halt": False,
+        "output": "dist",
     }
     return argparse.Namespace(**{**defaults, **fields})
 
 
-def test_a_new_agent_is_a_new_platform_that_starts_inside() -> None:
-    manifest = ReleaseManifestWriter(given(version="1.88.0", sha256="c" * 64)).build(published())
+def writer(**fields: object) -> ReleaseManifestWriter:
+    return ReleaseManifestWriter(given(**fields), RingPlan(["agent-1", "agent-2"]))
+
+
+def test_a_new_agent_is_a_new_platform_that_starts_in_canary() -> None:
+    manifest = writer(version="1.88.0", sha256="c" * 64).build(published())
     assert manifest.platform != "2026.10.01.0300"
-    assert manifest.ring is Ring.INTERNAL
-    assert manifest.canary == ["lab-1"]
+    assert manifest.ring is Ring.CANARY
+    assert manifest.canary == ["agent-1", "agent-2"]
     assert manifest.rollout_percent == 0
+    assert not manifest.early
     assert manifest.images == IMAGES
 
 
+def test_a_platform_is_named_by_its_month_and_how_many_came_before() -> None:
+    october = datetime(2026, 10, 20, tzinfo=UTC)
+    assert PlatformName.after(published(platform="2026.10.09.0737"), october) == "2026.10.1"
+    assert PlatformName.after(published(platform="2026.10.4"), october) == "2026.10.5"
+    assert PlatformName.after(published(platform="2026.09.7"), october) == "2026.10.1"
+    assert PlatformName.after(None, october) == "2026.10.1"
+
+
+def test_a_platform_keeps_when_it_was_made_from_ring_to_ring() -> None:
+    made = writer(version="1.88.0", sha256="c" * 64).build(published())
+    assert made.platform_at
+    assert writer(ring="early").build(made).platform_at == made.platform_at
+    assert writer(ring="early").build(published()).platform_at == ""
+
+
 def test_moving_a_ring_keeps_the_platform_and_its_images() -> None:
-    manifest = ReleaseManifestWriter(given(ring="early")).build(published())
+    manifest = writer(ring="early").build(published())
     assert manifest.platform == "2026.10.01.0300"
     assert manifest.binaries["linux-amd64"] == BINARY
-    assert manifest.canary == ["lab-1", "agent-1", "agent-2"]
+    assert manifest.canary == ["agent-1", "agent-2"]
     assert manifest.early
     assert manifest.ring_since != "2026-10-01T03:00:00+00:00"
 
 
-def test_everybody_is_the_share_and_everything_before_it() -> None:
-    manifest = ReleaseManifestWriter(given(ring="all", rollout=100)).build(published())
+def test_stable_is_everybody_and_everything_before_it() -> None:
+    manifest = writer(ring="stable").build(published())
+    assert manifest.ring is Ring.ALL
     assert manifest.rollout_percent == 100
     assert manifest.early
 
 
+def test_a_security_fix_goes_to_everybody_now_and_nobody_stays_below_it() -> None:
+    manifest = writer(security=True).build(published())
+    assert (manifest.ring, manifest.urgent, manifest.min_version) == (Ring.ALL, True, "1.87.2")
+    assert manifest.rollout_percent == 100
+    assert not writer(ring="stable").build(manifest).urgent
+
+
 def test_a_halt_stays_until_the_platform_is_moved_on_purpose() -> None:
-    halted = ReleaseManifestWriter(given(halt=True)).build(published())
+    halted = writer(halt=True).build(published())
     assert halted.halted
     assert halted.ring is Ring.CANARY
-    assert ReleaseManifestWriter(given()).build(halted).halted
-    assert not ReleaseManifestWriter(given(ring="early")).build(halted).halted
+    assert writer().build(halted).halted
+    assert not writer(ring="early").build(halted).halted
 
 
-def test_a_ring_with_nobody_named_in_it_is_not_waited_for() -> None:
-    assert RingPlan("", "agent-1").nobody_in(Ring.INTERNAL)
-    assert not RingPlan("", "agent-1").nobody_in(Ring.CANARY)
-    assert not RingPlan("", "").nobody_in(Ring.EARLY)
+def test_the_old_internal_ring_and_an_empty_canary_are_not_waited_for() -> None:
+    assert RingPlan(["agent-1"]).nobody_in(Ring.INTERNAL)
+    assert RingPlan.after(Ring.INTERNAL) is Ring.CANARY
+    assert not RingPlan(["agent-1"]).nobody_in(Ring.CANARY)
+    assert RingPlan([]).nobody_in(Ring.CANARY)
+    assert not RingPlan([]).nobody_in(Ring.EARLY)
 
 
-def test_the_internal_servers_are_named_before_the_ring_reaches_them() -> None:
-    manifest = ReleaseManifest(version="1.0.0", binaries={})
-    RingPlan("ours", "agent-1").place(manifest, Ring.INTERNAL, 0)
-    assert manifest.canary == ["ours"]
-    assert manifest.internal_servers == ["ours", "agent-1"]
+def test_the_canary_servers_come_from_the_platform_file(tmp_path: Path) -> None:
+    listed = tmp_path / "platform.toml"
+    listed.write_text('[rings]\ncanary = ["agent-1", " lab-2 "]\n')
+    assert RingPlan.of(listed).canary == ["agent-1", "lab-2"]
+    assert RingPlan.of().canary, "this repository's platform.toml names its canary servers"
+
+
+def test_the_rings_are_called_canary_early_and_stable() -> None:
+    assert [RingPlan.label(ring) for ring in (Ring.CANARY, Ring.EARLY, Ring.ALL)] == ["canary", "early", "stable"]
 
 
 def test_the_hours_in_a_ring_count_from_when_it_got_there() -> None:
@@ -126,7 +173,7 @@ def test_the_same_image_keeps_its_name_on_the_next_platform() -> None:
 
 
 def test_an_agent_release_keeps_the_published_images() -> None:
-    manifest = ReleaseManifestWriter(given(version="1.94.0", sha256="c" * 64)).build(published())
+    manifest = writer(version="1.94.0", sha256="c" * 64).build(published())
     assert manifest.platform != "2026.10.01.0300"
     assert manifest.images == IMAGES
 
@@ -135,10 +182,18 @@ def test_going_back_takes_the_images_of_an_earlier_platform(tmp_path: Path) -> N
     earlier = PlatformImages(odoo={"18.0": PinnedImage(repository="odoo", tag="18.0-20261002", digest="sha256:e")})
     images_file = tmp_path / "images.json"
     images_file.write_bytes(msgspec.json.encode(earlier))
-    manifest = ReleaseManifestWriter(given(images_from=str(images_file), ring="canary")).build(published())
+    manifest = writer(images_from=str(images_file), ring="canary").build(published())
     assert manifest.images == earlier
     assert manifest.version == "1.87.2"
     assert manifest.ring is Ring.CANARY
+
+
+def test_going_back_stays_in_the_ring_the_bad_images_reached(tmp_path: Path) -> None:
+    images_file = tmp_path / "images.json"
+    images_file.write_bytes(msgspec.json.encode(IMAGES))
+    manifest = writer(images_from=str(images_file)).build(published(ring=Ring.EARLY))
+    assert manifest.ring is Ring.EARLY
+    assert manifest.platform != "2026.10.01.0300"
 
 
 def test_a_revision_is_told_by_its_date() -> None:
@@ -215,16 +270,16 @@ def test_a_release_without_novedades_is_not_signed(tmp_path: Path) -> None:
     changelog = tmp_path / "CHANGELOG.md"
     changelog.write_text(AGENT_NOTES)
     with pytest.raises(SystemExit, match="Novedades"):
-        ReleaseManifestWriter(given(version="1.87.9", sha256="c" * 64, changelog=str(changelog))).build(published())
+        writer(version="1.87.9", sha256="c" * 64, changelog=str(changelog)).build(published())
 
 
 def test_a_new_release_puts_its_notes_before_the_ones_carried_over(tmp_path: Path) -> None:
     changelog = tmp_path / "CHANGELOG.md"
     changelog.write_text(AGENT_NOTES)
-    first = ReleaseManifestWriter(given(version="1.88.0", sha256="c" * 64, changelog=str(changelog))).build(published())
-    second = ReleaseManifestWriter(given(version="1.94.0", sha256="d" * 64, changelog=str(changelog))).build(first)
+    first = writer(version="1.88.0", sha256="c" * 64, changelog=str(changelog)).build(published())
+    second = writer(version="1.94.0", sha256="d" * 64, changelog=str(changelog)).build(first)
     assert [note.version for note in second.notes] == ["1.94.0", "1.88.0"]
-    promoted = ReleaseManifestWriter(given(ring="canary", changelog=str(changelog))).build(second)
+    promoted = writer(ring="canary", changelog=str(changelog)).build(second)
     assert promoted.notes == second.notes
 
 
@@ -241,10 +296,8 @@ def test_a_new_build_of_the_images_brings_its_notes(tmp_path: Path) -> None:
 def test_a_corrected_text_reaches_the_next_signing(tmp_path: Path) -> None:
     changelog = tmp_path / "CHANGELOG.md"
     changelog.write_text(AGENT_NOTES)
-    released = ReleaseManifestWriter(given(version="1.94.0", sha256="d" * 64, changelog=str(changelog))).build(
-        published()
-    )
+    released = writer(version="1.94.0", sha256="d" * 64, changelog=str(changelog)).build(published())
     corrected = AGENT_NOTES.replace("Update hours are set from the panel.", "Update schedules are set in the panel.")
     changelog.write_text(corrected)
-    promoted = ReleaseManifestWriter(given(ring="canary", changelog=str(changelog))).build(released)
+    promoted = writer(ring="canary", changelog=str(changelog)).build(released)
     assert promoted.notes[0].lines["en"] == ["Update schedules are set in the panel."]

@@ -1,11 +1,12 @@
 """Take the published platform one ring further, or stop it, every hour.
 
-    uv run python scripts/rollout.py --internal <ids> --canary <ids>
+    uv run python scripts/rollout.py
 
-A ring is left once the platform has spent its hours there and the orchestrator says the
-servers it reached are well: none put a step back, few went silent, and their jobs fail
-no more than usual. When they are not, the platform is halted where it is — the workflow
-fails, which is the mail — and goes further only by `make promote`.
+canary → early → stable. A ring is left once the platform has spent its hours there and
+the orchestrator says the servers it reached are well: none put a step back, few went
+silent, and their jobs fail no more than usual. When they are not, the platform is halted
+where it is — the workflow fails, which is the mail — and goes further only by
+`make promote`.
 
 Writes a new manifest to `--output` only when it changes something; the workflow
 publishes it when it is there.
@@ -15,12 +16,13 @@ from __future__ import annotations
 
 import argparse
 import os
+from pathlib import Path
 import sys
 
 from dooservice_transport.releases import Ring
 import httpx
 from published import PublishedManifest
-from release_rings import RingPlan
+from release_rings import PLATFORM_FILE, RingPlan
 from sign_release import sign
 
 SILENT_SHARE = 0.05
@@ -56,38 +58,47 @@ class RolloutHealth:
 
 def advance(arguments: argparse.Namespace) -> None:
     current = PublishedManifest.read()
-    if current is None or current.halted or (current.ring == Ring.ALL and current.rollout_percent >= 100):
-        print("Nothing to do: no platform, halted, or everywhere already")
+    if current is None or current.halted or current.ring is Ring.ALL:
+        print("Nothing to do: no platform, halted, or stable already")
         return
-    plan = RingPlan(arguments.internal, arguments.canary)
-    waited = RingPlan.hours_in(current) >= current.ring.minimum_hours
-    if not waited and not plan.nobody_in(current.ring):
-        print(f"{current.platform} stays in {current.ring}: its hours there are not up")
+    plan = RingPlan.of(Path(arguments.rings))
+    here, there = RingPlan.label(current.ring), RingPlan.label(RingPlan.after(current.ring))
+    empty = plan.nobody_in(current.ring)
+    if not empty and RingPlan.hours_in(current) < current.ring.minimum_hours:
+        print(f"{current.platform} stays in {here}: its hours there are not up")
         return
     configured = os.environ.get("ORCHESTRATOR_URL") and os.environ.get("ROLLOUT_TOKEN")
-    if not plan.nobody_in(current.ring) and not configured:
-        print(f"{current.platform} stays in {current.ring}: there is no orchestrator to ask how its servers are")
+    if not empty and not configured:
+        print(f"{current.platform} stays in {here}: there is no orchestrator to ask how its servers are")
         return
-    problem = RolloutHealth(current.platform).problem() if not plan.nobody_in(current.ring) else ""
+    problem = "" if empty else RolloutHealth(current.platform).problem()
     if problem:
         sign(signing(arguments, halt=True))
-        sys.exit(f"{current.platform} halted in {current.ring}: {problem}")
-    sign(signing(arguments, ring=current.ring.next()))
-    print(f"{current.platform} goes from {current.ring} to {current.ring.next()}")
+        sys.exit(f"{current.platform} halted in {here}: {problem}")
+    sign(signing(arguments, ring=there))
+    print(f"{current.platform} goes from {here} to {there}")
 
 
 def signing(arguments: argparse.Namespace, ring: str = "", halt: bool = False) -> argparse.Namespace:
     return argparse.Namespace(
-        version="", sha256="", gitd_version="", gitd_sha256="", platform_images="", images_from="",
-        image_notes="", changelog="",
-        ring=str(ring), rollout=100, urgent=False, min_version=None, internal=arguments.internal,
-        canary=arguments.canary, halt=halt, output=arguments.output,
+        version="",
+        sha256="",
+        gitd_version="",
+        gitd_sha256="",
+        platform_images="",
+        images_from="",
+        image_notes="",
+        changelog="",
+        ring=ring,
+        security=False,
+        rings=arguments.rings,
+        halt=halt,
+        output=arguments.output,
     )
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--internal", default="")
-    parser.add_argument("--canary", default="")
+    parser.add_argument("--rings", default=str(PLATFORM_FILE))
     parser.add_argument("--output", default="dist/release")
     advance(parser.parse_args())

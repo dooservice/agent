@@ -1,6 +1,15 @@
-# The images a platform pins, by tag. Each tag is resolved to its digest when the platform
-# is signed (`make platform`, or a release), so what servers run is exactly what was in
-# the registry at that moment, whatever the tag points at later.
+# What every server runs besides this agent, and who receives a platform first.
+#
+# Images are written by tag; signing a platform resolves each to the revision and digest
+# it has at that moment, so a server runs exactly those bytes whatever the tag says later.
+# Only `make images` pins images anew; an agent release carries the published ones over.
+
+[gitd]
+version = "0.4.0"
+
+[rings]
+# Our own servers with real customers: every platform starts here and spends a day.
+canary = ["dooservice-agent-1"]
 
 [infrastructure]
 postgres = "ghcr.io/dooservice/dooservice-postgres:16"

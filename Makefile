@@ -1,4 +1,4 @@
-.PHONY: help core promote halt platform rollout rollback install clean test test-fast lint lint-fix format format-check \
+.PHONY: help core images promote security halt rollout rollback status install clean test test-fast lint lint-fix format format-check \
         typecheck check ci agent-build bump bump-patch bump-minor bump-major
 
 .DEFAULT_GOAL := help
@@ -118,26 +118,30 @@ bump: ## Release a specific version: make bump VERSION=1.2.0
 	git push origin $(VERSION)
 	@echo "$(GREEN)✓ Agent v$(VERSION) tagged — CI will build and publish the binary$(NC)"
 
-promote: ## Move the platform to a ring: make promote RING=canary [PERCENT=100] [URGENT=true] [MIN=1.88.0]
-	gh workflow run promote.yml --repo dooservice/agent \
-	    -f ring=$(RING) \
-	    -f rollout_percent=$(or $(PERCENT),100) \
-	    -f urgent=$(or $(URGENT),false) \
-	    -f min_version=$(MIN)
-	@echo "$(GREEN)✓ Promoting the platform$(if $(RING), to $(RING),) — servers pick it up within the hour$(NC)"
+images: ## A new platform with the images of platform.toml, in canary: make images
+	gh workflow run platform.yml --repo dooservice/agent -f action=images
+	@echo "$(GREEN)✓ Pinning the images of platform.toml — the new platform starts in canary$(NC)"
+
+promote: ## Move the platform to a ring without waiting: make promote RING=early|stable
+	@case "$(RING)" in canary|early|stable) ;; *) echo "$(RED)Set RING: canary, early or stable$(NC)"; exit 1;; esac
+	gh workflow run platform.yml --repo dooservice/agent -f action=promote -f ring=$(RING)
+	@echo "$(GREEN)✓ Promoting the platform to $(RING) — servers pick it up within the hour$(NC)"
+
+security: ## A security fix: to everybody now, nobody below this agent: make security
+	gh workflow run platform.yml --repo dooservice/agent -f action=security
+	@echo "$(YELLOW)✓ Sending the platform to everybody now — within the hour, without waiting for windows$(NC)"
 
 halt: ## Stop the platform where it is: make halt
-	gh workflow run promote.yml --repo dooservice/agent -f halt=true
+	gh workflow run platform.yml --repo dooservice/agent -f action=halt
 	@echo "$(YELLOW)✓ Halting the platform — it goes on only with make promote$(NC)"
 
-platform: ## A new platform with the same agent and the images of platform.toml: make platform
-	gh workflow run platform.yml --repo dooservice/agent
-	@echo "$(GREEN)✓ Pinning the images of platform.toml — it starts in the internal ring$(NC)"
-
-rollback: ## Back to the images of an earlier platform: make rollback PLATFORM=2026.10.09.0737
-	@[ "$(PLATFORM)" != "" ] || { echo "$(RED)Set PLATFORM: make rollback PLATFORM=2026.10.09.0737$(NC)"; exit 1; }
-	gh workflow run rollback.yml --repo dooservice/agent -f platform=$(PLATFORM)
+rollback: ## Back to the images of an earlier platform: make rollback PLATFORM=2026.10.2
+	@[ "$(PLATFORM)" != "" ] || { echo "$(RED)Set PLATFORM: make rollback PLATFORM=2026.10.2$(NC)"; exit 1; }
+	gh workflow run platform.yml --repo dooservice/agent -f action=rollback -f platform=$(PLATFORM)
 	@echo "$(YELLOW)✓ Going back to the images of $(PLATFORM) — servers take them within the hour$(NC)"
 
 rollout: ## Run the hourly rollout now: make rollout
 	gh workflow run rollout.yml --repo dooservice/agent
+
+status: ## Where the published platform is: make status
+	@cd scripts && $(UV) run --frozen python platform_status.py
