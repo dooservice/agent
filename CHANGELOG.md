@@ -2,6 +2,17 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.103.1] — 2026-10-11
+
+### Novedades
+- es: La prueba de restauración semanal ya funciona; antes fallaba en todos los
+  servidores sin llegar a restaurar la copia.
+- en: The weekly restore test now works; it used to fail on every server before the
+  backup was restored.
+
+### Fixed
+- Core 3.16.1: la prueba entra como el superusuario de la plataforma.
+
 ## [1.103.0] — 2026-10-10
 
 ### Novedades
