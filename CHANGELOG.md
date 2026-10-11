@@ -2,6 +2,20 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.104.0] — 2026-10-11
+
+### Novedades
+- es: Clonación de un entorno a partir de una de sus copias de seguridad completas, además de
+  su estado actual.
+- en: An environment can be cloned from one of its full backups, as well as from its
+  current state.
+
+### Added
+- Core 3.18.0. Anuncia `clone/from-backup`.
+
+### Removed
+- El aviso por `[updates]` en `agent.toml`: los horarios se ponen desde el panel desde 1.97.0.
+
 ## [1.103.1] — 2026-10-11
 
 ### Novedades

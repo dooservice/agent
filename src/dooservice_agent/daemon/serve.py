@@ -21,7 +21,12 @@ from dooservice_db_agent.repositories import BackupRepository, EnvironmentReposi
 from dooservice_models import BackupStatus, EnvironmentMode, LifecycleState
 from dooservice_protocol.jobs import JobKind
 from dooservice_sdk import DooServiceSDK
-from dooservice_sdk.backup.capabilities import HISTORY_CAPABILITY, ORIGIN_CAPABILITY, VERIFY_CAPABILITY
+from dooservice_sdk.backup.capabilities import (
+    CLONE_CAPABILITY,
+    HISTORY_CAPABILITY,
+    ORIGIN_CAPABILITY,
+    VERIFY_CAPABILITY,
+)
 from dooservice_sdk.console import ConsoleManager, OperatorImages
 from dooservice_sdk.environments.conf_refresh import ConfRefresh
 from dooservice_sdk.jobs.dispatcher import WorkflowDispatcher
@@ -140,9 +145,10 @@ class HeartbeatSender:
         Operator consoles are announced per Odoo version, and only once that version's
         image is on this server: the first one would otherwise sit through the pull.
 
-        Forgetting the history of retired backups, testing that a backup restores and
-        restoring from a place somebody picks are announced always: they need nothing the connection may lack, only an agent recent
-        enough to know what they mean. So are results that carry this agent's id, which
+        Forgetting the history of retired backups, testing that a backup restores,
+        restoring from a place somebody picks and cloning from a backup are announced
+        always: they need nothing the connection may lack, only an agent recent enough to
+        know what they mean. So are results that carry this agent's id, which
         the orchestrator answers by narrowing what this agent may publish to its own
         results.
         """
@@ -152,6 +158,7 @@ class HeartbeatSender:
             HISTORY_CAPABILITY,
             VERIFY_CAPABILITY,
             ORIGIN_CAPABILITY,
+            CLONE_CAPABILITY,
             RESULTS_CAPABILITY,
             PLATFORM_CAPABILITY,
             SCHEDULE_CAPABILITY,

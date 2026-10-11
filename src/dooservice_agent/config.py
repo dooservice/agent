@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import logging
 import os
 from pathlib import Path
 import shutil
@@ -16,7 +15,6 @@ TEMPLATES_DIR      = Path(__file__).parent / "templates"
 DEFAULT_CONFIG_PATH = DEFAULT_DATA_DIR / "agent.toml"
 DEFAULT_RELEASES_URL = "https://get.dooservice.sh"
 
-log = logging.getLogger(__name__)
 
 
 def resolve_agent_id() -> str:
@@ -45,8 +43,6 @@ class AgentConfig(msgspec.Struct, frozen=True):
     def from_toml(cls, path: Path) -> AgentConfig:
         with open(path) as file:
             data = tomlkit.load(file).unwrap()
-        if "updates" in data:
-            log.warning("[updates] in %s is no longer read; the update hours are set from the panel", path)
         return cls(
             nats_url=data.get("nats_url", ""),
             region=data.get("region", ""),
