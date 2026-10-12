@@ -49,6 +49,8 @@ PLATFORM_CAPABILITY = "platform/1"
 SCHEDULE_CAPABILITY = "schedule/1"
 #: «Update now» takes the published platform too, not only the agent.
 TAKE_NOW_CAPABILITY = "platform-now/1"
+#: A console on production: read only as a role of its own, changes only while allowed.
+PRODUCTION_CONSOLE_CAPABILITY = "console/production/1"
 AGENT_VERSION = version("dooservice-agent")
 
 
@@ -153,6 +155,8 @@ class HeartbeatSender:
         results.
         """
         consoles = self.consoles.capabilities() if self.transport.can_serve_consoles() else []
+        if consoles:
+            consoles = [*consoles, PRODUCTION_CONSOLE_CAPABILITY]
         return [
             *consoles,
             HISTORY_CAPABILITY,

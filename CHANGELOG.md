@@ -2,6 +2,24 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.105.0] — 2026-10-12
+
+### Novedades
+- es: Consola en producción, si un dueño la activa en los ajustes de la organización:
+  abrirla pide un código que aprueba un administrador del proyecto, y abre en solo
+  lectura, con un usuario de base de datos propio de cada sesión. Para cambiar datos se
+  pulsa «Permitir cambios», que pide otro código, hace antes una copia de la base y avisa
+  a los dueños; todo lo que se ejecuta queda registrado. Nunca se instalan módulos ni se
+  publica código desde ahí.
+- en: Console on production, when an owner turns it on in the organization settings:
+  opening it takes a code an admin of the project approves, and it opens read only, with
+  a database user of each session's own. Changing data takes “Allow changes”, which asks
+  for another code, backs up the database first and tells the owners; everything run
+  there is recorded. Modules are never installed and code is never published from there.
+
+### Added
+- Core 3.20.0. Anuncia `console/production/1`.
+
 ## [1.104.0] — 2026-10-11
 
 ### Novedades
