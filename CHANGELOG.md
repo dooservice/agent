@@ -2,6 +2,13 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [Unreleased]
+
+### Changed
+- Core 3.22.0. Al firmar una plataforma, `scripts/release_rings.py` ya no escribe
+  `internal_servers` en el manifiesto, y el anillo `internal` ya no existe: el primero es
+  `canary`.
+
 ## [1.107.0] — 2026-10-13
 
 ### Novedades

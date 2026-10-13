@@ -113,9 +113,8 @@ def test_a_halt_stays_until_the_platform_is_moved_on_purpose() -> None:
     assert not writer(ring="early").build(halted).halted
 
 
-def test_the_old_internal_ring_and_an_empty_canary_are_not_waited_for() -> None:
-    assert RingPlan(["agent-1"]).nobody_in(Ring.INTERNAL)
-    assert RingPlan.after(Ring.INTERNAL) is Ring.CANARY
+def test_an_empty_canary_is_not_waited_for() -> None:
+    assert RingPlan.after(Ring.CANARY) is Ring.EARLY
     assert not RingPlan(["agent-1"]).nobody_in(Ring.CANARY)
     assert RingPlan([]).nobody_in(Ring.CANARY)
     assert not RingPlan([]).nobody_in(Ring.EARLY)

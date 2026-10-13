@@ -3,8 +3,7 @@
 Three rings: `canary`, our own servers with real customers, named in `platform.toml`;
 `early`, the servers whose owners asked to go first, which the orchestrator knows and the
 manifest only switches on; and `stable`, everybody. `stable` is written `all` in the
-manifest, and the ring `internal` stays readable there, because servers already installed
-read those words: a platform left in `internal` simply moves on to `canary`.
+manifest, because servers already installed read that word.
 """
 
 from __future__ import annotations
@@ -38,19 +37,18 @@ class RingPlan:
 
     @staticmethod
     def after(ring: Ring) -> Ring:
-        return Ring.CANARY if ring is Ring.INTERNAL else ring.next()
+        return ring.next()
 
     def members(self, ring: Ring) -> list[str]:
         return list(self.canary) if ring.includes(Ring.CANARY) else []
 
     def nobody_in(self, ring: Ring) -> bool:
-        """A ring with no server of its own to wait for: the old `internal`, or canary with no names."""
-        return ring is Ring.INTERNAL or (ring is Ring.CANARY and not self.canary)
+        """A ring with no server of its own to wait for: canary with no names."""
+        return ring is Ring.CANARY and not self.canary
 
     def place(self, manifest: ReleaseManifest, ring: Ring) -> None:
         manifest.ring = ring
         manifest.canary = self.members(ring)
-        manifest.internal_servers = list(self.canary)
         manifest.early = ring.includes(Ring.EARLY)
         manifest.rollout_percent = 100 if ring is Ring.ALL else 0
 
