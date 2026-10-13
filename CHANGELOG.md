@@ -2,7 +2,22 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
-## [Unreleased]
+## [1.108.0] — 2026-10-13
+
+### Novedades
+- es: Actualizar los submódulos de un proyecto ya no falla la primera vez con «could not
+  read … with the key at …». Antes había que pulsar de nuevo para que funcionara.
+- en: Updating a project's submodules no longer fails the first time with «could not read
+  … with the key at …». Before, it took a second click to go through.
+
+### Fixed
+- **gitd 0.4.1.** Al actualizar un entorno, el `git fetch` desde el pool del repositorio
+  intentaba traer también los submódulos cuyo commit fijado cambiaba (`on-demand`, lo que
+  git hace por defecto), y sus pools aún no tenían ese commit: gitd los trae justo después.
+  El fetch fallaba con «Errors during submodule fetch» y el segundo intento pasaba porque
+  las ramas ya se habían movido. Ahora no entra en los submódulos.
+- **Core 3.22.1.** Un fallo que no es de acceso dice el repositorio y lo que git dijo, en
+  lugar de culpar a la clave del proyecto.
 
 ### Changed
 - Core 3.22.0. Al firmar una plataforma, `scripts/release_rings.py` ya no escribe
