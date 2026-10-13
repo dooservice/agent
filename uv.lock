@@ -252,7 +252,7 @@ wheels = [
 
 [[package]]
 name = "dooservice-agent"
-version = "1.108.0"
+version = "1.109.0"
 source = { editable = "." }
 dependencies = [
     { name = "apscheduler" },
