@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from types import SimpleNamespace
+from typing import Any
 
 from dooservice_transport.protocol.server_state import GitdState, PlatformState
 from dooservice_transport.protocol.update_schedule import UpdateSchedule
@@ -17,7 +18,7 @@ LIMA = UpdateSchedule(timezone="America/Lima")
 def test_the_revisions_of_the_round_reach_the_heartbeat(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(platform_module.FailedRelease, "read", staticmethod(lambda: ""))
     monkeypatch.setattr(platform_module.UpdaterState, "read", staticmethod(platform_module.UpdaterState))
-    watcher = PlatformWatcher.__new__(PlatformWatcher)
+    watcher: Any = PlatformWatcher.__new__(PlatformWatcher)
     watcher.early = SimpleNamespace(enabled=lambda: False)
     watcher.schedule = SimpleNamespace(read=lambda: LIMA)
     watcher.convergence = SimpleNamespace(state=PlatformState(

@@ -6,6 +6,7 @@ from __future__ import annotations
 import asyncio
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 
 from dooservice_transport.protocol.update_schedule import UpdateSchedule
 from dooservice_transport.releases import ReleaseManifest
@@ -18,7 +19,7 @@ from dooservice_sdk.platform.requested import RequestedPlatform
 def watcher(tmp_path: Path, platform: str, taken: str = "2026.10.01.0300") -> tuple[PlatformWatcher, list]:
     asked: list = []
     release = ReleaseManifest(version="1.0.0", binaries={}, platform=platform, rollout_percent=0)
-    watching = PlatformWatcher.__new__(PlatformWatcher)
+    watching: Any = PlatformWatcher.__new__(PlatformWatcher)
     watching.agent_id = "customer-1"
     watching.sdk = SimpleNamespace(pins=SimpleNamespace(platform=taken))
 
