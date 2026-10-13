@@ -81,10 +81,14 @@ class PlatformComposition:
 
     @staticmethod
     def resolve(path: Path, stamp: str) -> PlatformImages:
+        """`[preview] odoo` marks the versions Odoo has not released yet; each needs its image."""
         listed = tomllib.loads(path.read_text())
+        preview = listed.get("preview", {}).get("odoo", [])
+        if missing := [version for version in preview if version not in listed.get("odoo", {})]:
+            sys.exit(f"preview names {', '.join(missing)} with no Odoo image; the platform is not signed")
         with httpx.Client(timeout=30, follow_redirects=True) as client:
             registry = RegistryDigests(client)
-            return PlatformImages(**{
+            return PlatformImages(preview=preview, **{
                 section: {key: registry.digest(label, stamp) for key, label in listed.get(section, {}).items()}
                 for section in ("infrastructure", "odoo", "operator")
             })

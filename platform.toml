@@ -23,6 +23,11 @@ traefik = "traefik:v3.7.14"
 "19.0" = "ghcr.io/dooservice/dooservice-odoo:19.0"
 "20.0" = "ghcr.io/dooservice/dooservice-odoo:20.0"
 
+[preview]
+# Odoo versions above that Odoo has not released yet: the panel shows them as a preview.
+# Empty once every version listed is released.
+odoo = []
+
 [operator]
 "16.0" = "ghcr.io/dooservice/dooservice-operator:16.0"
 "17.0" = "ghcr.io/dooservice/dooservice-operator:17.0"

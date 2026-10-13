@@ -301,3 +301,10 @@ def test_a_corrected_text_reaches_the_next_signing(tmp_path: Path) -> None:
     changelog.write_text(corrected)
     promoted = writer(ring="canary", changelog=str(changelog)).build(released)
     assert promoted.notes[0].lines["en"] == ["Update schedules are set in the panel."]
+
+
+def test_a_preview_version_needs_its_image(tmp_path: Path) -> None:
+    listed = tmp_path / "platform.toml"
+    listed.write_text('[odoo]\n"20.0" = "ghcr.io/dooservice/dooservice-odoo:20.0"\n\n[preview]\nodoo = ["21.0"]\n')
+    with pytest.raises(SystemExit, match="21.0"):
+        PlatformComposition.resolve(listed, "20261013")

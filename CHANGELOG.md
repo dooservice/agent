@@ -2,6 +2,21 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.107.0] — 2026-10-13
+
+### Novedades
+- es: Las versiones de Odoo que ofrece el panel salen de la plataforma publicada: una
+  versión nueva aparece en cuanto la plataforma trae su imagen, sin actualizar el panel.
+  Un proyecto ya no se crea con una versión supuesta si no se indica ninguna.
+- en: The Odoo versions the panel offers come from the published platform: a new version
+  shows up as soon as the platform carries its image, with no panel update. A project is
+  no longer created on an assumed version when none is given.
+
+### Changed
+- Core 3.21.0.
+- `platform.toml` tiene `[preview] odoo`, las versiones que Odoo aún no lanzó; firmar la
+  plataforma se niega si una no tiene imagen.
+
 ## [1.106.0] — 2026-10-13
 
 ### Novedades
