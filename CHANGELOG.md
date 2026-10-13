@@ -2,6 +2,18 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.109.0] — 2026-10-13
+
+### Novedades
+- es: La prueba semanal de restauración de copias ya no marca como fallidas copias que se
+  restauran bien. Si una falla de verdad, la alerta dice qué error tuvo.
+- en: The weekly backup restore test no longer marks as failed backups that restore
+  fine. When one really fails, the alert says which error it had.
+
+### Fixed
+- Core 3.22.2: la prueba de restauración no cuenta el `SET transaction_timeout` que escribe
+  el `pg_dump` 18 de las imágenes de Odoo y que PostgreSQL 16 no conoce.
+
 ## [1.108.0] — 2026-10-13
 
 ### Novedades
