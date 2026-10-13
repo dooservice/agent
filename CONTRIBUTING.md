@@ -29,7 +29,7 @@ Please report unacceptable behavior to <support@dooservice.sh>.
 ### Setup
 
 ```bash
-git clone https://github.com/dooservice/dooservice-agent.git
+git clone https://github.com/dooservice/agent.git dooservice-agent
 cd dooservice-agent
 make install
 ```
@@ -91,7 +91,7 @@ make compile       # Compile standalone binary with PyInstaller
 
 **Security vulnerabilities**: Do NOT open a public issue. Email <support@dooservice.sh> instead.
 
-For regular bugs, open a [GitHub Issue](https://github.com/dooservice/dooservice-agent/issues/new?template=bug_report.md) with:
+For regular bugs, open a [GitHub Issue](https://github.com/dooservice/agent/issues/new?template=bug_report.md) with:
 
 - Steps to reproduce
 - Expected vs actual behavior
@@ -100,7 +100,7 @@ For regular bugs, open a [GitHub Issue](https://github.com/dooservice/dooservice
 
 ## Suggesting Features
 
-Open a [GitHub Issue](https://github.com/dooservice/dooservice-agent/issues/new?template=feature_request.md) with:
+Open a [GitHub Issue](https://github.com/dooservice/agent/issues/new?template=feature_request.md) with:
 
 - Description of the feature
 - Use case and motivation
