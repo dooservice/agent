@@ -4,8 +4,9 @@ The agent's half of an update, beside the root updater's: it reads the same sign
 every hour and as the maintenance window opens, and hands it to the SDK's convergence, which
 downloads first and changes nothing outside the window unless the platform is urgent. A
 platform asked for with «update now» is taken ahead of its ring, and its window then applies
-even with automatic updates off. What it found is what the heartbeat reports, with the agent
-and gitd as the updater left them.
+even with automatic updates off. A server just installed, with no platform and no
+environment yet, takes the published one at once: there is nothing on it to wait for. What
+it found is what the heartbeat reports, with the agent and gitd as the updater left them.
 """
 
 from __future__ import annotations
@@ -18,6 +19,7 @@ from dooservice_transport.protocol.server_state import GitdState, PlatformState
 from dooservice_transport.releases import AgentVersion
 import httpx
 
+from dooservice_db_agent import EnvironmentRepository
 from dooservice_sdk import DooServiceSDK
 from dooservice_sdk.console import ConsoleManager
 from dooservice_sdk.platform.convergence import PlatformConvergence
@@ -38,6 +40,7 @@ class PlatformWatcher:
     def __init__(self, config: AgentConfig, agent_id: str, sdk: DooServiceSDK, consoles: ConsoleManager) -> None:
         self.config = config
         self.agent_id = agent_id
+        self.sdk = sdk
         self.convergence = PlatformConvergence(sdk, consoles)
         self.downloads = SignedDownloads(config.releases_url)
         self.early = EarlyUpdates(config.sdk.data_dir)
@@ -63,12 +66,17 @@ class PlatformWatcher:
         schedule = self.schedule.read()
         asked = self.requested.covers(release.platform)
         async with self.lock:
+            first = await self.first_platform()
             return await self.convergence.converge(ConvergenceRequest(
                 release=release,
-                reached=asked or release.reaches(self.agent_id, self.early.enabled()),
+                reached=first or asked or release.reaches(self.agent_id, self.early.enabled()),
                 agent_ready=not AgentVersion.older(AGENT_VERSION, release.version),
-                in_window=(schedule.automatic or asked) and UpdateClock(schedule).in_maintenance(),
+                in_window=first or ((schedule.automatic or asked) and UpdateClock(schedule).in_maintenance()),
             ))
+
+    async def first_platform(self) -> bool:
+        """Whether this server never took a platform and runs nothing it could cut."""
+        return not self.sdk.pins.platform and not await EnvironmentRepository.list_all()
 
     async def take_now(self) -> None:
         """«Update now» takes the published platform without waiting for its ring."""

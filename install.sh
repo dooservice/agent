@@ -323,10 +323,11 @@ enrol() {
 # Where this machine is, as a word for the dashboard to show. Taken from its time
 # zone, which is the one thing a machine knows about where it stands — and a label
 # nobody has to be asked for. Empty is a fine answer: the dashboard says «no region».
+# UTC and the Etc zones name no place, only an offset, so they leave it empty.
 detect_region() {
     local zone
     zone="$(timedatectl show -p Timezone --value 2>/dev/null || cat /etc/timezone 2>/dev/null || true)"
-    [ -n "${zone}" ] || return 0
+    case "${zone}" in ""|UTC|Etc/*) return 0 ;; esac
     echo "${zone}" | tr '[:upper:]/' '[:lower:]-'
 }
 

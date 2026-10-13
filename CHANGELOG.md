@@ -2,6 +2,25 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.106.0] — 2026-10-13
+
+### Novedades
+- es: Un servidor recién instalado queda al día desde el primer momento: toma la
+  plataforma publicada en cuanto arranca, sin esperar su turno ni la ventana de
+  mantenimiento, porque todavía no tiene entornos que cortar.
+- en: A server just installed is up to date from the start: it takes the published
+  platform as soon as it starts, without waiting for its turn or the maintenance window,
+  since it has no environments yet to cut off.
+- es: La región de un servidor ya no se rellena con «etc-utc» cuando su zona horaria es
+  UTC: queda vacía y el panel dice «sin región».
+- en: A server's region is no longer filled in as “etc-utc” when its time zone is UTC: it
+  stays empty and the panel says “no region”.
+
+### Changed
+- `PlatformWatcher.first_platform`: sin plataforma y sin entornos, la ronda se da por
+  alcanzada y dentro de la ventana.
+- `install.sh`: `detect_region` deja vacías `UTC` y las zonas `Etc/*`.
+
 ## [1.105.0] — 2026-10-12
 
 ### Novedades
