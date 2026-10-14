@@ -15,10 +15,9 @@ from dooservice_git.gitd import GitdClient
 from dooservice_transport.agent import AgentTransport
 from dooservice_transport.protocol.messages import EnvironmentUsage, GitdState, JobSubmit
 from dooservice_transport.subjects import agent_inbox_prefix
-import psutil
 
-from dooservice_db_agent.repositories import BackupRepository, EnvironmentRepository
-from dooservice_models import BackupStatus, EnvironmentMode, LifecycleState
+from dooservice_db_agent.repositories import EnvironmentRepository
+from dooservice_models import EnvironmentMode, LifecycleState
 from dooservice_protocol.jobs import JobKind
 from dooservice_sdk import DooServiceSDK
 from dooservice_sdk.backup.capabilities import (
@@ -36,6 +35,7 @@ from ..config import AgentConfig
 from ..credentials import refresh_if_needed
 from ..network import resolve_server_ip
 from ..updates import FailedRelease, HealthReport, UpdateRequest, UpdaterPaths
+from .metrics import ServerMetrics
 from .platform import PlatformWatcher
 from .scheduler import BackupScheduler
 from .work import WorkInProgress
@@ -74,35 +74,35 @@ class HeartbeatSender:
     def __init__(
         self,
         transport: AgentTransport,
-        interval:  int,
-        sdk:       DooServiceSDK,
-        consoles:  ConsoleManager,
-        platform:  PlatformWatcher,
-        work:      WorkInProgress,
+        interval: int,
+        sdk: DooServiceSDK,
+        consoles: ConsoleManager,
+        platform: PlatformWatcher,
+        work: WorkInProgress,
     ) -> None:
-        self.transport  = transport
-        self.interval   = interval
-        self.sdk        = sdk
-        self.consoles   = consoles
-        self.platform   = platform
-        self.work       = work
+        self.transport = transport
+        self.interval = interval
+        self.sdk = sdk
+        self.consoles = consoles
+        self.platform = platform
+        self.work = work
         self.start_time = time.monotonic()
 
     async def run(self) -> None:
         while True:
             try:
-                uptime, last_backup_at, last_backup_ok, cpu, mem_pct, mem_used, mem_total, disk_used, disk_total = await self.collect_metrics()
+                metrics = await ServerMetrics.read(self.start_time)
                 gitd = await self.gitd_state()
                 await self.transport.send_heartbeat(
-                    uptime_seconds=uptime,
-                    last_backup_at=last_backup_at,
-                    last_backup_ok=last_backup_ok,
-                    cpu_percent=cpu,
-                    mem_percent=mem_pct,
-                    mem_used_gb=mem_used,
-                    mem_total_gb=mem_total,
-                    disk_used_gb=disk_used,
-                    disk_total_gb=disk_total,
+                    uptime_seconds=metrics.uptime_seconds,
+                    last_backup_at=metrics.last_backup_at,
+                    last_backup_ok=metrics.last_backup_ok,
+                    cpu_percent=metrics.cpu_percent,
+                    mem_percent=metrics.mem_percent,
+                    mem_used_gb=metrics.mem_used_gb,
+                    mem_total_gb=metrics.mem_total_gb,
+                    disk_used_gb=metrics.disk_used_gb,
+                    disk_total_gb=metrics.disk_total_gb,
                     usage=await self.collect_usage(),
                     capabilities=self.capabilities(),
                     sealing_key=Sealing(self.sdk.config.data_dir).public(),
@@ -133,7 +133,9 @@ class HeartbeatSender:
         if answer is None:
             return GitdState(installed=UpdaterPaths.GITD_BINARY.exists())
         return GitdState(
-            installed=UpdaterPaths.GITD_BINARY.exists(), version=answer.version, pools_bytes=answer.pools_bytes,
+            installed=UpdaterPaths.GITD_BINARY.exists(),
+            version=answer.version,
+            pools_bytes=answer.pools_bytes,
         )
 
     def capabilities(self) -> list[str]:
@@ -181,36 +183,6 @@ class HeartbeatSender:
         except Exception:
             log.exception("Failed to collect usage for heartbeat")
             return []
-
-    async def collect_metrics(self) -> tuple[int, str | None, bool | None, float | None, float | None, float | None, float | None, float | None, float | None]:
-        uptime_seconds = int(time.monotonic() - self.start_time)
-        last_backup_at: str | None  = None
-        last_backup_ok: bool | None = None
-        cpu_percent:    float | None = None
-        mem_percent:    float | None = None
-        mem_used_gb:    float | None = None
-        mem_total_gb:   float | None = None
-        disk_used_gb:   float | None = None
-        disk_total_gb:  float | None = None
-        try:
-            backup = await BackupRepository.get_latest()
-            if backup is not None:
-                last_backup_at = backup.created_at
-                last_backup_ok = backup.status == BackupStatus.COMPLETED
-        except Exception:
-            log.exception("Failed to collect backup metrics for heartbeat")
-        try:
-            cpu_percent   = psutil.cpu_percent(interval=0.1)
-            mem           = psutil.virtual_memory()
-            mem_percent   = mem.percent
-            mem_used_gb   = round(mem.used  / 1024 ** 3, 2)
-            mem_total_gb  = round(mem.total / 1024 ** 3, 2)
-            disk          = psutil.disk_usage('/')
-            disk_used_gb  = round(disk.used  / 1024 ** 3, 2)
-            disk_total_gb = round(disk.total / 1024 ** 3, 2)
-        except Exception:
-            log.exception("Failed to collect system metrics for heartbeat")
-        return uptime_seconds, last_backup_at, last_backup_ok, cpu_percent, mem_percent, mem_used_gb, mem_total_gb, disk_used_gb, disk_total_gb
 
 
 async def request_update(job: JobSubmit, transport: AgentTransport, platform: PlatformWatcher) -> None:
@@ -313,15 +285,15 @@ async def serve(config: AgentConfig, agent_id: str) -> None:
     async with sdk, scheduler:
         await transport.connect()
         assert transport.nc is not None
-        images     = OperatorImages(sdk.docker, development_versions, sdk.pins)
-        consoles   = ConsoleManager(agent_id, transport.nc, sdk.docker, config.sdk.consoles_dir, images)
+        images = OperatorImages(sdk.docker, development_versions, sdk.pins)
+        consoles = ConsoleManager(agent_id, transport.nc, sdk.docker, config.sdk.consoles_dir, images)
         await consoles.recover()
         RetiredCases.remove(config.sdk.data_dir)
         dispatcher = WorkflowDispatcher(sdk, scheduler, consoles)
-        platform   = PlatformWatcher(config, agent_id, sdk, consoles)
-        work       = WorkInProgress(dispatcher, scheduler, platform)
+        platform = PlatformWatcher(config, agent_id, sdk, consoles)
+        work = WorkInProgress(dispatcher, scheduler, platform)
         dispatcher.on_change = work.report
-        sender     = HeartbeatSender(transport, config.heartbeat_interval, sdk, consoles, platform, work)
+        sender = HeartbeatSender(transport, config.heartbeat_interval, sdk, consoles, platform, work)
         await dispatcher.settle_cut_off(transport.report_completed, transport.report_failed)
 
         background_tasks: set[asyncio.Task] = set()
@@ -330,14 +302,16 @@ async def serve(config: AgentConfig, agent_id: str) -> None:
             if job.kind == JobKind.AGENT_UPDATE:
                 await request_update(job, transport, platform)
                 return
-            task = asyncio.create_task(dispatcher.run(
-                job_id=job.job_id,
-                kind=job.kind,
-                args=job.args,
-                on_progress=transport.report_progress,
-                on_completed=transport.report_completed,
-                on_failed=transport.report_failed,
-            ))
+            task = asyncio.create_task(
+                dispatcher.run(
+                    job_id=job.job_id,
+                    kind=job.kind,
+                    args=job.args,
+                    on_progress=transport.report_progress,
+                    on_completed=transport.report_completed,
+                    on_failed=transport.report_failed,
+                )
+            )
             background_tasks.add(task)
             task.add_done_callback(background_tasks.discard)
 
@@ -347,9 +321,9 @@ async def serve(config: AgentConfig, agent_id: str) -> None:
         )
 
         heartbeat_task = asyncio.create_task(sender.run())
-        images_task    = asyncio.create_task(images.run())
-        remount_task   = asyncio.create_task(catch_up_environments(sdk))
-        platform_task  = asyncio.create_task(platform.run())
+        images_task = asyncio.create_task(images.run())
+        remount_task = asyncio.create_task(catch_up_environments(sdk))
+        platform_task = asyncio.create_task(platform.run())
         try:
             await asyncio.Event().wait()
         except (asyncio.CancelledError, KeyboardInterrupt):

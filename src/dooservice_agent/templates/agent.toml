@@ -37,7 +37,6 @@ debug    = false
 #   shared_buffers      = 25% of RAM
 #   effective_cache_size = 75% of RAM
 [sdk.postgres]
-superuser_password   = "change_me"
 max_connections      = 300
 shared_buffers       = "512MB"
 effective_cache_size = "1536MB"

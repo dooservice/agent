@@ -11,10 +11,9 @@ import tomlkit
 from dooservice_models import DEFAULT_DATA_DIR
 from dooservice_sdk import Config
 
-TEMPLATES_DIR      = Path(__file__).parent / "templates"
+TEMPLATES_DIR = Path(__file__).parent / "templates"
 DEFAULT_CONFIG_PATH = DEFAULT_DATA_DIR / "agent.toml"
 DEFAULT_RELEASES_URL = "https://get.dooservice.sh"
-
 
 
 def resolve_agent_id() -> str:
@@ -22,18 +21,18 @@ def resolve_agent_id() -> str:
 
 
 class AgentConfig(msgspec.Struct, frozen=True):
-    nats_url:               str = ""
-    region:                 str = ""
-    heartbeat_interval:     int = 30
+    nats_url: str = ""
+    region: str = ""
+    heartbeat_interval: int = 30
     max_concurrent_backups: int = 3
-    agent_id:               str = ""
-    orchestrator_url:       str = ""
+    agent_id: str = ""
+    orchestrator_url: str = ""
     #: Optional. Detected on each start when empty — see `network.resolve_server_ip`.
     #: The one thing about this machine the orchestrator cannot work out for itself,
     #: and what every DNS record it creates for this server points at.
-    server_ip:              str = ""
+    server_ip: str = ""
     #: Where the signed release manifest and the binaries are downloaded from.
-    releases_url:           str = DEFAULT_RELEASES_URL
+    releases_url: str = DEFAULT_RELEASES_URL
     sdk: Config = msgspec.field(default_factory=Config)
 
     def resolve_agent_id(self) -> str:

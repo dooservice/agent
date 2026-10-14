@@ -15,11 +15,13 @@ development, and should not outlive that by much.
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Callable
 import logging
+from typing import Protocol
 from uuid import UUID
 
 from dooservice_db_agent import EnvironmentRepository
-from dooservice_models import Environment, LifecycleState
+from dooservice_models import Backup, Environment, LifecycleState
 from dooservice_sdk.backup.upkeep import BackupUpkeep
 
 log = logging.getLogger(__name__)
@@ -28,8 +30,16 @@ ROUND_SECONDS = 3600
 FIRST_ROUND_AFTER_SECONDS = 300
 
 
+class Upkeeping(Protocol):
+    async def retry_uploads(self, environment: Environment, project_name: str) -> int: ...
+
+    def release_local_copies(self, environment: Environment, project_name: str, backups: list[Backup]) -> int: ...
+
+
 class BackupRound:
-    def __init__(self, sdk, env_locks: dict[UUID, asyncio.Lock], upkeep=BackupUpkeep) -> None:
+    def __init__(
+        self, sdk, env_locks: dict[UUID, asyncio.Lock], upkeep: Callable[..., Upkeeping] = BackupUpkeep
+    ) -> None:
         self.sdk = sdk
         self.env_locks = env_locks
         self.upkeep = upkeep

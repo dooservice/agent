@@ -23,16 +23,16 @@ IMAGES = PlatformImages(odoo={"18.0": PinnedImage(repository="odoo", tag="18.0",
 
 
 def published(**fields: object) -> ReleaseManifest:
-    defaults: dict[str, object] = {
-        "version": "1.87.2",
-        "binaries": {"linux-amd64": BINARY},
-        "platform": "2026.10.01.0300",
-        "images": IMAGES,
-        "ring": Ring.CANARY,
-        "ring_since": "2026-10-01T03:00:00+00:00",
-        "canary": ["agent-1"],
-    }
-    return ReleaseManifest(**{**defaults, **fields})
+    manifest = ReleaseManifest(
+        version="1.87.2",
+        binaries={"linux-amd64": BINARY},
+        platform="2026.10.01.0300",
+        images=IMAGES,
+        ring=Ring.CANARY,
+        ring_since="2026-10-01T03:00:00+00:00",
+        canary=["agent-1"],
+    )
+    return msgspec.structs.replace(manifest, **fields)
 
 
 def given(**fields: object) -> argparse.Namespace:
@@ -305,5 +305,5 @@ def test_a_corrected_text_reaches_the_next_signing(tmp_path: Path) -> None:
 def test_a_preview_version_needs_its_image(tmp_path: Path) -> None:
     listed = tmp_path / "platform.toml"
     listed.write_text('[odoo]\n"20.0" = "ghcr.io/dooservice/dooservice-odoo:20.0"\n\n[preview]\nodoo = ["21.0"]\n')
-    with pytest.raises(SystemExit, match="21.0"):
+    with pytest.raises(SystemExit, match=r"21\.0"):
         PlatformComposition.resolve(listed, "20261013")

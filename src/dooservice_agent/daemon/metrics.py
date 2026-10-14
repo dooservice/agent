@@ -1,0 +1,62 @@
+"""What a heartbeat says about the machine: how long it has been up, its last backup, and its load."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+import logging
+import time
+
+import psutil
+
+from dooservice_db_agent.repositories import BackupRepository
+from dooservice_models import BackupStatus
+
+log = logging.getLogger(__name__)
+
+GIGABYTE = 1024**3
+
+
+@dataclass
+class ServerMetrics:
+    """One reading. A figure that could not be measured stays None rather than costing the heartbeat."""
+
+    uptime_seconds: int
+    last_backup_at: str | None = None
+    last_backup_ok: bool | None = None
+    cpu_percent: float | None = None
+    mem_percent: float | None = None
+    mem_used_gb: float | None = None
+    mem_total_gb: float | None = None
+    disk_used_gb: float | None = None
+    disk_total_gb: float | None = None
+
+    @classmethod
+    async def read(cls, started_at: float) -> ServerMetrics:
+        metrics = cls(uptime_seconds=int(time.monotonic() - started_at))
+        await metrics.read_backup()
+        metrics.read_load()
+        return metrics
+
+    async def read_backup(self) -> None:
+        try:
+            backup = await BackupRepository.get_latest()
+        except Exception:
+            log.exception("Failed to collect backup metrics for heartbeat")
+            return
+        if backup is not None:
+            self.last_backup_at = backup.created_at
+            self.last_backup_ok = backup.status == BackupStatus.COMPLETED
+
+    def read_load(self) -> None:
+        try:
+            self.cpu_percent = psutil.cpu_percent(interval=0.1)
+            memory = psutil.virtual_memory()
+            disk = psutil.disk_usage("/")
+        except Exception:
+            log.exception("Failed to collect system metrics for heartbeat")
+            return
+        self.mem_percent = memory.percent
+        self.mem_used_gb = round(memory.used / GIGABYTE, 2)
+        self.mem_total_gb = round(memory.total / GIGABYTE, 2)
+        self.disk_used_gb = round(disk.used / GIGABYTE, 2)
+        self.disk_total_gb = round(disk.total / GIGABYTE, 2)

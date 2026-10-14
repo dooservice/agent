@@ -13,12 +13,14 @@ from dooservice_transport.releases import PinnedImage, PlatformImages
 import httpx
 
 DOCKER_HUB = "registry-1.docker.io"
-MANIFEST_TYPES = ", ".join((
-    "application/vnd.oci.image.index.v1+json",
-    "application/vnd.docker.distribution.manifest.list.v2+json",
-    "application/vnd.oci.image.manifest.v1+json",
-    "application/vnd.docker.distribution.manifest.v2+json",
-))
+MANIFEST_TYPES = ", ".join(
+    (
+        "application/vnd.oci.image.index.v1+json",
+        "application/vnd.docker.distribution.manifest.list.v2+json",
+        "application/vnd.oci.image.manifest.v1+json",
+        "application/vnd.docker.distribution.manifest.v2+json",
+    )
+)
 CHALLENGE = re.compile(r'(\w+)="([^"]*)"')
 DATED_TAGS_TRIED = 5
 OUR_IMAGES = "ghcr.io/dooservice/"
@@ -88,10 +90,13 @@ class PlatformComposition:
             sys.exit(f"preview names {', '.join(missing)} with no Odoo image; the platform is not signed")
         with httpx.Client(timeout=30, follow_redirects=True) as client:
             registry = RegistryDigests(client)
-            return PlatformImages(preview=preview, **{
-                section: {key: registry.digest(label, stamp) for key, label in listed.get(section, {}).items()}
-                for section in ("infrastructure", "odoo", "operator")
-            })
+            return PlatformImages(
+                preview=preview,
+                **{
+                    section: {key: registry.digest(label, stamp) for key, label in listed.get(section, {}).items()}
+                    for section in ("infrastructure", "odoo", "operator")
+                },
+            )
 
     @staticmethod
     def keep_names(resolved: PlatformImages, published: PlatformImages) -> PlatformImages:

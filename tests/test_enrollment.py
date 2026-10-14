@@ -91,8 +91,6 @@ async def test_enrolling_without_a_url_is_refused_before_any_request() -> None:
         await EnrollmentClient("").enroll("token-abc", "vps-1")
 
 
-
-# ── Spending the token ───────────────────────────────────────────────────────
 #
 # This is what `dooservice-agent enroll` drives, and what the installer calls
 # during setup. It runs once, in front of someone, so it fails loudly.
@@ -102,9 +100,15 @@ CREDS = "-----BEGIN NATS USER JWT-----\nabc\n------END NATS USER JWT------\n"
 
 def accepting_with_creds() -> Orchestrator:
     return Orchestrator(
-        httpx.Response(200, json={
-            "agent_id": "vps-1", "agent_pk": AGENT_PK, "org_id": ORG_ID, "nats_creds": CREDS,
-        })
+        httpx.Response(
+            200,
+            json={
+                "agent_id": "vps-1",
+                "agent_pk": AGENT_PK,
+                "org_id": ORG_ID,
+                "nats_creds": CREDS,
+            },
+        )
     )
 
 
@@ -150,7 +154,6 @@ async def test_a_refused_token_writes_nothing_and_raises(tmp_path: Path) -> None
     assert not (tmp_path / "enrollment.json").exists()
 
 
-# ── The domain the orchestrator hands over ────────────────────────────────────
 # Enrollment is the cold start: this machine has no NATS identity yet, and its proxy
 # needs a hostname before it can ask for a certificate. So the reply carries the
 # domain — and, as the assertions below insist, nothing else.
@@ -265,7 +268,7 @@ class TestTheNameItIsClaimedUnder:
     def test_the_installer_hands_the_name_to_the_claim(self) -> None:
         """Otherwise --name only reaches the config file, written after the claim."""
         installer = (Path(__file__).resolve().parents[1] / "install.sh").read_text()
-        claim = installer[installer.index("BINARY_NAME}\" enroll"):][:400]
+        claim = installer[installer.index('BINARY_NAME}" enroll') :][:400]
 
         assert "--name" in claim.splitlines()[1]
 

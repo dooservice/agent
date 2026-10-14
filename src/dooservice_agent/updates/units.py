@@ -21,7 +21,10 @@ class Units:
         """
         done = subprocess.run(
             [str(UpdaterPaths.INSTALLED_BINARY), "agent", "install"],
-            capture_output=True, text=True, timeout=120, check=False,
+            capture_output=True,
+            text=True,
+            timeout=120,
+            check=False,
         )
         if done.returncode != 0:
             log.error("agent install failed: %s", (done.stderr or done.stdout).strip())

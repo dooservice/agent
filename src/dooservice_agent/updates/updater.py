@@ -26,8 +26,13 @@ log = logging.getLogger(__name__)
 
 class Updater:
     def __init__(
-        self, agent_id: str, current_version: str, schedule: UpdateSchedule, releases_url: str,
-        early: bool = False, gitd_socket: Path = Path("/run/dooservice/gitd.sock"),
+        self,
+        agent_id: str,
+        current_version: str,
+        schedule: UpdateSchedule,
+        releases_url: str,
+        early: bool = False,
+        gitd_socket: Path = Path("/run/dooservice/gitd.sock"),
     ) -> None:
         self.agent_id = agent_id
         self.current_version = current_version

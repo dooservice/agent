@@ -74,9 +74,7 @@ async def refresh_if_needed(
     log.warning("NATS credentials are at or past expiry; asking the orchestrator for new ones")
     try:
         async with httpx.AsyncClient(timeout=RENEW_TIMEOUT_SECONDS, transport=transport) as client:
-            response = await client.post(
-                f"{orchestrator_url.rstrip('/')}{RENEW_PATH}", json=request
-            )
+            response = await client.post(f"{orchestrator_url.rstrip('/')}{RENEW_PATH}", json=request)
         response.raise_for_status()
         renewed = response.json()["creds"]
     except Exception as error:

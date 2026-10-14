@@ -18,9 +18,9 @@ from ..output import output
 app = cyclopts.App(name="images", help="See and clean the platform's images on this server")
 
 COLOURS = {
-    ImageStanding.PINNED:    "green",
-    ImageStanding.PREVIOUS:  "cyan",
-    ImageStanding.IN_USE:    "yellow",
+    ImageStanding.PINNED: "green",
+    ImageStanding.PREVIOUS: "cyan",
+    ImageStanding.IN_USE: "yellow",
     ImageStanding.LEFT_OVER: "dim",
 }
 

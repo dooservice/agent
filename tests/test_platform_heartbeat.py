@@ -21,11 +21,13 @@ def test_the_revisions_of_the_round_reach_the_heartbeat(monkeypatch: pytest.Monk
     watcher: Any = PlatformWatcher.__new__(PlatformWatcher)
     watcher.early = SimpleNamespace(enabled=lambda: False)
     watcher.schedule = SimpleNamespace(read=lambda: LIMA)
-    watcher.convergence = SimpleNamespace(state=PlatformState(
-        adopted="2026.10.09.1653",
-        environment_revisions={"e1": "18.0-20261009"},
-        odoo_revisions={"18.0": "18.0-20261009"},
-    ))
+    watcher.convergence = SimpleNamespace(
+        state=PlatformState(
+            adopted="2026.10.09.1653",
+            environment_revisions={"e1": "18.0-20261009"},
+            odoo_revisions={"18.0": "18.0-20261009"},
+        )
+    )
 
     sent = watcher.state(GitdState(installed=True, version="0.2.0"))
 

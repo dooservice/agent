@@ -34,29 +34,29 @@ clean: ## Remove build artifacts and caches
 	find . -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true
 
 test: ## Run all tests
-	$(UV) run $(PYTEST) -v --tb=short || [ $$? -eq 5 ]
+	$(UV) run $(PYTEST) -q
 
 test-fast: ## Run tests, stop on first failure
 	$(UV) run $(PYTEST) -x --tb=short || [ $$? -eq 5 ]
 
 lint: ## Run ruff linter
-	$(UV) run $(RUFF) check src/
+	$(UV) run $(RUFF) check src tests scripts
 
 lint-fix: ## Auto-fix lint issues
-	$(UV) run $(RUFF) check --fix src/
+	$(UV) run $(RUFF) check --fix src tests scripts
 
 format: ## Format code
-	$(UV) run $(RUFF) format src/
+	$(UV) run $(RUFF) format src tests scripts
 
 format-check: ## Check formatting without changes
-	$(UV) run $(RUFF) format --check src/
+	$(UV) run $(RUFF) format --check src tests scripts
 
 typecheck: ## Run basedpyright
-	$(UV) run basedpyright src/
+	$(UV) run basedpyright src tests scripts
 
-check: lint format-check ## Lint + format check
+check: lint format-check typecheck test ## Everything CI runs before a release
 
-ci: install check test ## Full CI pipeline locally
+ci: install check ## Full CI pipeline locally
 
 agent-build: ## Compile standalone binary via PyInstaller
 	$(UV) run pyinstaller --clean --noconfirm $(AGENT_SPEC)

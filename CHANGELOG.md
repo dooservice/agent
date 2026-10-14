@@ -2,6 +2,27 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.110.0] — 2026-10-14
+
+### Novedades
+- es: Cada servidor nuevo tiene su propia contraseña de base de datos, generada al
+  instalarlo; ya no existe una contraseña por defecto compartida.
+- en: Each new server gets its own database password, generated when it is installed;
+  there is no longer a shared default password.
+
+### Security
+- **Core 3.23.0.** Sin contraseña de superusuario de PostgreSQL conocida: si la
+  configuración no trae una, el servidor genera una aleatoria y la guarda en
+  `{data_dir}/secrets/postgres-superuser` (0600). La plantilla `agent.toml` que el agente
+  copia cuando no hay configuración ya no trae `change_me`.
+
+### Changed
+- El latido mide el servidor con `ServerMetrics` (`daemon/metrics.py`) en vez de una tupla
+  de nueve valores; la ronda de copias recibe su mantenimiento por un protocolo.
+- **Cero avisos de lint, tipos y formato** en `src`, `tests` y `scripts`, sin silenciar
+  nada; tipos propios para `nkeys`. `make check` ejecuta lint, formato, tipos y tests, y
+  el CI de cada push y el del release ejecutan exactamente eso.
+
 ## [1.109.0] — 2026-10-13
 
 ### Novedades

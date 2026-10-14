@@ -23,13 +23,9 @@ SEED = "SUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
 
 
 def document_expiring_at(expiry: int) -> str:
-    import base64
-
     body = base64.urlsafe_b64encode(json.dumps({"exp": expiry}).encode()).decode().rstrip("=")
     return credentials.render(f"header.{body}.signature", SEED)
 
-
-# ── Deciding ─────────────────────────────────────────────────────────────────
 
 def test_a_fresh_credential_is_left_alone() -> None:
     assert not needs_renewal(document_expiring_at(int(time.time()) + 20 * 24 * 3600))
@@ -45,13 +41,9 @@ def test_an_expired_one_is_renewed() -> None:
 
 
 def test_one_without_an_expiry_is_left_for_the_server_to_judge() -> None:
-    import base64
-
     body = base64.urlsafe_b64encode(json.dumps({"sub": "U1"}).encode()).decode().rstrip("=")
     assert not needs_renewal(credentials.render(f"h.{body}.s", SEED))
 
-
-# ── Asking ───────────────────────────────────────────────────────────────────
 
 async def test_a_spent_credential_is_replaced_on_disk(tmp_path: Path) -> None:
     path = tmp_path / "nats.creds"
@@ -61,9 +53,7 @@ async def test_a_spent_credential_is_replaced_on_disk(tmp_path: Path) -> None:
     async def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(200, json={"creds": replacement})
 
-    renewed = await refresh_if_needed(
-        path, "https://api.example", transport=httpx.MockTransport(handler)
-    )
+    renewed = await refresh_if_needed(path, "https://api.example", transport=httpx.MockTransport(handler))
 
     assert renewed
     assert path.read_text() == replacement
@@ -95,9 +85,7 @@ async def test_a_refused_renewal_leaves_the_old_one_untouched(tmp_path: Path) ->
     async def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(403, json={"detail": "not entitled"})
 
-    assert not await refresh_if_needed(
-        path, "https://api.example", transport=httpx.MockTransport(handler)
-    )
+    assert not await refresh_if_needed(path, "https://api.example", transport=httpx.MockTransport(handler))
     assert path.read_text() == original
 
 
@@ -108,9 +96,7 @@ async def test_an_unreachable_orchestrator_is_not_fatal(tmp_path: Path) -> None:
     async def handler(request: httpx.Request) -> httpx.Response:
         raise httpx.ConnectError("no route")
 
-    assert not await refresh_if_needed(
-        path, "https://api.example", transport=httpx.MockTransport(handler)
-    )
+    assert not await refresh_if_needed(path, "https://api.example", transport=httpx.MockTransport(handler))
 
 
 async def test_nothing_happens_without_a_credentials_file(tmp_path: Path) -> None:
@@ -127,9 +113,11 @@ async def test_nothing_happens_without_an_orchestrator_url(tmp_path: Path) -> No
 async def test_a_renewal_proves_it_holds_the_seed(tmp_path: Path) -> None:
     """The JWT alone is public; the moment signed with the seed is what proves the agent."""
     user = nkeys.from_seed(b"SUAMLK2ZNL35WSMW37E7UD4VZ7ELPKW7DHC3BWBSD2GCZ7IUQQXZIORRBU")
-    body = base64.urlsafe_b64encode(
-        json.dumps({"exp": int(time.time()) - 1, "sub": user.public_key.decode()}).encode()
-    ).decode().rstrip("=")
+    body = (
+        base64.urlsafe_b64encode(json.dumps({"exp": int(time.time()) - 1, "sub": user.public_key.decode()}).encode())
+        .decode()
+        .rstrip("=")
+    )
     jwt = f"header.{body}.signature"
     path = tmp_path / "nats.creds"
     path.write_text(credentials.render(jwt, user.seed.decode()))

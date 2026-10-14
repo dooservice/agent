@@ -5,17 +5,13 @@ from __future__ import annotations
 
 import asyncio
 from datetime import UTC, datetime
-from typing import cast
 import uuid
 
 from dooservice_agent.daemon.backup_round import BackupRound
 from dooservice_db_agent.repositories import EnvironmentRepository, ProjectRepository
 from dooservice_models import Environment, EnvironmentConfig, EnvironmentMode, LifecycleState, Project as ProjectStruct
-from dooservice_sdk.backup.upkeep import BackupUpkeep
 
 from .round_fakes import Backups, Sdk, Upkeep
-
-UPKEEP = cast("type[BackupUpkeep]", Upkeep)
 
 
 async def environment(name: str, mode: EnvironmentMode, state: LifecycleState) -> Environment:
@@ -35,7 +31,7 @@ async def test_development_environments_are_looked_after_too(db) -> None:
     await environment("gone", EnvironmentMode.PRODUCTION, LifecycleState.DELETED)
     backups = Backups()
 
-    await BackupRound(Sdk(backups), {}, UPKEEP).run()
+    await BackupRound(Sdk(backups), {}, Upkeep).run()
 
     assert sorted(name for step, name in backups.calls if step == "retry") == ["dev", "prod"]
 
@@ -44,7 +40,7 @@ async def test_a_failing_retention_does_not_stop_the_rest(db) -> None:
     await environment("prod", EnvironmentMode.PRODUCTION, LifecycleState.ACTIVE)
     backups = Backups(retention_fails=True)
 
-    await BackupRound(Sdk(backups), {}, UPKEEP).run()
+    await BackupRound(Sdk(backups), {}, Upkeep).run()
 
     assert [step for step, _ in backups.calls] == ["retry", "retention", "release"]
 
@@ -55,6 +51,6 @@ async def test_an_environment_already_busy_is_left_for_the_next_round(db) -> Non
     await lock.acquire()
     backups = Backups()
 
-    await BackupRound(Sdk(backups), {busy.id: lock}, UPKEEP).run()
+    await BackupRound(Sdk(backups), {busy.id: lock}, Upkeep).run()
 
     assert backups.calls == []

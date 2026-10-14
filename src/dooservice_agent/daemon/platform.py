@@ -67,12 +67,14 @@ class PlatformWatcher:
         asked = self.requested.covers(release.platform)
         async with self.lock:
             first = await self.first_platform()
-            return await self.convergence.converge(ConvergenceRequest(
-                release=release,
-                reached=first or asked or release.reaches(self.agent_id, self.early.enabled()),
-                agent_ready=not AgentVersion.older(AGENT_VERSION, release.version),
-                in_window=first or ((schedule.automatic or asked) and UpdateClock(schedule).in_maintenance()),
-            ))
+            return await self.convergence.converge(
+                ConvergenceRequest(
+                    release=release,
+                    reached=first or asked or release.reaches(self.agent_id, self.early.enabled()),
+                    agent_ready=not AgentVersion.older(AGENT_VERSION, release.version),
+                    in_window=first or ((schedule.automatic or asked) and UpdateClock(schedule).in_maintenance()),
+                )
+            )
 
     async def first_platform(self) -> bool:
         """Whether this server never took a platform and runs nothing it could cut."""

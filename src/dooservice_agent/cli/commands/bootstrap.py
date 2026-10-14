@@ -45,14 +45,14 @@ async def configure() -> None:
 
     async with open_sdk() as sdk:
         proxy_config = await sdk.bootstrap.configure(
-            base_domain       = proxy.base_domain,
-            secondary_domains = proxy.secondary_domains,
-            acme_email        = proxy.acme_email,
-            staging           = proxy.staging,
-            dashboard_enabled = proxy.dashboard_enabled,
-            dashboard_domain  = proxy.dashboard_domain,
-            server_ip         = server_ip,
-            tls_mode          = proxy.tls_mode or TlsMode.ACME_HTTP,
+            base_domain=proxy.base_domain,
+            secondary_domains=proxy.secondary_domains,
+            acme_email=proxy.acme_email,
+            staging=proxy.staging,
+            dashboard_enabled=proxy.dashboard_enabled,
+            dashboard_domain=proxy.dashboard_domain,
+            server_ip=server_ip,
+            tls_mode=proxy.tls_mode or TlsMode.ACME_HTTP,
         )
 
     output.success(f"Proxy configured for '{proxy_config.base_domain}'.")
@@ -111,11 +111,11 @@ async def status() -> None:
 
     table = output.table(["Service", "Status", "Container ID"])
     for svc in (pg_status, pgdog_status):
-        state     = "[green]running[/green]" if svc.running else "[red]stopped[/red]"
+        state = "[green]running[/green]" if svc.running else "[red]stopped[/red]"
         container = svc.container_id[:12] if svc.container_id else "-"
         table.add_row(svc.name, state, container)
 
-    proxy_state     = "[green]running[/green]" if proxy_status.running else "[red]stopped[/red]"
+    proxy_state = "[green]running[/green]" if proxy_status.running else "[red]stopped[/red]"
     proxy_container = proxy_status.container_id[:12] if proxy_status.container_id else "-"
     table.add_row("traefik", proxy_state, proxy_container)
 

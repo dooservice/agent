@@ -7,6 +7,7 @@ from pathlib import Path
 
 from dooservice_transport.protocol.update_schedule import UpdateSchedule, UpdateWindow
 from dooservice_transport.releases import AgentBinary, ReleaseManifest
+import msgspec
 import pytest
 
 from dooservice_agent.errors import UpdateFailedError
@@ -49,12 +50,12 @@ def server(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 
 def release(**fields: object) -> ReleaseManifest:
-    defaults: dict[str, object] = {
-        "version": "1.85.0",
-        "binaries": {"linux-amd64": AgentBinary(path="agent/1.85.0/dooservice-agent", sha256="0" * 64)},
-        "rollout_percent": 100,
-    }
-    return ReleaseManifest(**{**defaults, **fields})
+    manifest = ReleaseManifest(
+        version="1.85.0",
+        binaries={"linux-amd64": AgentBinary(path="agent/1.85.0/dooservice-agent", sha256="0" * 64)},
+        rollout_percent=100,
+    )
+    return msgspec.structs.replace(manifest, **fields)
 
 
 #: A server whose agent restarts only between 02:00 and 05:00 UTC.
@@ -155,9 +156,16 @@ def signed_for(content: bytes) -> ReleaseManifest:
 async def test_a_healthy_agent_keeps_the_new_binary(monkeypatch: pytest.MonkeyPatch) -> None:
     subject = updater()
     monkeypatch.setattr(subject, "download", FakeDownload(b"new agent"))
-    monkeypatch.setattr(Updater, "switch_to", staticmethod(lambda binary: (
-        binary.replace(UpdaterPaths.INSTALLED_BINARY), HealthReport.write("1.85.0"),
-    )))
+    monkeypatch.setattr(
+        Updater,
+        "switch_to",
+        staticmethod(
+            lambda binary: (
+                binary.replace(UpdaterPaths.INSTALLED_BINARY),
+                HealthReport.write("1.85.0"),
+            )
+        ),
+    )
     await subject.install(signed_for(b"new agent"))
     assert UpdaterPaths.INSTALLED_BINARY.read_bytes() == b"new agent"
     assert UpdaterPaths.PREVIOUS_BINARY.read_bytes() == b"old agent"
@@ -185,7 +193,12 @@ async def test_a_download_that_does_not_match_changes_nothing(monkeypatch: pytes
 
 def test_a_server_that_asked_to_go_early_gets_the_early_ring() -> None:
     early = Updater(
-        "customer", "1.84.0", NIGHTLY, "https://get.example.com", early=True, gitd_socket=Path("/nowhere"),
+        "customer",
+        "1.84.0",
+        NIGHTLY,
+        "https://get.example.com",
+        early=True,
+        gitd_socket=Path("/nowhere"),
     )
     assert not early.decide(release(rollout_percent=0), requested=False, now=at(3)).install
     assert early.decide(release(rollout_percent=0, early=True), requested=False, now=at(3)).install
@@ -214,8 +227,10 @@ async def test_a_busy_agent_is_not_restarted_and_a_request_is_kept(monkeypatch: 
     monkeypatch.setattr(subject, "download", FakeDownload(b"new agent"))
     restarts: list[Path] = []
     monkeypatch.setattr(Updater, "switch_to", staticmethod(restarts.append))
+
     async def manifest() -> ReleaseManifest:
         return signed_for(b"new agent")
+
     monkeypatch.setattr(subject.downloads, "manifest", manifest)
     BusyReport.write(["env.clone"])
     decision = await UpdateRun(subject).run(requested=True)
@@ -228,9 +243,16 @@ async def test_a_busy_agent_is_not_restarted_and_a_request_is_kept(monkeypatch: 
 async def test_the_agent_finishing_its_job_lets_the_update_go_on(monkeypatch: pytest.MonkeyPatch) -> None:
     subject = updater()
     monkeypatch.setattr(subject, "download", FakeDownload(b"new agent"))
-    monkeypatch.setattr(Updater, "switch_to", staticmethod(lambda binary: (
-        binary.replace(UpdaterPaths.INSTALLED_BINARY), HealthReport.write("1.85.0"),
-    )))
+    monkeypatch.setattr(
+        Updater,
+        "switch_to",
+        staticmethod(
+            lambda binary: (
+                binary.replace(UpdaterPaths.INSTALLED_BINARY),
+                HealthReport.write("1.85.0"),
+            )
+        ),
+    )
     BusyReport.write(["env.clone"])
     asyncio.get_running_loop().call_later(0.1, BusyReport.write, [])
     await subject.install(signed_for(b"new agent"))

@@ -18,17 +18,17 @@ from ..output import output
 
 app = cyclopts.App(name="agent", help="Manage the dooservice-agent daemon via systemd")
 
-SERVICE_NAME   = "dooservice-agent"
-UNIT_PATH      = Path(f"/etc/systemd/system/{SERVICE_NAME}.service")
-SERVICE_USER   = "dooservice"
-TEMPLATES_DIR  = Path(__file__).parent.parent.parent / "templates"
-UNIT_TEMPLATE  = TEMPLATES_DIR / f"{SERVICE_NAME}.service"
+SERVICE_NAME = "dooservice-agent"
+UNIT_PATH = Path(f"/etc/systemd/system/{SERVICE_NAME}.service")
+SERVICE_USER = "dooservice"
+TEMPLATES_DIR = Path(__file__).parent.parent.parent / "templates"
+UNIT_TEMPLATE = TEMPLATES_DIR / f"{SERVICE_NAME}.service"
 DEFAULT_CONFIG = DEFAULT_DATA_DIR / "agent.toml"
-UPDATER_NAME   = f"{SERVICE_NAME}-update"
-UPDATER_UNITS  = (f"{UPDATER_NAME}.service", f"{UPDATER_NAME}.timer", f"{UPDATER_NAME}.path")
-SYSTEMD_DIR    = Path("/etc/systemd/system")
-GITD_NAME      = "dooservice-gitd"
-GITD_CONFIG    = Path("/etc/dooservice/gitd.toml")
+UPDATER_NAME = f"{SERVICE_NAME}-update"
+UPDATER_UNITS = (f"{UPDATER_NAME}.service", f"{UPDATER_NAME}.timer", f"{UPDATER_NAME}.path")
+SYSTEMD_DIR = Path("/etc/systemd/system")
+GITD_NAME = "dooservice-gitd"
+GITD_CONFIG = Path("/etc/dooservice/gitd.toml")
 
 
 @app.command
@@ -54,10 +54,14 @@ def install(*, config: Path = DEFAULT_CONFIG) -> None:
         sys.exit(ExitCode.GENERAL_ERROR)
 
     for unit in UPDATER_UNITS:
-        content = (TEMPLATES_DIR / unit).read_text().format(
-            exec_start=binary,
-            config_path=config,
-            request_file=UpdaterPaths.REQUEST_FILE,
+        content = (
+            (TEMPLATES_DIR / unit)
+            .read_text()
+            .format(
+                exec_start=binary,
+                config_path=config,
+                request_file=UpdaterPaths.REQUEST_FILE,
+            )
         )
         (SYSTEMD_DIR / unit).write_text(content)
     UpdaterPaths.REQUEST_DIR.mkdir(parents=True, exist_ok=True)
@@ -83,9 +87,7 @@ def install_gitd(config: Path) -> None:
     """
     data_dir = AgentConfig.load(config).sdk.data_dir if config.exists() else DEFAULT_DATA_DIR
     GITD_CONFIG.parent.mkdir(parents=True, exist_ok=True)
-    GITD_CONFIG.write_text(
-        f'state = "{data_dir / "gitd"}"\nroots = ["{data_dir / "projects"}"]\n'
-    )
+    GITD_CONFIG.write_text(f'state = "{data_dir / "gitd"}"\nroots = ["{data_dir / "projects"}"]\n')
     for directory in (data_dir / "gitd", data_dir / "projects"):
         directory.mkdir(parents=True, exist_ok=True)
         try:

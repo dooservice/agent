@@ -34,7 +34,7 @@ class ReleaseNotes:
             if section.group("version") != version:
                 continue
             end = sections[index + 1].start() if index + 1 < len(sections) else len(text)
-            lines = cls.lines(text[section.end():end])
+            lines = cls.lines(text[section.end() : end])
             if not lines:
                 break
             date = section.group("date") or ""
@@ -47,7 +47,7 @@ class ReleaseNotes:
         found = NOTES.search(section)
         if found is None:
             return {}
-        body = re.split(r"^### ", section[found.end():], maxsplit=1, flags=re.MULTILINE)[0]
+        body = re.split(r"^### ", section[found.end() :], maxsplit=1, flags=re.MULTILINE)[0]
         lines: dict[str, list[str]] = {}
         last: tuple[str, int] | None = None
         for raw in body.splitlines():

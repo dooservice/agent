@@ -18,7 +18,11 @@ from release_notes import AGENT_CHANGELOG, ReleaseNotes
 class ManifestNotes:
     @classmethod
     def for_manifest(
-        cls, arguments: argparse.Namespace, previous: ReleaseManifest | None, version: str, images: PlatformImages,
+        cls,
+        arguments: argparse.Namespace,
+        previous: ReleaseManifest | None,
+        version: str,
+        images: PlatformImages,
         platform: str,
     ) -> list[ReleaseNote]:
         """The notes a manifest carries: those of a new agent release and of each new build of

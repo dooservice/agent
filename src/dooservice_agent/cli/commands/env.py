@@ -15,10 +15,10 @@ from ..output import output
 app = cyclopts.App(name="env", help="Check and repair this server's environments")
 
 COLOURS = {
-    "rebuilt":         "green",
+    "rebuilt": "green",
     "already mounted": "dim",
-    "no container":    "yellow",
-    "failed":          "red",
+    "no container": "yellow",
+    "failed": "red",
 }
 
 
@@ -43,7 +43,7 @@ async def remount() -> None:
     output.render(table)
 
     rebuilt = [line for line in report if line.outcome == "rebuilt"]
-    failed    = [line for line in report if line.outcome == "failed"]
+    failed = [line for line in report if line.outcome == "failed"]
     if rebuilt:
         output.success(f"{len(rebuilt)} container(s) rebuilt")
     if failed:

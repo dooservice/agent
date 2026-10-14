@@ -17,19 +17,19 @@ from .backup_round import FIRST_ROUND_AFTER_SECONDS, ROUND_SECONDS, BackupRound
 
 log = logging.getLogger(__name__)
 
-BACKUP_HOUR            = 3
-BACKUP_MINUTE          = 0
+BACKUP_HOUR = 3
+BACKUP_MINUTE = 0
 SHUTDOWN_GRACE_SECONDS = 120
 
 
 class BackupScheduler:
     def __init__(self, sdk, max_concurrent: int = 3) -> None:
-        self.sdk           = sdk
-        self.semaphore     = asyncio.Semaphore(max_concurrent)
+        self.sdk = sdk
+        self.semaphore = asyncio.Semaphore(max_concurrent)
         self.env_locks: dict[UUID, asyncio.Lock] = {}
         self.running_tasks: set[asyncio.Task] = set()
-        self.apscheduler   = AsyncIOScheduler(timezone=ZoneInfo("UTC"))
-        self.round         = BackupRound(sdk, self.env_locks)
+        self.apscheduler = AsyncIOScheduler(timezone=ZoneInfo("UTC"))
+        self.round = BackupRound(sdk, self.env_locks)
 
     async def __aenter__(self) -> BackupScheduler:
         self.apscheduler.start()
@@ -72,9 +72,9 @@ class BackupScheduler:
     async def load_active_environments(self) -> None:
         all_envs = await EnvironmentRepository.list_all()
         eligible = [
-            env for env in all_envs
-            if env.lifecycle_state == LifecycleState.ACTIVE
-            and env.mode == EnvironmentMode.PRODUCTION
+            env
+            for env in all_envs
+            if env.lifecycle_state == LifecycleState.ACTIVE and env.mode == EnvironmentMode.PRODUCTION
         ]
         for env in eligible:
             self.register(env.id, env.project_id, env.config.timezone)
@@ -115,7 +115,8 @@ class BackupScheduler:
         try:
             project = await self.sdk.projects.get_by_id(project_id)
             backup = await self.sdk.backups.create(
-                env, project.name,
+                env,
+                project.name,
                 backup_type=BackupType.FULL,
                 description="Automatic daily backup",
                 source=BackupSource.SCHEDULED,

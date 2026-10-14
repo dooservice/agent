@@ -27,7 +27,8 @@ class HeartbeatPlatform:
         components = dict(report.components)
         components["agent"] = ComponentState(running=AGENT_VERSION, healthy=not failed_agent)
         components["gitd"] = ComponentState(
-            running=gitd.version, healthy=bool(gitd.version) or not gitd.installed,
+            running=gitd.version,
+            healthy=bool(gitd.version) or not gitd.installed,
         )
         failed_step = report.failed_step or ("agent" if failed_agent else "") or updater.failed_step
         return msgspec.structs.replace(

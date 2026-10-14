@@ -40,8 +40,8 @@ jobs:
       - name: Install dependencies
         run: uv sync --frozen
 
-      - name: Tests
-        run: uv run pytest -q
+      - name: Lint, format, types and tests
+        run: make check
 
       - name: Build binary
         run: make agent-build
