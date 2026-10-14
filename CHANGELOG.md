@@ -2,6 +2,18 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.111.1] — 2026-10-14
+
+### Novedades
+- es: La prueba semanal de restauración funciona también en servidores cuya contraseña de
+  base de datos no coincidía con su configuración. No hay que hacer nada en el servidor.
+- en: The weekly restore test also works on servers whose database password did not match
+  their configuration. Nothing needs doing on the server.
+
+### Fixed
+- **Core 3.24.1.** Antes de entrar, la prueba de restauración fija la contraseña del
+  superusuario a la configurada, por el socket local del contenedor.
+
 ## [1.111.0] — 2026-10-14
 
 ### Novedades
