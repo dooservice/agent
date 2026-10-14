@@ -6,7 +6,8 @@ from datetime import UTC, datetime
 
 from dooservice_transport.protocol.update_schedule import UpdateSchedule, UpdateWindow
 
-from dooservice_agent.daemon.next_round import WINDOW_OPENING_MARGIN_SECONDS, NextRound
+from dooservice_agent.daemon.constants import WINDOW_OPENING_MARGIN_SECONDS
+from dooservice_agent.daemon.next_round import NextRound
 from dooservice_models.constants import PLATFORM_CHECK_SECONDS
 
 EVENINGS = UpdateSchedule(timezone="America/Lima", maintenance_window=UpdateWindow(19, 10))

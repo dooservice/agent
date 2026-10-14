@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
-from importlib.metadata import version
 import logging
 from pathlib import Path
 import shutil
@@ -18,14 +17,11 @@ from dooservice_transport.subjects import Subjects
 
 from dooservice_db_agent.repositories import EnvironmentRepository
 from dooservice_models import EnvironmentMode, LifecycleState
+from dooservice_protocol import AgentCapability
 from dooservice_protocol.jobs import JobKind
 from dooservice_sdk import DooServiceSDK
-from dooservice_sdk.backup.capabilities import (
-    CLONE_CAPABILITY,
-    HISTORY_CAPABILITY,
-    ORIGIN_CAPABILITY,
-    VERIFY_CAPABILITY,
-)
+from dooservice_sdk.brain import BrainService
+from dooservice_sdk.brain.nightly import BrainNightly
 from dooservice_sdk.console import ConsoleManager, OperatorImages
 from dooservice_sdk.environments.conf_refresh import ConfRefresh
 from dooservice_sdk.jobs.dispatcher import WorkflowDispatcher
@@ -35,23 +31,15 @@ from ..config import AgentConfig
 from ..credentials import CredentialRenewal
 from ..network import ServerAddress
 from ..updates import FailedRelease, HealthReport, UpdateRequest, UpdaterPaths
+from .constants import (
+    AGENT_VERSION,
+)
 from .metrics import ServerMetrics
 from .platform import PlatformWatcher
 from .scheduler import BackupScheduler
 from .work import WorkInProgress
 
 log = logging.getLogger(__name__)
-
-RESULTS_CAPABILITY = "results/agent"
-#: The platform jobs: its owner's update settings, and an environment taking its new image.
-PLATFORM_CAPABILITY = "platform/1"
-#: The update hours set from the panel: this agent keeps them and updates by them.
-SCHEDULE_CAPABILITY = "schedule/1"
-#: «Update now» takes the published platform too, not only the agent.
-TAKE_NOW_CAPABILITY = "platform-now/1"
-#: A console on production: read only as a role of its own, changes only while allowed.
-PRODUCTION_CONSOLE_CAPABILITY = "console/production/1"
-AGENT_VERSION = version("dooservice-agent")
 
 
 class RetiredCases:
@@ -158,17 +146,9 @@ class HeartbeatSender:
         """
         consoles = self.consoles.capabilities() if self.transport.can_serve_consoles() else []
         if consoles:
-            consoles = [*consoles, PRODUCTION_CONSOLE_CAPABILITY]
+            consoles = [*consoles, AgentCapability.PRODUCTION_CONSOLE]
         return [
             *consoles,
-            HISTORY_CAPABILITY,
-            VERIFY_CAPABILITY,
-            ORIGIN_CAPABILITY,
-            CLONE_CAPABILITY,
-            RESULTS_CAPABILITY,
-            PLATFORM_CAPABILITY,
-            SCHEDULE_CAPABILITY,
-            TAKE_NOW_CAPABILITY,
         ]
 
     async def collect_usage(self) -> list[EnvironmentUsage]:
@@ -328,6 +308,9 @@ class AgentDaemon:
             images_task = asyncio.create_task(images.run())
             remount_task = asyncio.create_task(AgentDaemon.catch_up_environments(sdk))
             platform_task = asyncio.create_task(platform.run())
+            brain_task = asyncio.create_task(
+                BrainNightly(BrainService(sdk.docker, config.sdk.projects_dir), config.sdk.data_dir).run()
+            )
             try:
                 await asyncio.Event().wait()
             except (asyncio.CancelledError, KeyboardInterrupt):
@@ -337,5 +320,6 @@ class AgentDaemon:
                 images_task.cancel()
                 remount_task.cancel()
                 platform_task.cancel()
+                brain_task.cancel()
                 await consoles.shutdown()
                 await transport.close()

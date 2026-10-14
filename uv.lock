@@ -210,6 +210,15 @@ wheels = [
 ]
 
 [[package]]
+name = "defusedxml"
+version = "0.7.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/0f/d5/c66da9b79e5bdb124974bfe172b4daf3c984ebd9c2a06e2b8a4dc7331c72/defusedxml-0.7.1.tar.gz", hash = "sha256:1bb3032db185915b62d7c6209c5a8792be6a32ab2fedacc84e01b52c51aa3e69", size = 75520, upload-time = "2021-03-08T10:59:26.269Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/07/6c/aa3f2f849e01cb6a001cd8554a88d4c77c5c1a31c95bdf1cf9301e6d9ef4/defusedxml-0.7.1-py2.py3-none-any.whl", hash = "sha256:a352e7e428770286cc899e2542b6cdaedb2b4953ff269a210103ec58f6198a61", size = 25604, upload-time = "2021-03-08T10:59:24.45Z" },
+]
+
+[[package]]
 name = "distlib"
 version = "0.4.0"
 source = { registry = "https://pypi.org/simple" }
@@ -282,10 +291,10 @@ dev = [
 requires-dist = [
     { name = "apscheduler", specifier = ">=3.11.2" },
     { name = "cyclopts", specifier = ">=4" },
-    { name = "dooservice-git", git = "https://github.com/dooservice/core?subdirectory=packages%2Fdooservice-git&tag=3.24.1" },
-    { name = "dooservice-protocol", git = "https://github.com/dooservice/core?subdirectory=packages%2Fdooservice-protocol&tag=3.24.1" },
-    { name = "dooservice-sdk", git = "https://github.com/dooservice/core?subdirectory=packages%2Fdooservice-sdk&tag=3.24.1" },
-    { name = "dooservice-transport", git = "https://github.com/dooservice/core?subdirectory=packages%2Fdooservice-transport&tag=3.24.1" },
+    { name = "dooservice-git", git = "https://github.com/dooservice/core?subdirectory=packages%2Fdooservice-git&tag=3.25.0" },
+    { name = "dooservice-protocol", git = "https://github.com/dooservice/core?subdirectory=packages%2Fdooservice-protocol&tag=3.25.0" },
+    { name = "dooservice-sdk", git = "https://github.com/dooservice/core?subdirectory=packages%2Fdooservice-sdk&tag=3.25.0" },
+    { name = "dooservice-transport", git = "https://github.com/dooservice/core?subdirectory=packages%2Fdooservice-transport&tag=3.25.0" },
     { name = "httpx", specifier = ">=0.28" },
     { name = "msgspec", specifier = ">=0.21" },
     { name = "psutil", specifier = ">=7" },
@@ -306,7 +315,7 @@ dev = [
 [[package]]
 name = "dooservice-db-agent"
 version = "0.1.0"
-source = { git = "https://github.com/dooservice/core?subdirectory=packages%2Fdooservice-db-agent&tag=3.24.1#8b644909ca7ba7292a19b13734f1bae4245b5211" }
+source = { git = "https://github.com/dooservice/core?subdirectory=packages%2Fdooservice-db-agent&tag=3.25.0#e9e8392cbf177544583928e8f9728c9d7cbc6690" }
 dependencies = [
     { name = "dooservice-models" },
     { name = "msgspec" },
@@ -316,7 +325,7 @@ dependencies = [
 [[package]]
 name = "dooservice-dns"
 version = "0.1.0"
-source = { git = "https://github.com/dooservice/core?subdirectory=packages%2Fdooservice-dns&tag=3.24.1#8b644909ca7ba7292a19b13734f1bae4245b5211" }
+source = { git = "https://github.com/dooservice/core?subdirectory=packages%2Fdooservice-dns&tag=3.25.0#e9e8392cbf177544583928e8f9728c9d7cbc6690" }
 dependencies = [
     { name = "dnspython" },
     { name = "dooservice-models" },
@@ -326,7 +335,7 @@ dependencies = [
 [[package]]
 name = "dooservice-docker"
 version = "0.1.0"
-source = { git = "https://github.com/dooservice/core?subdirectory=packages%2Fdooservice-docker&tag=3.24.1#8b644909ca7ba7292a19b13734f1bae4245b5211" }
+source = { git = "https://github.com/dooservice/core?subdirectory=packages%2Fdooservice-docker&tag=3.25.0#e9e8392cbf177544583928e8f9728c9d7cbc6690" }
 dependencies = [
     { name = "docker" },
     { name = "dooservice-models" },
@@ -335,7 +344,7 @@ dependencies = [
 [[package]]
 name = "dooservice-git"
 version = "0.1.0"
-source = { git = "https://github.com/dooservice/core?subdirectory=packages%2Fdooservice-git&tag=3.24.1#8b644909ca7ba7292a19b13734f1bae4245b5211" }
+source = { git = "https://github.com/dooservice/core?subdirectory=packages%2Fdooservice-git&tag=3.25.0#e9e8392cbf177544583928e8f9728c9d7cbc6690" }
 dependencies = [
     { name = "dulwich" },
     { name = "msgspec" },
@@ -350,7 +359,7 @@ checkout = [
 [[package]]
 name = "dooservice-models"
 version = "0.1.0"
-source = { git = "https://github.com/dooservice/core?subdirectory=packages%2Fdooservice-models&tag=3.24.1#8b644909ca7ba7292a19b13734f1bae4245b5211" }
+source = { git = "https://github.com/dooservice/core?subdirectory=packages%2Fdooservice-models&tag=3.25.0#e9e8392cbf177544583928e8f9728c9d7cbc6690" }
 dependencies = [
     { name = "msgspec" },
 ]
@@ -358,7 +367,7 @@ dependencies = [
 [[package]]
 name = "dooservice-protocol"
 version = "0.1.0"
-source = { git = "https://github.com/dooservice/core?subdirectory=packages%2Fdooservice-protocol&tag=3.24.1#8b644909ca7ba7292a19b13734f1bae4245b5211" }
+source = { git = "https://github.com/dooservice/core?subdirectory=packages%2Fdooservice-protocol&tag=3.25.0#e9e8392cbf177544583928e8f9728c9d7cbc6690" }
 dependencies = [
     { name = "msgspec" },
 ]
@@ -366,8 +375,9 @@ dependencies = [
 [[package]]
 name = "dooservice-sdk"
 version = "0.1.0"
-source = { git = "https://github.com/dooservice/core?subdirectory=packages%2Fdooservice-sdk&tag=3.24.1#8b644909ca7ba7292a19b13734f1bae4245b5211" }
+source = { git = "https://github.com/dooservice/core?subdirectory=packages%2Fdooservice-sdk&tag=3.25.0#e9e8392cbf177544583928e8f9728c9d7cbc6690" }
 dependencies = [
+    { name = "defusedxml" },
     { name = "docker" },
     { name = "dooservice-db-agent" },
     { name = "dooservice-dns" },
@@ -385,7 +395,7 @@ dependencies = [
 [[package]]
 name = "dooservice-transport"
 version = "0.1.0"
-source = { git = "https://github.com/dooservice/core?subdirectory=packages%2Fdooservice-transport&tag=3.24.1#8b644909ca7ba7292a19b13734f1bae4245b5211" }
+source = { git = "https://github.com/dooservice/core?subdirectory=packages%2Fdooservice-transport&tag=3.25.0#e9e8392cbf177544583928e8f9728c9d7cbc6690" }
 dependencies = [
     { name = "msgspec" },
     { name = "nats-py" },

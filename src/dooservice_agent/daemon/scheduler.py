@@ -13,13 +13,10 @@ from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from dooservice_db_agent import EnvironmentRepository
 from dooservice_models import BackupSource, BackupType, EnvironmentMode, LifecycleState
 
-from .backup_round import FIRST_ROUND_AFTER_SECONDS, ROUND_SECONDS, BackupRound
+from .backup_round import BackupRound
+from .constants import BACKUP_HOUR, BACKUP_MINUTE, FIRST_ROUND_AFTER_SECONDS, ROUND_SECONDS, SHUTDOWN_GRACE_SECONDS
 
 log = logging.getLogger(__name__)
-
-BACKUP_HOUR = 3
-BACKUP_MINUTE = 0
-SHUTDOWN_GRACE_SECONDS = 120
 
 
 class BackupScheduler:

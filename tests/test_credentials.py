@@ -17,7 +17,8 @@ from dooservice_transport.credentials import CredentialsFile
 import httpx
 import nkeys
 
-from dooservice_agent.credentials import RENEW_WITHIN_SECONDS, CredentialRenewal
+from dooservice_agent.constants import RENEW_WITHIN_SECONDS
+from dooservice_agent.credentials import CredentialRenewal
 
 SEED = "SUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
 

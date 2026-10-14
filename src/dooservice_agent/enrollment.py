@@ -20,6 +20,7 @@ import msgspec
 
 from dooservice_models import TlsMode
 
+from .constants import CREDS_FILENAME, ENROLL_PATH, ENROLL_TIMEOUT_SECONDS, PROXY_FILENAME, STATE_FILENAME
 from .errors import (
     AgentAlreadyOwnedError,
     EnrollmentRejectedError,
@@ -28,12 +29,6 @@ from .errors import (
 )
 
 log = logging.getLogger(__name__)
-
-ENROLL_PATH = "/api/v2/agents/enroll"
-ENROLL_TIMEOUT_SECONDS = 30
-STATE_FILENAME = "enrollment.json"
-PROXY_FILENAME = "proxy.json"
-CREDS_FILENAME = "nats.creds"
 
 
 class EnrollmentState(msgspec.Struct):

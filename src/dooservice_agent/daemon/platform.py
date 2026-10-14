@@ -30,7 +30,8 @@ from dooservice_sdk.platform.schedule import ScheduleFile, UpdateClock
 
 from ..config import AgentConfig
 from ..updates.downloads import SignedDownloads
-from .heartbeat_platform import AGENT_VERSION, HeartbeatPlatform
+from .constants import AGENT_VERSION
+from .heartbeat_platform import HeartbeatPlatform
 from .next_round import NextRound
 
 log = logging.getLogger(__name__)

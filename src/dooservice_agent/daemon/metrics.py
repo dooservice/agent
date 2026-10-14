@@ -11,9 +11,9 @@ import psutil
 from dooservice_db_agent.repositories import BackupRepository
 from dooservice_models import BackupStatus
 
-log = logging.getLogger(__name__)
+from .constants import GIGABYTE
 
-GIGABYTE = 1024**3
+log = logging.getLogger(__name__)
 
 
 @dataclass

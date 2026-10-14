@@ -9,26 +9,26 @@ import sys
 
 import cyclopts
 
+from dooservice_agent.constants import DEFAULT_CONFIG_PATH, TEMPLATES_DIR
 from dooservice_models import DEFAULT_DATA_DIR
 
 from ...config import AgentConfig
 from ...updates import UpdaterPaths
 from ..errors import ExitCode
 from ..output import output
+from .constants import (
+    GITD_CONFIG,
+    GITD_NAME,
+    SERVICE_NAME,
+    SERVICE_USER,
+    SYSTEMD_DIR,
+    UNIT_PATH,
+    UNIT_TEMPLATE,
+    UPDATER_NAME,
+    UPDATER_UNITS,
+)
 
 app = cyclopts.App(name="agent", help="Manage the dooservice-agent daemon via systemd")
-
-SERVICE_NAME = "dooservice-agent"
-UNIT_PATH = Path(f"/etc/systemd/system/{SERVICE_NAME}.service")
-SERVICE_USER = "dooservice"
-TEMPLATES_DIR = Path(__file__).parent.parent.parent / "templates"
-UNIT_TEMPLATE = TEMPLATES_DIR / f"{SERVICE_NAME}.service"
-DEFAULT_CONFIG = DEFAULT_DATA_DIR / "agent.toml"
-UPDATER_NAME = f"{SERVICE_NAME}-update"
-UPDATER_UNITS = (f"{UPDATER_NAME}.service", f"{UPDATER_NAME}.timer", f"{UPDATER_NAME}.path")
-SYSTEMD_DIR = Path("/etc/systemd/system")
-GITD_NAME = "dooservice-gitd"
-GITD_CONFIG = Path("/etc/dooservice/gitd.toml")
 
 
 class SystemdCommands:
@@ -36,7 +36,7 @@ class SystemdCommands:
 
     @staticmethod
     @app.command
-    def install(*, config: Path = DEFAULT_CONFIG) -> None:
+    def install(*, config: Path = DEFAULT_CONFIG_PATH) -> None:
         """Install the systemd unit file and reload the daemon.
 
         Args:

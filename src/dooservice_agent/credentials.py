@@ -23,13 +23,12 @@ from dooservice_transport.credentials import CredentialsFile
 import httpx
 import nkeys
 
+from .constants import RENEW_PATH, RENEW_TIMEOUT_SECONDS, RENEW_WITHIN_SECONDS
+
 log = logging.getLogger(__name__)
 
-RENEW_PATH = "/api/v2/agents/credentials/renew"
-RENEW_TIMEOUT_SECONDS = 30
 # Ask a little before the deadline rather than exactly on it, so a slow clock or a
 # long boot does not turn a renewable agent into a locked-out one.
-RENEW_WITHIN_SECONDS = 24 * 3600
 
 
 class CredentialRenewal:

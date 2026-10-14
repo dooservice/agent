@@ -11,15 +11,9 @@ import cyclopts
 
 from ..context import SdkContext
 from ..output import output
+from .constants import REMOUNT_COLOURS
 
 app = cyclopts.App(name="env", help="Check and repair this server's environments")
-
-COLOURS = {
-    "rebuilt": "green",
-    "already mounted": "dim",
-    "no container": "yellow",
-    "failed": "red",
-}
 
 
 class EnvCommands:
@@ -42,7 +36,7 @@ class EnvCommands:
 
         table = output.table(["Environment", "What was done", "Detail"])
         for line in report:
-            colour = COLOURS.get(line.outcome, "")
+            colour = REMOUNT_COLOURS.get(line.outcome, "")
             table.add_row(
                 line.environment, f"[{colour}]{line.outcome}[/{colour}]" if colour else line.outcome, line.detail
             )

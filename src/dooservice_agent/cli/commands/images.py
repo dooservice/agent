@@ -10,19 +10,13 @@ from __future__ import annotations
 
 import cyclopts
 
-from dooservice_sdk.platform.inventory import ImageInventory, ImageStanding
+from dooservice_sdk.platform.inventory import ImageInventory
 
 from ..context import SdkContext
 from ..output import output
+from .constants import IMAGE_COLOURS
 
 app = cyclopts.App(name="images", help="See and clean the platform's images on this server")
-
-COLOURS = {
-    ImageStanding.PINNED: "green",
-    ImageStanding.PREVIOUS: "cyan",
-    ImageStanding.IN_USE: "yellow",
-    ImageStanding.LEFT_OVER: "dim",
-}
 
 
 class ImagesCommands:
@@ -39,7 +33,7 @@ class ImagesCommands:
             return
         table = output.table(["Image", "Id", "Stands"])
         for row in rows:
-            colour = COLOURS[row.standing]
+            colour = IMAGE_COLOURS[row.standing]
             short_id = row.image_id.removeprefix("sha256:")[:12]
             table.add_row("\n".join(row.names), short_id, f"[{colour}]{row.standing}[/{colour}]")
         output.render(table)

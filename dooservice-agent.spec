@@ -26,11 +26,12 @@ a = Analysis(
         ),
     ],
     # Tortoise finds the agent's migrations by listing their package at run time, which
-    # the analysis cannot see; the updater and the platform packages are listed whole so a
+    # the analysis cannot see; the updater, the platform and the brain packages are listed whole so a
     # module added to them is never left out of the binary.
     hiddenimports=collect_submodules('dooservice_db_agent.migrations')
     + collect_submodules('dooservice_agent.updates')
     + collect_submodules('dooservice_sdk.platform')
+    + collect_submodules('dooservice_sdk.brain')
     + [
         'dooservice_agent.daemon.platform',
         # ── Agent ────────────────────────────────────────────────────────

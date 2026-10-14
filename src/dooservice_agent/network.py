@@ -17,10 +17,9 @@ import logging
 
 import httpx
 
-log = logging.getLogger(__name__)
+from .constants import DETECT_TIMEOUT_SECONDS, PUBLIC_IP_SERVICES
 
-PUBLIC_IP_SERVICES = ("https://api.ipify.org", "https://ifconfig.me/ip")
-DETECT_TIMEOUT_SECONDS = 5
+log = logging.getLogger(__name__)
 
 
 class ServerAddress:

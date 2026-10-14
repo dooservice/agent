@@ -2,6 +2,24 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.113.0] — 2026-10-15
+
+### Novedades
+- es: Cerebro del proyecto: el servidor lee cada noche y después de cada despliegue cómo
+  está configurada la producción de cada proyecto, sin leer ningún registro, y lo guarda
+  en el propio servidor. Se ve en la pestaña Cerebro del proyecto.
+- en: Project brain: every night and after each deploy the server reads how each
+  project's production is set up, without reading any record, and keeps it on the server
+  itself. It shows in the project's Brain tab.
+
+### Added
+- **Core 3.25.0.** Lectura nocturna de los cerebros en la ventana de mantenimiento
+  (`BrainNightly`), y los trabajos `brain.*`. El binario incluye `dooservice_sdk.brain`.
+
+### Changed
+- Un `constants.py` por paquete; las capacidades que anuncia son `AgentCapability`. Los
+  comandos usan `DEFAULT_CONFIG_PATH` y `TEMPLATES_DIR` del paquete en lugar de copias.
+
 ## [1.112.0] — 2026-10-14
 
 ### Novedades

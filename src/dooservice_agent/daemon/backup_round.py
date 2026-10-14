@@ -26,9 +26,6 @@ from dooservice_sdk.backup.upkeep import BackupUpkeep
 
 log = logging.getLogger(__name__)
 
-ROUND_SECONDS = 3600
-FIRST_ROUND_AFTER_SECONDS = 300
-
 
 class Upkeeping(Protocol):
     async def retry_uploads(self, environment: Environment, project_name: str) -> int: ...

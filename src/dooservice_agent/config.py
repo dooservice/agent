@@ -8,12 +8,9 @@ import socket
 import msgspec
 import tomlkit
 
-from dooservice_models import DEFAULT_DATA_DIR
 from dooservice_sdk import Config
 
-TEMPLATES_DIR = Path(__file__).parent / "templates"
-DEFAULT_CONFIG_PATH = DEFAULT_DATA_DIR / "agent.toml"
-DEFAULT_RELEASES_URL = "https://get.dooservice.sh"
+from .constants import DEFAULT_CONFIG_PATH, DEFAULT_RELEASES_URL, TEMPLATES_DIR
 
 
 class AgentIdentity:

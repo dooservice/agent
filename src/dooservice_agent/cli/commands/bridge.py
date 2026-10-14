@@ -13,7 +13,8 @@ from pathlib import Path
 
 import cyclopts
 
-from dooservice_sdk.bridge.materialize import RUNTIME_FILES, BridgeRuntime
+from dooservice_sdk.bridge.constants import RUNTIME_FILES
+from dooservice_sdk.bridge.materialize import BridgeRuntime
 
 from ..context import SdkContext
 from ..output import output

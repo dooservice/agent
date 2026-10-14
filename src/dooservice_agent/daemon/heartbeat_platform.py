@@ -3,8 +3,6 @@ process and the updater see them, and the hours and early setting it applies."""
 
 from __future__ import annotations
 
-from importlib.metadata import version
-
 from dooservice_transport.protocol.server_state import ComponentState, ConvergenceState, GitdState, PlatformState
 from dooservice_transport.protocol.update_schedule import UpdateSchedule
 from dooservice_transport.releases import AgentVersion
@@ -13,8 +11,7 @@ import msgspec
 from dooservice_sdk.platform.schedule import UpdateClock
 
 from ..updates import FailedRelease, UpdaterState
-
-AGENT_VERSION = version("dooservice-agent")
+from .constants import AGENT_VERSION
 
 
 class HeartbeatPlatform:

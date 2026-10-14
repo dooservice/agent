@@ -14,7 +14,7 @@ from dooservice_transport.protocol.update_schedule import UpdateSchedule
 
 from dooservice_models.constants import PLATFORM_CHECK_SECONDS
 
-WINDOW_OPENING_MARGIN_SECONDS = 30
+from .constants import WINDOW_OPENING_MARGIN_SECONDS
 
 
 class NextRound:
