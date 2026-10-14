@@ -13,7 +13,7 @@ from pathlib import Path
 import stat
 import time
 
-from dooservice_transport import credentials
+from dooservice_transport.credentials import CredentialsFile
 import httpx
 import nkeys
 
@@ -24,7 +24,7 @@ SEED = "SUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
 
 def document_expiring_at(expiry: int) -> str:
     body = base64.urlsafe_b64encode(json.dumps({"exp": expiry}).encode()).decode().rstrip("=")
-    return credentials.render(f"header.{body}.signature", SEED)
+    return CredentialsFile.render(f"header.{body}.signature", SEED)
 
 
 def test_a_fresh_credential_is_left_alone() -> None:
@@ -42,7 +42,7 @@ def test_an_expired_one_is_renewed() -> None:
 
 def test_one_without_an_expiry_is_left_for_the_server_to_judge() -> None:
     body = base64.urlsafe_b64encode(json.dumps({"sub": "U1"}).encode()).decode().rstrip("=")
-    assert not needs_renewal(credentials.render(f"h.{body}.s", SEED))
+    assert not needs_renewal(CredentialsFile.render(f"h.{body}.s", SEED))
 
 
 async def test_a_spent_credential_is_replaced_on_disk(tmp_path: Path) -> None:
@@ -120,7 +120,7 @@ async def test_a_renewal_proves_it_holds_the_seed(tmp_path: Path) -> None:
     )
     jwt = f"header.{body}.signature"
     path = tmp_path / "nats.creds"
-    path.write_text(credentials.render(jwt, user.seed.decode()))
+    path.write_text(CredentialsFile.render(jwt, user.seed.decode()))
     sent: dict = {}
 
     async def handler(request: httpx.Request) -> httpx.Response:
@@ -130,4 +130,4 @@ async def test_a_renewal_proves_it_holds_the_seed(tmp_path: Path) -> None:
     await refresh_if_needed(path, "https://api.example", transport=httpx.MockTransport(handler))
 
     assert sent["credential"] == jwt
-    assert credentials.possession_holds(jwt, sent["nonce"], sent["signature"])
+    assert CredentialsFile.possession_holds(jwt, sent["nonce"], sent["signature"])

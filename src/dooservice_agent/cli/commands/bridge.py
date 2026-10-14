@@ -13,7 +13,7 @@ from pathlib import Path
 
 import cyclopts
 
-from dooservice_sdk.bridge.materialize import RUNTIME_FILES, materialize
+from dooservice_sdk.bridge.materialize import RUNTIME_FILES, BridgeRuntime
 
 from ..context import open_sdk
 from ..output import output
@@ -26,7 +26,7 @@ async def check() -> None:
     """Write the bridge payload to disk and report where it landed."""
     async with open_sdk() as sdk:
         directory = Path(sdk.config.data_dir) / "bridge"
-        written = materialize(directory)
+        written = BridgeRuntime.materialize(directory)
 
     for name in RUNTIME_FILES:
         file = Path(written) / name

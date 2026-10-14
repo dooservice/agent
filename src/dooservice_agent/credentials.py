@@ -19,7 +19,7 @@ import logging
 from pathlib import Path
 import time
 
-from dooservice_transport import credentials
+from dooservice_transport.credentials import CredentialsFile
 import httpx
 import nkeys
 
@@ -33,10 +33,10 @@ RENEW_WITHIN_SECONDS = 24 * 3600
 
 
 def needs_renewal(document: str, now: int | None = None) -> bool:
-    jwt = credentials.read_jwt(document)
+    jwt = CredentialsFile.read_jwt(document)
     if jwt is None:
         return False
-    expiry = credentials.expires_at(jwt)
+    expiry = CredentialsFile.expires_at(jwt)
     if expiry is None:
         # Nothing to reason about. Let the server be the judge.
         return False
@@ -60,11 +60,11 @@ async def refresh_if_needed(
     if not needs_renewal(current):
         return False
 
-    jwt = credentials.read_jwt(current)
+    jwt = CredentialsFile.read_jwt(current)
     if jwt is None:
         return False
     try:
-        proof = credentials.prove_possession(current, int(time.time()))
+        proof = CredentialsFile.prove_possession(current, int(time.time()))
     except (ValueError, nkeys.NkeysError):
         proof = None
     request = {"credential": jwt}
@@ -81,6 +81,6 @@ async def refresh_if_needed(
         log.error("Could not renew NATS credentials: %s", error)
         return False
 
-    credentials.write(creds_path, renewed)
+    CredentialsFile.write(creds_path, renewed)
     log.info("NATS credentials renewed")
     return True

@@ -14,7 +14,7 @@ from datetime import UTC, datetime
 import logging
 from pathlib import Path
 
-from dooservice_transport import credentials
+from dooservice_transport.credentials import CredentialsFile
 import httpx
 import msgspec
 
@@ -186,7 +186,7 @@ async def claim(
     answer = await client.enroll(token, agent_id, private)
 
     if answer.nats_creds:
-        credentials.write(data_dir / CREDS_FILENAME, answer.nats_creds)
+        CredentialsFile.write(data_dir / CREDS_FILENAME, answer.nats_creds)
         log.info("Received NATS credentials, stored at %s", data_dir / CREDS_FILENAME)
 
     if answer.proxy is not None:

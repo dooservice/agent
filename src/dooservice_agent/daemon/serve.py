@@ -14,7 +14,7 @@ import time
 from dooservice_git.gitd import GitdClient
 from dooservice_transport.agent import AgentTransport
 from dooservice_transport.protocol.messages import EnvironmentUsage, GitdState, JobSubmit
-from dooservice_transport.subjects import agent_inbox_prefix
+from dooservice_transport.subjects import Subjects
 
 from dooservice_db_agent.repositories import EnvironmentRepository
 from dooservice_models import EnvironmentMode, LifecycleState
@@ -278,7 +278,7 @@ async def serve(config: AgentConfig, agent_id: str) -> None:
         region=config.region,
         server_ip=server_ip,
         creds_path=creds_path,
-        inbox_prefix=agent_inbox_prefix(agent_id) if creds_path else "",
+        inbox_prefix=Subjects.agent_inbox_prefix(agent_id) if creds_path else "",
     )
     scheduler = BackupScheduler(sdk, max_concurrent=config.max_concurrent_backups)
 

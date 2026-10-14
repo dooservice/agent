@@ -2,6 +2,23 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.111.0] — 2026-10-14
+
+### Novedades
+- es: Al cerrar una consola, el servidor vuelve a conservar el modo de historial de su
+  copia de trabajo (completo o solo las puntas) en lugar de perderlo.
+- en: When a console closes, the server keeps its working copy's history mode (full or
+  tips only) again instead of losing it.
+
+### Fixed
+- **Core 3.24.0.** `gitd.history` se descartaba siempre al devolver una consola su copia de
+  trabajo.
+
+### Changed
+- Core 3.24.0: sin funciones sueltas ni expresiones regulares; `Subjects`,
+  `CredentialsFile` y el resto de clases nuevas en lugar de funciones de módulo.
+- Acciones de GitHub al día: `checkout` v7, `setup-uv` v10.3.0, `action-gh-release` v3.
+
 ## [1.110.0] — 2026-10-14
 
 ### Novedades
