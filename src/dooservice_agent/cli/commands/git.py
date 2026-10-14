@@ -10,31 +10,35 @@ from __future__ import annotations
 import cyclopts
 from dooservice_git.checkout import Reading
 
-from ..context import open_sdk
+from ..context import SdkContext
 from ..output import output
 
 app = cyclopts.App(name="git", help="Check what this server can read, and with what")
 
 
-@app.command
-async def check(url: str, project: str = "") -> None:
-    """Ask one repository whether this server can read it, with the keys of a project.
+class GitCommands:
+    """Reading repositories from this server."""
 
-    Ejemplo:
-        dooservice-agent git check git@github.com:acme/mine.git --project acme
-    """
-    async with open_sdk() as sdk:
-        credentials = sdk.git.credentials.of_project(project, Reading()) if project else []
-        for one in credentials:
-            output.info(f"clave: {one.ssh_key_path} para {one.url_prefix or 'cualquier repositorio'}")
-        answer = await sdk.git.probe(url, credentials)
+    @staticmethod
+    @app.command
+    async def check(url: str, project: str = "") -> None:
+        """Ask one repository whether this server can read it, with the keys of a project.
 
-    output.info(f"respuesta: {answer.access}")
-    if answer.failure is not None:
-        output.info(f"motivo: {answer.failure.git_said}")
-    if answer.branches:
-        output.info(f"ramas: {', '.join(answer.branches[:8])}")
-    if answer.access in ("ACCESS_PUBLIC", "ACCESS_REACHABLE"):
-        output.success("este servidor puede leer el repositorio")
-    else:
-        output.warn("this server cannot read it with what it has")
+        Ejemplo:
+            dooservice-agent git check git@github.com:acme/mine.git --project acme
+        """
+        async with SdkContext.open_sdk() as sdk:
+            credentials = sdk.git.credentials.of_project(project, Reading()) if project else []
+            for one in credentials:
+                output.info(f"clave: {one.ssh_key_path} para {one.url_prefix or 'cualquier repositorio'}")
+            answer = await sdk.git.probe(url, credentials)
+
+        output.info(f"respuesta: {answer.access}")
+        if answer.failure is not None:
+            output.info(f"motivo: {answer.failure.git_said}")
+        if answer.branches:
+            output.info(f"ramas: {', '.join(answer.branches[:8])}")
+        if answer.access in ("ACCESS_PUBLIC", "ACCESS_REACHABLE"):
+            output.success("este servidor puede leer el repositorio")
+        else:
+            output.warn("this server cannot read it with what it has")

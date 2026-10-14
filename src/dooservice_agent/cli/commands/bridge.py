@@ -15,20 +15,24 @@ import cyclopts
 
 from dooservice_sdk.bridge.materialize import RUNTIME_FILES, BridgeRuntime
 
-from ..context import open_sdk
+from ..context import SdkContext
 from ..output import output
 
 app = cyclopts.App(name="bridge", help="Check what the bridge needs on this server")
 
 
-@app.command
-async def check() -> None:
-    """Write the bridge payload to disk and report where it landed."""
-    async with open_sdk() as sdk:
-        directory = Path(sdk.config.data_dir) / "bridge"
-        written = BridgeRuntime.materialize(directory)
+class BridgeCommands:
+    """The bridge into an environment's Odoo."""
 
-    for name in RUNTIME_FILES:
-        file = Path(written) / name
-        output.info(f"{file} — {file.stat().st_size} bytes")
-    output.success("The bridge payload is on disk and ready to be mounted.")
+    @staticmethod
+    @app.command
+    async def check() -> None:
+        """Write the bridge payload to disk and report where it landed."""
+        async with SdkContext.open_sdk() as sdk:
+            directory = Path(sdk.config.data_dir) / "bridge"
+            written = BridgeRuntime.materialize(directory)
+
+        for name in RUNTIME_FILES:
+            file = Path(written) / name
+            output.info(f"{file} — {file.stat().st_size} bytes")
+        output.success("The bridge payload is on disk and ready to be mounted.")

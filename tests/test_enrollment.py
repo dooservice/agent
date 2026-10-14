@@ -8,9 +8,9 @@ import stat
 import httpx
 import pytest
 
-from dooservice_agent.cli.commands.enroll import identity
+from dooservice_agent.cli.commands.enroll import EnrollCommands
 from dooservice_agent.config import AgentConfig
-from dooservice_agent.enrollment import EnrollmentClient, EnrollmentState, ProxySettings, claim
+from dooservice_agent.enrollment import EnrollmentClaim, EnrollmentClient, EnrollmentState, ProxySettings
 from dooservice_agent.errors import (
     AgentAlreadyOwnedError,
     EnrollmentRejectedError,
@@ -116,7 +116,7 @@ async def test_claiming_stores_the_credential_and_the_claim(tmp_path: Path) -> N
     orchestrator = accepting_with_creds()
     client = EnrollmentClient(ORCHESTRATOR, transport=orchestrator.transport())
 
-    state = await claim(client, "token-abc", "vps-1", tmp_path)
+    state = await EnrollmentClaim.claim(client, "token-abc", "vps-1", tmp_path)
 
     assert state.org_id == ORG_ID
     assert (tmp_path / "nats.creds").read_text() == CREDS
@@ -126,7 +126,7 @@ async def test_claiming_stores_the_credential_and_the_claim(tmp_path: Path) -> N
 async def test_the_credential_is_private(tmp_path: Path) -> None:
     client = EnrollmentClient(ORCHESTRATOR, transport=accepting_with_creds().transport())
 
-    await claim(client, "token-abc", "vps-1", tmp_path)
+    await EnrollmentClaim.claim(client, "token-abc", "vps-1", tmp_path)
 
     assert stat.S_IMODE((tmp_path / "nats.creds").stat().st_mode) == 0o600
 
@@ -135,7 +135,7 @@ async def test_claiming_against_an_older_orchestrator_still_records_it(tmp_path:
     """No `nats_creds` means the server is still on shared passwords."""
     client = EnrollmentClient(ORCHESTRATOR, transport=Orchestrator.accepting().transport())
 
-    state = await claim(client, "token-abc", "vps-1", tmp_path)
+    state = await EnrollmentClaim.claim(client, "token-abc", "vps-1", tmp_path)
 
     assert state.org_id == ORG_ID
     assert not (tmp_path / "nats.creds").exists()
@@ -148,7 +148,7 @@ async def test_a_refused_token_writes_nothing_and_raises(tmp_path: Path) -> None
     )
 
     with pytest.raises(EnrollmentRejectedError):
-        await claim(client, "token-abc", "vps-1", tmp_path)
+        await EnrollmentClaim.claim(client, "token-abc", "vps-1", tmp_path)
 
     assert not (tmp_path / "nats.creds").exists()
     assert not (tmp_path / "enrollment.json").exists()
@@ -183,7 +183,7 @@ async def test_the_domain_is_kept_for_bootstrap_to_read(tmp_path: Path) -> None:
     orchestrator = accepting_with_proxy(PROXY)
     client = EnrollmentClient(ORCHESTRATOR, transport=orchestrator.transport())
 
-    await claim(client, "token-abc", "vps-1", tmp_path)
+    await EnrollmentClaim.claim(client, "token-abc", "vps-1", tmp_path)
 
     stored = ProxySettings.load(tmp_path)
     assert stored is not None
@@ -199,7 +199,7 @@ async def test_where_its_certificates_come_from_is_kept_too(tmp_path: Path) -> N
     orchestrator = accepting_with_proxy(PROXY | {"tls_mode": "supplied"})
     client = EnrollmentClient(ORCHESTRATOR, transport=orchestrator.transport())
 
-    await claim(client, "token-abc", "vps-1", tmp_path, private=True)
+    await EnrollmentClaim.claim(client, "token-abc", "vps-1", tmp_path, private=True)
 
     stored = ProxySettings.load(tmp_path)
     assert stored is not None
@@ -213,7 +213,7 @@ async def test_an_older_orchestrator_that_says_nothing_about_tls_answers_the_cha
     orchestrator = accepting_with_proxy(PROXY)
     client = EnrollmentClient(ORCHESTRATOR, transport=orchestrator.transport())
 
-    await claim(client, "token-abc", "vps-1", tmp_path)
+    await EnrollmentClaim.claim(client, "token-abc", "vps-1", tmp_path)
 
     stored = ProxySettings.load(tmp_path)
     assert stored is not None
@@ -227,7 +227,7 @@ async def test_an_orchestrator_with_no_domain_configured_is_not_a_failure(tmp_pa
     orchestrator = accepting_with_proxy(None)
     client = EnrollmentClient(ORCHESTRATOR, transport=orchestrator.transport())
 
-    await claim(client, "token-abc", "vps-1", tmp_path)
+    await EnrollmentClaim.claim(client, "token-abc", "vps-1", tmp_path)
 
     assert ProxySettings.load(tmp_path) is None
     assert EnrollmentState.load(tmp_path) is not None
@@ -240,7 +240,7 @@ async def test_nothing_the_orchestrator_sends_is_a_dns_credential(tmp_path: Path
     orchestrator = accepting_with_proxy(PROXY)
     client = EnrollmentClient(ORCHESTRATOR, transport=orchestrator.transport())
 
-    await claim(client, "token-abc", "vps-1", tmp_path)
+    await EnrollmentClaim.claim(client, "token-abc", "vps-1", tmp_path)
 
     written = (tmp_path / "proxy.json").read_text().lower()
     assert "token" not in written
@@ -257,13 +257,13 @@ class TestTheNameItIsClaimedUnder:
     """
 
     def test_the_name_given_wins(self) -> None:
-        assert identity("northwind-vpn", AgentConfig(agent_id="from-config")) == "northwind-vpn"
+        assert EnrollCommands.identity("northwind-vpn", AgentConfig(agent_id="from-config")) == "northwind-vpn"
 
     def test_without_one_the_config_decides(self) -> None:
-        assert identity("  ", AgentConfig(agent_id="from-config")) == "from-config"
+        assert EnrollCommands.identity("  ", AgentConfig(agent_id="from-config")) == "from-config"
 
     def test_with_neither_it_is_the_hostname(self) -> None:
-        assert identity("", AgentConfig()) == socket.gethostname()
+        assert EnrollCommands.identity("", AgentConfig()) == socket.gethostname()
 
     def test_the_installer_hands_the_name_to_the_claim(self) -> None:
         """Otherwise --name only reaches the config file, written after the claim."""

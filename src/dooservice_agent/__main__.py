@@ -1,4 +1,4 @@
-from dooservice_agent.cli import main
+from dooservice_agent.cli import AgentCli
 
 if __name__ == "__main__":
-    main()
+    AgentCli.main()

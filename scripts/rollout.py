@@ -23,7 +23,7 @@ from dooservice_transport.releases import Ring
 import httpx
 from published import PublishedManifest
 from release_rings import PLATFORM_FILE, RingPlan
-from sign_release import sign
+from sign_release import ReleaseSigning
 
 SILENT_SHARE = 0.05
 FAILURE_GROWTH = 2.0
@@ -56,49 +56,53 @@ class RolloutHealth:
         return ""
 
 
-def advance(arguments: argparse.Namespace) -> None:
-    current = PublishedManifest.read()
-    if current is None or current.halted or current.ring is Ring.ALL:
-        print("Nothing to do: no platform, halted, or stable already")
-        return
-    plan = RingPlan.of(Path(arguments.rings))
-    here, there = RingPlan.label(current.ring), RingPlan.label(RingPlan.after(current.ring))
-    empty = plan.nobody_in(current.ring)
-    if not empty and RingPlan.hours_in(current) < current.ring.minimum_hours:
-        print(f"{current.platform} stays in {here}: its hours there are not up")
-        return
-    configured = os.environ.get("ORCHESTRATOR_URL") and os.environ.get("ROLLOUT_TOKEN")
-    if not empty and not configured:
-        print(f"{current.platform} stays in {here}: there is no orchestrator to ask how its servers are")
-        return
-    problem = "" if empty else RolloutHealth(current.platform).problem()
-    if problem:
-        sign(signing(arguments, halt=True))
-        sys.exit(f"{current.platform} halted in {here}: {problem}")
-    sign(signing(arguments, ring=there))
-    print(f"{current.platform} goes from {here} to {there}")
+class RolloutAdvance:
+    """Moving the published platform to its next ring, or halting it."""
 
+    @staticmethod
+    def advance(arguments: argparse.Namespace) -> None:
+        current = PublishedManifest.read()
+        if current is None or current.halted or current.ring is Ring.ALL:
+            print("Nothing to do: no platform, halted, or stable already")
+            return
+        plan = RingPlan.of(Path(arguments.rings))
+        here, there = RingPlan.label(current.ring), RingPlan.label(RingPlan.after(current.ring))
+        empty = plan.nobody_in(current.ring)
+        if not empty and RingPlan.hours_in(current) < current.ring.minimum_hours:
+            print(f"{current.platform} stays in {here}: its hours there are not up")
+            return
+        configured = os.environ.get("ORCHESTRATOR_URL") and os.environ.get("ROLLOUT_TOKEN")
+        if not empty and not configured:
+            print(f"{current.platform} stays in {here}: there is no orchestrator to ask how its servers are")
+            return
+        problem = "" if empty else RolloutHealth(current.platform).problem()
+        if problem:
+            ReleaseSigning.sign(RolloutAdvance.signing(arguments, halt=True))
+            sys.exit(f"{current.platform} halted in {here}: {problem}")
+        ReleaseSigning.sign(RolloutAdvance.signing(arguments, ring=there))
+        print(f"{current.platform} goes from {here} to {there}")
 
-def signing(arguments: argparse.Namespace, ring: str = "", halt: bool = False) -> argparse.Namespace:
-    return argparse.Namespace(
-        version="",
-        sha256="",
-        gitd_version="",
-        gitd_sha256="",
-        platform_images="",
-        images_from="",
-        image_notes="",
-        changelog="",
-        ring=ring,
-        security=False,
-        rings=arguments.rings,
-        halt=halt,
-        output=arguments.output,
-    )
+    @staticmethod
+    def signing(arguments: argparse.Namespace, ring: str = "", halt: bool = False) -> argparse.Namespace:
+        return argparse.Namespace(
+            version="",
+            sha256="",
+            gitd_version="",
+            gitd_sha256="",
+            platform_images="",
+            images_from="",
+            image_notes="",
+            changelog="",
+            ring=ring,
+            security=False,
+            rings=arguments.rings,
+            halt=halt,
+            output=arguments.output,
+        )
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--rings", default=str(PLATFORM_FILE))
     parser.add_argument("--output", default="dist/release")
-    advance(parser.parse_args())
+    RolloutAdvance.advance(parser.parse_args())

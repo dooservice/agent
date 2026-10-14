@@ -46,17 +46,21 @@ app.command(images_app)
 app.command(update_app)
 
 
-def main() -> None:
-    try:
-        app()
-    except SystemExit:
-        raise
-    except KeyboardInterrupt:
-        output.warn("Cancelled.")
-        sys.exit(ExitCode.USER_CANCELLED)
-    except CoreError as error:
-        output.error(f"Error: {error}")
-        sys.exit(ExitCode.GENERAL_ERROR)
-    except Exception as error:
-        output.error(f"Unexpected error: {error}")
-        sys.exit(ExitCode.GENERAL_ERROR)
+class AgentCli:
+    """The agent's command line, as the console script starts it."""
+
+    @staticmethod
+    def main() -> None:
+        try:
+            app()
+        except SystemExit:
+            raise
+        except KeyboardInterrupt:
+            output.warn("Cancelled.")
+            sys.exit(ExitCode.USER_CANCELLED)
+        except CoreError as error:
+            output.error(f"Error: {error}")
+            sys.exit(ExitCode.GENERAL_ERROR)
+        except Exception as error:
+            output.error(f"Unexpected error: {error}")
+            sys.exit(ExitCode.GENERAL_ERROR)

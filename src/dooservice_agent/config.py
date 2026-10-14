@@ -16,8 +16,12 @@ DEFAULT_CONFIG_PATH = DEFAULT_DATA_DIR / "agent.toml"
 DEFAULT_RELEASES_URL = "https://get.dooservice.sh"
 
 
-def resolve_agent_id() -> str:
-    return socket.gethostname()
+class AgentIdentity:
+    """What this agent calls itself."""
+
+    @staticmethod
+    def resolve_agent_id() -> str:
+        return socket.gethostname()
 
 
 class AgentConfig(msgspec.Struct, frozen=True):
@@ -36,7 +40,7 @@ class AgentConfig(msgspec.Struct, frozen=True):
     sdk: Config = msgspec.field(default_factory=Config)
 
     def resolve_agent_id(self) -> str:
-        return self.agent_id or resolve_agent_id()
+        return self.agent_id or AgentIdentity.resolve_agent_id()
 
     @classmethod
     def from_toml(cls, path: Path) -> AgentConfig:

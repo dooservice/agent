@@ -2,6 +2,18 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.112.0] — 2026-10-14
+
+### Novedades
+- es: Mantenimiento interno del agente; nada cambia en su uso ni en el panel.
+- en: Internal maintenance of the agent; nothing changes in how it is used or in the panel.
+
+### Changed
+- Sin funciones sueltas: los comandos, el demonio, la red, la inscripción y la renovación
+  de credenciales viven en clases (`PgCommands`, `AgentDaemon`, `ServerAddress`…), y los
+  scripts de release también (`ReleaseSigning`, `RolloutAdvance`). El script de consola es
+  `dooservice_agent.cli:AgentCli.main`; los comandos no cambian.
+
 ## [1.111.1] — 2026-10-14
 
 ### Novedades

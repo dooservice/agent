@@ -19,7 +19,7 @@ dependencies = [
 ]
 
 [project.scripts]
-dooservice-agent = "dooservice_agent.cli:main"
+dooservice-agent = "dooservice_agent.cli:AgentCli.main"
 
 [project.urls]
 Homepage   = "https://dooservice.com"

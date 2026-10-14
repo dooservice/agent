@@ -5,5 +5,9 @@ from dooservice_sdk import DooServiceSDK
 from ..config import AgentConfig
 
 
-def open_sdk() -> DooServiceSDK:
-    return DooServiceSDK(AgentConfig.load().sdk)
+class SdkContext:
+    """The SDK a command works with."""
+
+    @staticmethod
+    def open_sdk() -> DooServiceSDK:
+        return DooServiceSDK(AgentConfig.load().sdk)

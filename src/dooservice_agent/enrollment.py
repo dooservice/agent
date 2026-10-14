@@ -166,33 +166,37 @@ class EnrollmentClient:
         return problem.get("detail") or problem.get("title") or f"HTTP {response.status_code}"
 
 
-async def claim(
-    client: EnrollmentClient,
-    token: str,
-    agent_id: str,
-    data_dir: Path,
-    private: bool = False,
-) -> EnrollmentState:
-    """Spend the token and keep what it bought.
+class EnrollmentClaim:
+    """Claiming an enrollment token."""
 
-    The credential is written before the enrollment is recorded. The other order
-    leaves a server that believes it is claimed, holds nothing to connect with, and
-    has spent the token that would have fetched another.
+    @staticmethod
+    async def claim(
+        client: EnrollmentClient,
+        token: str,
+        agent_id: str,
+        data_dir: Path,
+        private: bool = False,
+    ) -> EnrollmentState:
+        """Spend the token and keep what it bought.
 
-    Raises rather than swallowing: this runs from a terminal during install, where
-    a failure someone can read and retry beats a server that quietly came up
-    unclaimed.
-    """
-    answer = await client.enroll(token, agent_id, private)
+        The credential is written before the enrollment is recorded. The other order
+        leaves a server that believes it is claimed, holds nothing to connect with, and
+        has spent the token that would have fetched another.
 
-    if answer.nats_creds:
-        CredentialsFile.write(data_dir / CREDS_FILENAME, answer.nats_creds)
-        log.info("Received NATS credentials, stored at %s", data_dir / CREDS_FILENAME)
+        Raises rather than swallowing: this runs from a terminal during install, where
+        a failure someone can read and retry beats a server that quietly came up
+        unclaimed.
+        """
+        answer = await client.enroll(token, agent_id, private)
 
-    if answer.proxy is not None:
-        answer.proxy.save(data_dir)
-        log.info("This server serves %s", answer.proxy.base_domain)
+        if answer.nats_creds:
+            CredentialsFile.write(data_dir / CREDS_FILENAME, answer.nats_creds)
+            log.info("Received NATS credentials, stored at %s", data_dir / CREDS_FILENAME)
 
-    answer.state.save(data_dir)
-    log.info("Agent %s enrolled with organization %s", agent_id, answer.state.org_id)
-    return answer.state
+        if answer.proxy is not None:
+            answer.proxy.save(data_dir)
+            log.info("This server serves %s", answer.proxy.base_domain)
+
+        answer.state.save(data_dir)
+        log.info("Agent %s enrolled with organization %s", agent_id, answer.state.org_id)
+        return answer.state
