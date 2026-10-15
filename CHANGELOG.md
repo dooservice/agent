@@ -2,6 +2,19 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.115.0] — 2026-10-15
+
+### Novedades
+- es: Cerebro del proyecto: los procesos describen cómo trabaja tu empresa en Odoo, con sus
+  cifras y su configuración (diarios, planes, niveles de seguimiento), y ya no incluyen
+  aplicaciones instaladas que no se usan. Pulsa «Redactar de nuevo» para rehacerlos.
+- en: Project brain: processes describe how your company works in Odoo, with its own
+  figures and setup (journals, plans, follow-up levels), and no longer include installed
+  apps nobody uses. Press “Draft again” to rewrite them.
+
+### Changed
+- **Core 3.28.0.** Lectura de uso por conteos agrupados y redacción basada en evidencia.
+
 ## [1.114.0] — 2026-10-15
 
 ### Novedades
