@@ -26,6 +26,7 @@ ALWAYS = {
     AgentCapability.ASSISTANT_CONFIG,
     AgentCapability.CONNECT,
     AgentCapability.STATUS_PAGES,
+    AgentCapability.APPLY_SHARED,
 }
 
 

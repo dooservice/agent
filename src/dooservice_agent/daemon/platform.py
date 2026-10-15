@@ -91,6 +91,13 @@ class PlatformWatcher:
         self.requested.set(release.platform)
         self.asked = asyncio.create_task(self.round())
 
+    async def shared_now(self) -> PlatformState:
+        """The shared containers now, when the panel asked: then a round, which says where the
+        rest stands. The environments' images still wait for a deploy or the window."""
+        async with self.lock:
+            await self.convergence.shared_now()
+        return await self.round()
+
     def state(self, gitd: GitdState) -> PlatformState:
         return HeartbeatPlatform.of(self.convergence.state, gitd, self.early.enabled(), self.schedule.read())
 

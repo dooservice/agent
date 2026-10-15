@@ -169,6 +169,7 @@ class HeartbeatSender:
             AgentCapability.TAKE_NOW,
             AgentCapability.CONNECT,
             AgentCapability.STATUS_PAGES,
+            AgentCapability.APPLY_SHARED,
         ]
 
     async def collect_usage(self) -> list[EnvironmentUsage]:
@@ -199,6 +200,17 @@ class AgentDaemon:
             await transport.report_failed(job.job_id, f"could not ask the updater: {unwritable}")
             return
         await transport.report_completed(job.job_id, {"requested": True, "from_version": AGENT_VERSION})
+
+    @staticmethod
+    async def apply_shared(job: JobSubmit, transport: AgentTransport, platform: PlatformWatcher) -> None:
+        """The panel's «apply now» for the shared containers: they are replaced at once, each
+        put back if it does not come up, as in the window."""
+        try:
+            state = await platform.shared_now()
+        except Exception as failed:
+            await transport.report_failed(job.job_id, str(failed))
+            return
+        await transport.report_completed(job.job_id, {"failed_step": state.failed_step})
 
     @staticmethod
     async def development_versions() -> set[str]:
@@ -305,6 +317,11 @@ class AgentDaemon:
             async def dispatch_job(job: JobSubmit) -> None:
                 if job.kind == JobKind.AGENT_UPDATE:
                     await AgentDaemon.request_update(job, transport, platform)
+                    return
+                if job.kind == JobKind.PLATFORM_APPLY_SHARED:
+                    shared = asyncio.create_task(AgentDaemon.apply_shared(job, transport, platform))
+                    background_tasks.add(shared)
+                    shared.add_done_callback(background_tasks.discard)
                     return
                 task = asyncio.create_task(
                     dispatcher.run(

@@ -2,6 +2,20 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.118.0] — 2026-10-15
+
+### Novedades
+- es: «Aplicar mantenimiento ahora» en el panel: las piezas compartidas del servidor se
+  actualizan cuando quieras, sin esperar el horario. «Abrir instancia» funciona en un
+  entorno nuevo desde que se crea, y reinstalar un servidor ya no lo deja reiniciándose.
+- en: “Run maintenance now” in the panel: the server's shared pieces update when you want,
+  without waiting for the window. “Open instance” works on a new environment as soon as it
+  exists, and reinstalling a server no longer leaves it restarting.
+
+### Added
+- **Core 3.31.0.** Atiende `platform.apply_shared` y anuncia `platform/apply-shared`; espera
+  a su cola de trabajos si una conexión anterior aún la tiene.
+
 ## [1.117.0] — 2026-10-15
 
 ### Novedades
