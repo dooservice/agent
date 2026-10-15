@@ -137,6 +137,9 @@ class HeartbeatSender:
         Operator consoles are announced per Odoo version, and only once that version's
         image is on this server: the first one would otherwise sit through the pull.
 
+        Building a request needs an operator image, so it is announced with the consoles.
+        Answering the assistant and writing its key need nothing more than this agent.
+
         Forgetting the history of retired backups, testing that a backup restores,
         restoring from a place somebody picks and cloning from a backup are announced
         always: they need nothing the connection may lack, only an agent recent enough to
@@ -147,8 +150,12 @@ class HeartbeatSender:
         consoles = self.consoles.capabilities() if self.transport.can_serve_consoles() else []
         if consoles:
             consoles = [*consoles, AgentCapability.PRODUCTION_CONSOLE]
+        if consoles and self.consoles.serves_operators:
+            consoles = [*consoles, AgentCapability.BRAIN_BUILD, AgentCapability.BRAIN_AUTOMATE]
         return [
             *consoles,
+            AgentCapability.BRAIN_ASK,
+            AgentCapability.ASSISTANT_CONFIG,
             AgentCapability.BACKUP_HISTORY,
             AgentCapability.BACKUP_VERIFY,
             AgentCapability.BACKUP_ORIGIN,

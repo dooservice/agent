@@ -2,6 +2,44 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.114.0] — 2026-10-15
+
+### Novedades
+- es: Asistente Dooservice en Odoo: tus usuarios preguntan a Dooservice desde Conversaciones
+  cómo funciona la empresa, con respuestas basadas en los procesos que revisó tu consultora.
+  Se activa desde el panel, que deja la clave en el servidor sin pasar por la base de datos.
+- es: Solicitudes desde Odoo: una vista, un tablero o un informe que pide un usuario se
+  construye solo en el entorno de desarrollo, sobre una base sin datos reales, y queda
+  listo para que tu consultora lo revise.
+- en: Dooservice Assistant in Odoo: your users ask Dooservice in Discuss how the company
+  works, with answers based on the processes your consultant reviewed. It is turned on from
+  the panel, which leaves the key on the server without going through the database.
+- en: Requests from Odoo: a view, board or report a user asks for is built on its own in the
+  development environment, on a database without real data, and is ready for your
+  consultant to review.
+- es: Tu consultora puede activar también solicitudes de avisos, tareas programadas y campos
+  nuevos, y pasar a un módulo lo que se creó a mano en Odoo sin tocar tus datos. Siempre
+  revisa el código antes de aprobarlas.
+- es: El cerebro del proyecto propone mejoras a partir de lo que se preguntó, se pidió y se
+  cambió a mano.
+- en: Your consultant can also turn on requests for notices, scheduled tasks and new fields,
+  and take what was made by hand in Odoo into a module without touching your data. They
+  always review the code before approving them.
+- es: Al pasar a un módulo lo hecho a mano, el código y las condiciones que escribió alguien en
+  Odoo no se envían a la IA: se copian tal cual, y se marcan las líneas que podrían tener una
+  contraseña o una clave para que tu consultora las revise.
+- en: When what was made by hand goes into a module, the code and conditions somebody wrote
+  in Odoo are not sent to the AI: they are copied as they are, and lines that might hold a
+  password or a key are flagged for your consultant to review.
+- en: The project's brain proposes improvements from what was asked, requested and changed
+  by hand.
+
+### Added
+- **Core 3.27.0**: trabajos `assistant.configure` y `brain.build`.
+- Anuncia `brain/ask` y `assistant/config` siempre, y `brain/build` y `brain/automate` con
+  las consolas, que es donde están las imágenes del operador. Core 3.27.0 trae además
+  `brain.propose` y `brain.proposal`.
+
 ## [1.113.1] — 2026-10-15
 
 ### Novedades
