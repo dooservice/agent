@@ -136,7 +136,7 @@ jobs:
       # the two are one artefact, and a customer running the current installer
       # should never get last month's agent.
       - name: Publish the checksum
-        uses: cloudflare/wrangler-action@v3
+        uses: cloudflare/wrangler-action@v4
         with:
           wranglerVersion: "3.90.0"
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -147,7 +147,7 @@ jobs:
             --content-type text/plain
 
       - name: Point the `latest` checksum at it
-        uses: cloudflare/wrangler-action@v3
+        uses: cloudflare/wrangler-action@v4
         with:
           wranglerVersion: "3.90.0"
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -158,7 +158,7 @@ jobs:
             --content-type text/plain
 
       - name: Publish to R2
-        uses: cloudflare/wrangler-action@v3
+        uses: cloudflare/wrangler-action@v4
         with:
           # Pinned: this workflow's flags are the ones this version accepts, and
           # `--remote` — which a later wrangler wants — does not exist here.
@@ -171,7 +171,7 @@ jobs:
             --content-type application/octet-stream
 
       - name: Point `latest` at it
-        uses: cloudflare/wrangler-action@v3
+        uses: cloudflare/wrangler-action@v4
         with:
           # Pinned: this workflow's flags are the ones this version accepts, and
           # `--remote` — which a later wrangler wants — does not exist here.
@@ -184,7 +184,7 @@ jobs:
             --content-type application/octet-stream
 
       - name: Publish gitd
-        uses: cloudflare/wrangler-action@v3
+        uses: cloudflare/wrangler-action@v4
         with:
           wranglerVersion: "3.90.0"
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -195,7 +195,7 @@ jobs:
             --content-type application/octet-stream
 
       - name: Publish the gitd checksum
-        uses: cloudflare/wrangler-action@v3
+        uses: cloudflare/wrangler-action@v4
         with:
           wranglerVersion: "3.90.0"
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -229,7 +229,7 @@ jobs:
           account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
       - name: Publish the installer
-        uses: cloudflare/wrangler-action@v3
+        uses: cloudflare/wrangler-action@v4
         with:
           # Pinned: this workflow's flags are the ones this version accepts, and
           # `--remote` — which a later wrangler wants — does not exist here.
@@ -242,7 +242,7 @@ jobs:
             --content-type text/x-shellscript
 
       - name: Publish the updater
-        uses: cloudflare/wrangler-action@v3
+        uses: cloudflare/wrangler-action@v4
         with:
           # Pinned: this workflow's flags are the ones this version accepts, and
           # `--remote` — which a later wrangler wants — does not exist here.
@@ -255,7 +255,7 @@ jobs:
             --content-type text/x-shellscript
             
       - name: Publish the Windows installer
-        uses: cloudflare/wrangler-action@v3
+        uses: cloudflare/wrangler-action@v4
         with:
           wranglerVersion: "3.90.0"
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}

@@ -24,6 +24,8 @@ MANIFEST_TYPES = ", ".join(
 CHALLENGE = re.compile(r'(\w+)="([^"]*)"')
 DATED_TAGS_TRIED = 5
 OUR_IMAGES = "ghcr.io/dooservice/"
+#: An image of ours with no version of its own moves on `latest`, and each build is its date alone.
+LATEST = "latest"
 
 
 class RegistryDigests:
@@ -64,10 +66,12 @@ class RegistryDigests:
         return PinnedImage(repository=published, tag=tag, digest=digest)
 
     def dated_tag(self, registry: str, repository: str, tag: str, digest: str) -> str:
-        """The newest revision of `tag` with this digest, or nothing when none has it."""
+        """The newest revision of `tag` with this digest, or nothing when none has it: under
+        `latest` a revision is the bare date, `20261015-4`."""
         listed = self.get(f"https://{registry}/v2/{repository}/tags/list?n=1000", method="GET")
         tags = (listed.json().get("tags") or []) if listed.status_code == httpx.codes.OK else []
-        revisions = (name for name in tags if name.startswith(f"{tag}-") and PlatformComposition.dated(name))
+        prefix = "" if tag == LATEST else f"{tag}-"
+        revisions = (name for name in tags if name.startswith(prefix) and PlatformComposition.dated(name))
         for name in sorted(revisions, reverse=True)[:DATED_TAGS_TRIED]:
             answer = self.get(f"https://{registry}/v2/{repository}/manifests/{name}")
             if answer.headers.get("docker-content-digest") == digest:
@@ -78,8 +82,9 @@ class RegistryDigests:
 class PlatformComposition:
     @staticmethod
     def dated(tag: str) -> bool:
-        """Whether a tag names a revision: `18.0-20261010`, `16-20261010-2`, `18.0-20261009-0718`."""
-        return any(len(part) == 8 and part.isdigit() for part in tag.split("-")[1:])
+        """Whether a tag names a revision: `18.0-20261010`, `16-20261010-2`, `18.0-20261009-0718`,
+        or the date alone, `20261015-4`."""
+        return any(len(part) == 8 and part.isdigit() for part in tag.split("-"))
 
     @staticmethod
     def resolve(path: Path, stamp: str) -> PlatformImages:

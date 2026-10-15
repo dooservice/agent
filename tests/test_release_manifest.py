@@ -196,7 +196,7 @@ def test_going_back_stays_in_the_ring_the_bad_images_reached(tmp_path: Path) -> 
 
 
 def test_a_revision_is_told_by_its_date() -> None:
-    for tag in ("18.0-20261010", "16-20261010-2", "18.0-20261009-0718"):
+    for tag in ("18.0-20261010", "16-20261010-2", "18.0-20261009-0718", "20261015-4"):
         assert PlatformComposition.dated(tag)
     for tag in ("18.0", "v3.7.14", "v0.1.34", "16"):
         assert not PlatformComposition.dated(tag)

@@ -70,7 +70,11 @@ class ReleaseNotes:
 
     @staticmethod
     def revision_of(tag: str) -> str:
-        """The build an image tag names: `20261009-3` from `18.0-20261009-3` or `16-20261009-3`."""
+        """The build an image tag names: `20261009-3` from `18.0-20261009-3`, `16-20261009-3`
+        or `20261009-3` itself."""
+        first = tag.split("-", 1)[0]
+        if len(first) == 8 and first.isdigit():
+            return tag
         return tag.split("-", 1)[1] if "-" in tag else ""
 
 

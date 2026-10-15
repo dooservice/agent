@@ -2,6 +2,21 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.117.0] — 2026-10-15
+
+### Novedades
+- es: Páginas de estado: mientras un Odoo se crea, se actualiza, se restaura, arranca, está
+  detenido o no existe, quien lo abre ve qué pasa (y cuánto falta) en lugar de un error, y
+  entra solo cuando Odoo vuelve a responder. Llegan al proxy de cada servidor en su ventana.
+- en: Status pages: while an Odoo is being created, updated, restored or started, is
+  stopped, or does not exist, whoever opens it sees what is happening (and how far along)
+  instead of an error, and is taken in as soon as Odoo answers. They reach each server's
+  proxy in its window.
+
+### Added
+- **Core 3.30.0.** El agente arranca el contenedor `dooservice-status` y escribe la ficha
+  de cada dirección (`StatusPages`); anuncia `status_pages/1`.
+
 ## [1.116.0] — 2026-10-15
 
 ### Novedades

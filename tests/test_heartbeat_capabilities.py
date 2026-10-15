@@ -25,6 +25,7 @@ ALWAYS = {
     AgentCapability.BRAIN_ASK,
     AgentCapability.ASSISTANT_CONFIG,
     AgentCapability.CONNECT,
+    AgentCapability.STATUS_PAGES,
 }
 
 

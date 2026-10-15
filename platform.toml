@@ -15,6 +15,7 @@ canary = ["dooservice-agent-1"]
 postgres = "ghcr.io/dooservice/dooservice-postgres:16"
 pgdog = "ghcr.io/pgdogdev/pgdog:v0.1.34"
 traefik = "traefik:v3.7.14"
+status = "ghcr.io/dooservice/dooservice-status:latest"
 
 [odoo]
 "16.0" = "ghcr.io/dooservice/dooservice-odoo:16.0"

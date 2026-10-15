@@ -27,6 +27,7 @@ from dooservice_sdk.console import ConsoleManager, OperatorImages
 from dooservice_sdk.environments.conf_refresh import ConfRefresh
 from dooservice_sdk.jobs.dispatcher import WorkflowDispatcher
 from dooservice_sdk.sealing import Sealing
+from dooservice_sdk.status import StatusPages
 
 from ..config import AgentConfig
 from ..credentials import CredentialRenewal
@@ -167,6 +168,7 @@ class HeartbeatSender:
             AgentCapability.SCHEDULE,
             AgentCapability.TAKE_NOW,
             AgentCapability.CONNECT,
+            AgentCapability.STATUS_PAGES,
         ]
 
     async def collect_usage(self) -> list[EnvironmentUsage]:
@@ -332,6 +334,7 @@ class AgentDaemon:
             connect_task = asyncio.create_task(
                 ConnectKey(config.orchestrator_url, ConnectConfiguration(config.sdk.projects_dir)).run()
             )
+            status_task = asyncio.create_task(StatusPages(sdk.bootstrap, sdk.status, config.sdk.certificates_dir).run())
             try:
                 await asyncio.Event().wait()
             except (asyncio.CancelledError, KeyboardInterrupt):
@@ -343,5 +346,6 @@ class AgentDaemon:
                 platform_task.cancel()
                 brain_task.cancel()
                 connect_task.cancel()
+                status_task.cancel()
                 await consoles.shutdown()
                 await transport.close()
