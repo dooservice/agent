@@ -22,6 +22,7 @@ from dooservice_protocol.jobs import JobKind
 from dooservice_sdk import DooServiceSDK
 from dooservice_sdk.brain import BrainService
 from dooservice_sdk.brain.nightly import BrainNightly
+from dooservice_sdk.connect import ConnectConfiguration
 from dooservice_sdk.console import ConsoleManager, OperatorImages
 from dooservice_sdk.environments.conf_refresh import ConfRefresh
 from dooservice_sdk.jobs.dispatcher import WorkflowDispatcher
@@ -31,6 +32,7 @@ from ..config import AgentConfig
 from ..credentials import CredentialRenewal
 from ..network import ServerAddress
 from ..updates import FailedRelease, HealthReport, UpdateRequest, UpdaterPaths
+from .connect_key import ConnectKey
 from .constants import (
     AGENT_VERSION,
 )
@@ -164,6 +166,7 @@ class HeartbeatSender:
             AgentCapability.PLATFORM,
             AgentCapability.SCHEDULE,
             AgentCapability.TAKE_NOW,
+            AgentCapability.CONNECT,
         ]
 
     async def collect_usage(self) -> list[EnvironmentUsage]:
@@ -326,6 +329,9 @@ class AgentDaemon:
             brain_task = asyncio.create_task(
                 BrainNightly(BrainService(sdk.docker, config.sdk.projects_dir), config.sdk.data_dir).run()
             )
+            connect_task = asyncio.create_task(
+                ConnectKey(config.orchestrator_url, ConnectConfiguration(config.sdk.projects_dir)).run()
+            )
             try:
                 await asyncio.Event().wait()
             except (asyncio.CancelledError, KeyboardInterrupt):
@@ -336,5 +342,6 @@ class AgentDaemon:
                 remount_task.cancel()
                 platform_task.cancel()
                 brain_task.cancel()
+                connect_task.cancel()
                 await consoles.shutdown()
                 await transport.close()

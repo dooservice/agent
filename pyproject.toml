@@ -34,14 +34,14 @@ packages   = ["src/dooservice_agent"]
 artifacts  = ["src/dooservice_agent/templates/*"]
 
 [tool.uv.sources]
-dooservice-sdk       = { git = "https://github.com/dooservice/core", subdirectory = "packages/dooservice-sdk",       tag = "3.28.1" }
-dooservice-models    = { git = "https://github.com/dooservice/core", subdirectory = "packages/dooservice-models",    tag = "3.28.1" }
-dooservice-db-agent  = { git = "https://github.com/dooservice/core", subdirectory = "packages/dooservice-db-agent",  tag = "3.28.1" }
-dooservice-docker    = { git = "https://github.com/dooservice/core", subdirectory = "packages/dooservice-docker",    tag = "3.28.1" }
-dooservice-git       = { git = "https://github.com/dooservice/core", subdirectory = "packages/dooservice-git",       tag = "3.28.1" }
-dooservice-dns       = { git = "https://github.com/dooservice/core", subdirectory = "packages/dooservice-dns",       tag = "3.28.1" }
-dooservice-protocol  = { git = "https://github.com/dooservice/core", subdirectory = "packages/dooservice-protocol",  tag = "3.28.1" }
-dooservice-transport = { git = "https://github.com/dooservice/core", subdirectory = "packages/dooservice-transport", tag = "3.28.1" }
+dooservice-sdk       = { git = "https://github.com/dooservice/core", subdirectory = "packages/dooservice-sdk",       tag = "3.29.0" }
+dooservice-models    = { git = "https://github.com/dooservice/core", subdirectory = "packages/dooservice-models",    tag = "3.29.0" }
+dooservice-db-agent  = { git = "https://github.com/dooservice/core", subdirectory = "packages/dooservice-db-agent",  tag = "3.29.0" }
+dooservice-docker    = { git = "https://github.com/dooservice/core", subdirectory = "packages/dooservice-docker",    tag = "3.29.0" }
+dooservice-git       = { git = "https://github.com/dooservice/core", subdirectory = "packages/dooservice-git",       tag = "3.29.0" }
+dooservice-dns       = { git = "https://github.com/dooservice/core", subdirectory = "packages/dooservice-dns",       tag = "3.29.0" }
+dooservice-protocol  = { git = "https://github.com/dooservice/core", subdirectory = "packages/dooservice-protocol",  tag = "3.29.0" }
+dooservice-transport = { git = "https://github.com/dooservice/core", subdirectory = "packages/dooservice-transport", tag = "3.29.0" }
 
 [dependency-groups]
 dev = [

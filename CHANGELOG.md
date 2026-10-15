@@ -2,6 +2,18 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.116.0] — 2026-10-15
+
+### Novedades
+- es: «Conectar» en el panel: entra en el Odoo de un entorno ya con tu usuario (el de tu
+  mismo correo), sin escribir la contraseña. A producción solo pueden los administradores.
+- en: “Connect” in the panel: sign in to an environment's Odoo as your own user (the one
+  with your email), without typing a password. Only admins connect to production.
+
+### Added
+- **Core 3.29.0.** El agente pide la clave pública de Conectar al orquestador al arrancar y
+  cada hora (`ConnectKey`) y la escribe en todos los entornos; anuncia `connect/1`.
+
 ## [1.115.1] — 2026-10-15
 
 ### Novedades

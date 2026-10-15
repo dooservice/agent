@@ -24,6 +24,7 @@ ALWAYS = {
     AgentCapability.TAKE_NOW,
     AgentCapability.BRAIN_ASK,
     AgentCapability.ASSISTANT_CONFIG,
+    AgentCapability.CONNECT,
 }
 
 

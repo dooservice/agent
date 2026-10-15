@@ -16,3 +16,8 @@ WINDOW_OPENING_MARGIN_SECONDS = 30
 BACKUP_HOUR = 3
 BACKUP_MINUTE = 0
 SHUTDOWN_GRACE_SECONDS = 120
+
+#: Where the orchestrator gives Connect's public key, and how often it is asked again.
+CONNECT_KEY_PATH = "/api/v2/connect/public-key"
+CONNECT_KEY_SECONDS = 3600
+CONNECT_KEY_TIMEOUT_SECONDS = 30
