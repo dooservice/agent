@@ -97,7 +97,7 @@ class HeartbeatSender:
                     agent_version=AGENT_VERSION,
                     update_failed=FailedRelease.read(),
                     gitd=gitd,
-                    platform=self.platform.state(gitd),
+                    platform=await self.platform.live_state(gitd),
                     running_jobs=self.work.jobs(),
                 )
                 self.report_healthy()

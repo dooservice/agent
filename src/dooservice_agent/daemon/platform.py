@@ -93,3 +93,11 @@ class PlatformWatcher:
 
     def state(self, gitd: GitdState) -> PlatformState:
         return HeartbeatPlatform.of(self.convergence.state, gitd, self.early.enabled(), self.schedule.read())
+
+    async def live_state(self, gitd: GitdState) -> PlatformState:
+        """As `state`, with each environment's image measured now; the last round's if Docker fails."""
+        try:
+            await self.convergence.live()
+        except Exception:
+            log.warning("Could not measure the environments' images; the heartbeat keeps the last round's")
+        return self.state(gitd)

@@ -2,6 +2,18 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.115.1] — 2026-10-15
+
+### Novedades
+- es: El panel muestra al momento la imagen de Odoo que usa cada entorno tras «Aplicar
+  ahora» o un despliegue, sin esperar a la siguiente revisión horaria.
+- en: The panel shows at once the Odoo image each environment runs after “Apply now” or a
+  deploy, without waiting for the next hourly check.
+
+### Fixed
+- **Core 3.28.1.** El heartbeat vuelve a medir las imágenes de los entornos cada vez
+  (`PlatformWatcher.live_state`); si Docker no responde, envía las de la última ronda.
+
 ## [1.115.0] — 2026-10-15
 
 ### Novedades
