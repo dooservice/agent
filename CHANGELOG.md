@@ -2,6 +2,17 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.118.1] — 2026-10-15
+
+### Novedades
+- es: «Hecho a mano en Odoo» muestra solo lo creado desde las pantallas de Odoo; ya no
+  aparecen las tareas programadas de Odoo ni las del asistente.
+- en: “Made by hand in Odoo” shows only what was made from Odoo's screens; Odoo's own
+  scheduled actions and the assistant's no longer show there.
+
+### Fixed
+- **Core 3.31.1.**
+
 ## [1.118.0] — 2026-10-15
 
 ### Novedades
