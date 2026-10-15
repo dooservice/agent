@@ -149,6 +149,14 @@ class HeartbeatSender:
             consoles = [*consoles, AgentCapability.PRODUCTION_CONSOLE]
         return [
             *consoles,
+            AgentCapability.BACKUP_HISTORY,
+            AgentCapability.BACKUP_VERIFY,
+            AgentCapability.BACKUP_ORIGIN,
+            AgentCapability.CLONE_FROM_BACKUP,
+            AgentCapability.RESULTS,
+            AgentCapability.PLATFORM,
+            AgentCapability.SCHEDULE,
+            AgentCapability.TAKE_NOW,
         ]
 
     async def collect_usage(self) -> list[EnvironmentUsage]:

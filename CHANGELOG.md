@@ -2,6 +2,21 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.113.1] — 2026-10-15
+
+### Novedades
+- es: Corrige la 1.113.0: el servidor vuelve a avisar de todo lo que sabe hacer, así que
+  siguen funcionando las actualizaciones por horario, «Actualizar ahora», las pruebas de
+  restauración y los clones desde una copia.
+- en: Fixes 1.113.0: the server again announces everything it can do, so scheduled
+  updates, “Update now”, restore tests and clones from a backup keep working.
+
+### Fixed
+- `HeartbeatSender.capabilities` vuelve a anunciar `BACKUP_HISTORY`, `BACKUP_VERIFY`,
+  `BACKUP_ORIGIN`, `CLONE_FROM_BACKUP`, `RESULTS`, `PLATFORM`, `SCHEDULE` y `TAKE_NOW`;
+  el paso a `AgentCapability` de la 1.113.0 las había quitado. Prueba nueva en
+  `tests/test_heartbeat_capabilities.py`.
+
 ## [1.113.0] — 2026-10-15
 
 ### Novedades
