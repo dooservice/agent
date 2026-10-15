@@ -2,6 +2,20 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.119.0] — 2026-10-15
+
+### Novedades
+- es: El asistente de Odoo responde con botones: elige una opción, envía o corrige una
+  solicitud, mira un gráfico contado con tus permisos o el diagrama del proceso, y valora
+  la respuesta. Nada se crea ni se envía sin pulsar un botón que lo diga.
+- en: The Odoo assistant answers with buttons: pick an option, send or correct a request,
+  see a chart counted with your own access or the process diagram, and rate the answer.
+  Nothing is created or sent without pressing a button that says so.
+
+### Added
+- **Core 3.32.0.** Las respuestas del asistente llevan sus piezas (`cards`) y las
+  valoraciones se guardan como memoria `feedback`.
+
 ## [1.118.1] — 2026-10-15
 
 ### Novedades
