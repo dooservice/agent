@@ -27,6 +27,7 @@ ALWAYS = {
     AgentCapability.CONNECT,
     AgentCapability.STATUS_PAGES,
     AgentCapability.APPLY_SHARED,
+    AgentCapability.COLLECTOR,
 }
 
 

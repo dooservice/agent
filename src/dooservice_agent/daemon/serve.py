@@ -170,6 +170,7 @@ class HeartbeatSender:
             AgentCapability.CONNECT,
             AgentCapability.STATUS_PAGES,
             AgentCapability.APPLY_SHARED,
+            AgentCapability.COLLECTOR,
         ]
 
     async def collect_usage(self) -> list[EnvironmentUsage]:

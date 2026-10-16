@@ -2,6 +2,21 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.120.0] — 2026-10-16
+
+### Novedades
+- es: Limpieza automática: cada servidor quita solo lo que dejaron los entornos y proyectos
+  borrados (contenedores, bases, carpetas, imágenes y certificados). En el panel, en
+  Almacenamiento, verás el historial y podrás limpiar al momento. Además, el módulo del
+  asistente de Odoo se actualiza solo cuando un entorno recibe una imagen nueva.
+- en: Automatic cleaning: each server removes only what deleted environments and projects
+  left behind (containers, databases, folders, images and certificates). In the panel,
+  under Storage, you see the history and can clean right away. The Odoo assistant's module
+  also updates itself when an environment takes a new image.
+
+### Added
+- **Core 3.33.0.** Atiende `collector.run` y anuncia `collector/1`.
+
 ## [1.119.1] — 2026-10-16
 
 ### Novedades
