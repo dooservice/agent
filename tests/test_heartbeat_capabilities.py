@@ -22,8 +22,7 @@ ALWAYS = {
     AgentCapability.PLATFORM,
     AgentCapability.SCHEDULE,
     AgentCapability.TAKE_NOW,
-    AgentCapability.BRAIN_ASK,
-    AgentCapability.ASSISTANT_CONFIG,
+    AgentCapability.BUSINESS,
     AgentCapability.CONNECT,
     AgentCapability.STATUS_PAGES,
     AgentCapability.APPLY_SHARED,
@@ -36,9 +35,7 @@ class Sender:
     def of(serves_consoles: bool) -> HeartbeatSender:
         sender: Any = HeartbeatSender.__new__(HeartbeatSender)
         sender.transport = SimpleNamespace(can_serve_consoles=lambda: serves_consoles)
-        sender.consoles = SimpleNamespace(
-            capabilities=lambda: [AgentCapability.CONSOLE, "operator/19.0"], serves_operators=True
-        )
+        sender.consoles = SimpleNamespace(capabilities=lambda: [AgentCapability.CONSOLE, "operator/19.0"])
         return sender
 
 
@@ -52,8 +49,6 @@ def test_with_consoles_production_consoles_are_announced_too() -> None:
     consoles = {
         AgentCapability.CONSOLE,
         AgentCapability.PRODUCTION_CONSOLE,
-        AgentCapability.BRAIN_BUILD,
-        AgentCapability.BRAIN_AUTOMATE,
         "operator/19.0",
     }
     assert announced == ALWAYS | consoles
