@@ -2,6 +2,17 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.120.1] — 2026-10-16
+
+### Novedades
+- es: La limpieza automática pasa una vez al día, en el horario de mantenimiento de tu
+  servidor. «Limpiar ahora» sigue disponible cuando quieras.
+- en: Automatic cleaning runs once a day, in your server's maintenance window. “Clean now”
+  is still there whenever you want it.
+
+### Changed
+- **Core 3.33.1.**
+
 ## [1.120.0] — 2026-10-16
 
 ### Novedades
