@@ -2,6 +2,24 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.121.0] — 2026-10-16
+
+### Novedades
+- es: Llega la Capa de negocio: tus consultas, incidencias y cambios se abren como tickets
+  desde el propio Odoo, cada proceso de tu empresa tiene su ficha con sus casos de prueba, y
+  todo cambio de configuración se ensaya primero en una copia y se aplica a producción solo
+  cuando lo apruebas.
+- en: The Business layer arrives: your questions, incidents and changes open as tickets from
+  Odoo itself, each process of your company has its form with its test cases, and every
+  configuration change is rehearsed on a copy first and applied to production only once you
+  approve it.
+
+### Changed
+- **Core 3.34.0.** El agente atiende los trabajos `business.*` y anuncia `business/1`; la
+  ronda nocturna la hace `BusinessNightly` y reinicia los entornos con una configuración
+  escrita para la ventana. Dejan de anunciarse `brain/ask`, `assistant/config`,
+  `brain/build` y `brain/automate`.
+
 ## [1.120.1] — 2026-10-16
 
 ### Novedades
