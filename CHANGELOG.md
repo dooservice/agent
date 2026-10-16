@@ -2,6 +2,18 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.121.1] — 2026-10-16
+
+### Novedades
+- es: «Proponer procesos» ya no falla cuando la IA rellena por su cuenta datos que pone la
+  plataforma, como la versión de la ficha.
+- en: "Propose processes" no longer fails when the AI fills in on its own what the platform
+  sets, such as the form's version.
+
+### Changed
+- **Core 3.34.1.** Lo que decide la plataforma en una ficha se descarta de la respuesta del
+  modelo antes de leerla.
+
 ## [1.121.0] — 2026-10-16
 
 ### Novedades
