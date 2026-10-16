@@ -2,6 +2,17 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.121.2] — 2026-10-16
+
+### Novedades
+- es: «Proponer procesos» y las demás tareas con IA aceptan pequeñas variaciones de formato en
+  la respuesta del modelo, como un dato suelto donde se esperaba una lista.
+- en: "Propose processes" and the other AI tasks accept small format variations in the model's
+  answer, such as a single value where a list was expected.
+
+### Changed
+- **Core 3.34.2.** Las respuestas del modelo se ajustan a la forma pedida antes de leerlas.
+
 ## [1.121.1] — 2026-10-16
 
 ### Novedades
