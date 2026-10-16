@@ -2,6 +2,18 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.119.1] — 2026-10-16
+
+### Novedades
+- es: Arreglado: en algunos servidores, al actualizar el proxy todas las direcciones
+  respondían «404 page not found» aunque Odoo funcionaba. Un servidor afectado se arregla
+  solo en su ventana de mantenimiento.
+- en: Fixed: on some servers, updating the proxy made every address answer “404 page not
+  found” while Odoo was working. An affected server fixes itself in its maintenance window.
+
+### Fixed
+- **Core 3.32.1.** El proxy solo usa la página de estado cuando su fichero está escrito.
+
 ## [1.119.0] — 2026-10-15
 
 ### Novedades
