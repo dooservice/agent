@@ -2,6 +2,19 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.124.0] — 2026-10-17
+
+### Novedades
+- es: Si tu Odoo de producción deja de responder (por ejemplo, no puede abrir su base de
+  datos), recibirás un correo a los tres minutos, y quien entre verá una página de
+  Dooservice que reintenta sola.
+- en: If your production Odoo stops responding (for example, it cannot open its database),
+  you get an email within three minutes, and visitors see a Dooservice page that keeps
+  retrying.
+
+### Changed
+- **Core 3.36.0.**
+
 ## [1.123.0] — 2026-10-17
 
 ### Novedades
