@@ -17,6 +17,7 @@ from ...updates import UpdaterPaths
 from ..errors import ExitCode
 from ..output import output
 from .constants import (
+    DEFAULT_GITD_SOCKET,
     GITD_CONFIG,
     GITD_NAME,
     SERVICE_NAME,
@@ -89,9 +90,15 @@ class SystemdCommands:
         the unit is written and left alone. Its directories are created here, owned by the
         agent's user, because the service may write nowhere else and cannot create them.
         """
-        data_dir = AgentConfig.load(config).sdk.data_dir if config.exists() else DEFAULT_DATA_DIR
+        sdk = AgentConfig.load(config).sdk if config.exists() else None
+        data_dir = sdk.data_dir if sdk else DEFAULT_DATA_DIR
+        socket = sdk.gitd_socket if sdk else DEFAULT_GITD_SOCKET
         GITD_CONFIG.parent.mkdir(parents=True, exist_ok=True)
-        GITD_CONFIG.write_text(f'state = "{data_dir / "gitd"}"\nroots = ["{data_dir / "projects"}"]\n')
+        # The socket is always written, where this agent calls gitd: gitd's own default is
+        # not dooservice's.
+        GITD_CONFIG.write_text(
+            f'socket = "{socket}"\nstate = "{data_dir / "gitd"}"\nroots = ["{data_dir / "projects"}"]\n'
+        )
         for directory in (data_dir / "gitd", data_dir / "projects"):
             directory.mkdir(parents=True, exist_ok=True)
             try:

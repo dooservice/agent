@@ -73,11 +73,11 @@ jobs:
         run: |
           version="$(python3 -c "import tomllib; print(tomllib.load(open('platform.toml', 'rb'))['gitd']['version'])")"
           gh release download "${version}" --repo dooservice/gitd --dir dist/gitd \
-            --pattern dooservice-gitd-linux-amd64 --pattern dooservice-gitd-linux-amd64.sha256
-          expected="$(tr -d '[:space:]' < dist/gitd/dooservice-gitd-linux-amd64.sha256)"
-          actual="$(sha256sum dist/gitd/dooservice-gitd-linux-amd64 | cut -d' ' -f1)"
+            --pattern gitd-linux-amd64 --pattern gitd-linux-amd64.sha256
+          expected="$(tr -d '[:space:]' < dist/gitd/gitd-linux-amd64.sha256)"
+          actual="$(sha256sum dist/gitd/gitd-linux-amd64 | cut -d' ' -f1)"
           [ "${expected}" = "${actual}" ] || { echo "gitd ${version} does not match its checksum"; exit 1; }
-          mv dist/gitd/dooservice-gitd-linux-amd64 dist/gitd/dooservice-gitd
+          mv dist/gitd/gitd-linux-amd64 dist/gitd/dooservice-gitd
           echo "${actual}" > dist/gitd/dooservice-gitd.sha256
           echo "version=${version}" >> "$GITHUB_OUTPUT"
           echo "sha256=${actual}" >> "$GITHUB_OUTPUT"

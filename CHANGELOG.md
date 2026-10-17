@@ -2,6 +2,25 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.123.0] — 2026-10-17
+
+### Novedades
+- es: Mantenimiento interno del servicio que guarda las copias de tus repositorios; en tu
+  servidor todo sigue funcionando igual.
+- en: Internal maintenance of the service that keeps the copies of your repositories;
+  everything on your server keeps working as before.
+
+### Changed
+- **gitd 0.5.0.** gitd ya no trae nada de dooservice: su socket por defecto es
+  `/run/gitd/gitd.sock`, así que `agent install` escribe ahora `socket` en
+  `/etc/dooservice/gitd.toml`, tomado de `sdk.gitd_socket`. El actualizador lo reescribe
+  antes de instalar el gitd nuevo, así que ningún servidor lo busca en otro sitio. El
+  release descarga `gitd-linux-amd64` (antes `dooservice-gitd-linux-amd64`) y lo sigue
+  publicando como `dooservice-gitd`. gitd lee también de GitLab (con subgrupos),
+  Bitbucket, Gitea, Forgejo y servidores propios, también por SSH en otro puerto.
+- **docs/gitd.md.** Cómo usa el agente gitd: instalación, rutas, credenciales, consolas,
+  publicación y salud, que antes estaba en el diseño de gitd.
+
 ## [1.122.1] — 2026-10-17
 
 ### Novedades

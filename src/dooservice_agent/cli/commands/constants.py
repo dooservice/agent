@@ -30,3 +30,4 @@ UPDATER_UNITS = (f"{UPDATER_NAME}.service", f"{UPDATER_NAME}.timer", f"{UPDATER_
 SYSTEMD_DIR = Path("/etc/systemd/system")
 GITD_NAME = "dooservice-gitd"
 GITD_CONFIG = Path("/etc/dooservice/gitd.toml")
+DEFAULT_GITD_SOCKET = Path("/run/dooservice/gitd.sock")
