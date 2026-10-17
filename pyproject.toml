@@ -51,6 +51,7 @@ dev = [
     "ruff>=0.15",
     "pre-commit>=4.0",
     "pyinstaller>=6.20",
+    "pytest-xdist>=3.8.0",
 ]
 
 [tool.basedpyright]

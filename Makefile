@@ -34,7 +34,7 @@ clean: ## Remove build artifacts and caches
 	find . -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true
 
 test: ## Run all tests
-	$(UV) run $(PYTEST) -q
+	$(UV) run $(PYTEST) -q -n auto
 
 test-fast: ## Run tests, stop on first failure
 	$(UV) run $(PYTEST) -x --tb=short || [ $$? -eq 5 ]
