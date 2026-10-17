@@ -5,7 +5,7 @@
 # Only `make images` pins images anew; an agent release carries the published ones over.
 
 [gitd]
-version = "0.4.1"
+version = "0.5.0"
 
 [rings]
 # Our own servers with real customers: every platform starts here and spends a day.
