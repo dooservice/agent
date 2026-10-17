@@ -135,75 +135,27 @@ jobs:
       # The installer is published from here too, beside the binary it installs —
       # the two are one artefact, and a customer running the current installer
       # should never get last month's agent.
-      - name: Publish the checksum
-        uses: cloudflare/wrangler-action@v4
-        with:
-          wranglerVersion: "3.90.0"
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: >-
-            r2 object put ${{ vars.R2_BUCKET }}/agent/${{ steps.tag.outputs.version }}/dooservice-agent.sha256
-            --file dist/dooservice-agent.sha256
-            --content-type text/plain
+      # One wrangler for every upload, installed once: each wrangler-action step installed it
+      # again, which made publishing a minute of the release. Pinned: these flags are the
+      # ones 3.90.0 accepts, and `--remote`, which a later wrangler wants, does not exist here.
+      - name: Install wrangler
+        run: npm install --global --no-fund --no-audit wrangler@3.90.0
 
-      - name: Point the `latest` checksum at it
-        uses: cloudflare/wrangler-action@v4
-        with:
-          wranglerVersion: "3.90.0"
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: >-
-            r2 object put ${{ vars.R2_BUCKET }}/agent/latest/dooservice-agent.sha256
-            --file dist/dooservice-agent.sha256
-            --content-type text/plain
-
-      - name: Publish to R2
-        uses: cloudflare/wrangler-action@v4
-        with:
-          # Pinned: this workflow's flags are the ones this version accepts, and
-          # `--remote` — which a later wrangler wants — does not exist here.
-          wranglerVersion: "3.90.0"
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: >-
-            r2 object put ${{ vars.R2_BUCKET }}/agent/${{ steps.tag.outputs.version }}/dooservice-agent
-            --file dist/dooservice-agent
-            --content-type application/octet-stream
-
-      - name: Point `latest` at it
-        uses: cloudflare/wrangler-action@v4
-        with:
-          # Pinned: this workflow's flags are the ones this version accepts, and
-          # `--remote` — which a later wrangler wants — does not exist here.
-          wranglerVersion: "3.90.0"
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: >-
-            r2 object put ${{ vars.R2_BUCKET }}/agent/latest/dooservice-agent
-            --file dist/dooservice-agent
-            --content-type application/octet-stream
-
-      - name: Publish gitd
-        uses: cloudflare/wrangler-action@v4
-        with:
-          wranglerVersion: "3.90.0"
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: >-
-            r2 object put ${{ vars.R2_BUCKET }}/gitd/${{ steps.gitd.outputs.version }}/dooservice-gitd
-            --file dist/gitd/dooservice-gitd
-            --content-type application/octet-stream
-
-      - name: Publish the gitd checksum
-        uses: cloudflare/wrangler-action@v4
-        with:
-          wranglerVersion: "3.90.0"
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: >-
-            r2 object put ${{ vars.R2_BUCKET }}/gitd/${{ steps.gitd.outputs.version }}/dooservice-gitd.sha256
-            --file dist/gitd/dooservice-gitd.sha256
-            --content-type text/plain
+      - name: Publish the binaries and their checksums
+        run: |
+          put() { wrangler r2 object put "${R2_BUCKET}/$1" --file "$2" --content-type "$3"; }
+          put "agent/${VERSION}/dooservice-agent.sha256" dist/dooservice-agent.sha256 text/plain
+          put "agent/latest/dooservice-agent.sha256"     dist/dooservice-agent.sha256 text/plain
+          put "agent/${VERSION}/dooservice-agent"        dist/dooservice-agent application/octet-stream
+          put "agent/latest/dooservice-agent"            dist/dooservice-agent application/octet-stream
+          put "gitd/${GITD}/dooservice-gitd"             dist/gitd/dooservice-gitd application/octet-stream
+          put "gitd/${GITD}/dooservice-gitd.sha256"      dist/gitd/dooservice-gitd.sha256 text/plain
+        env:
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+          VERSION: ${{ steps.tag.outputs.version }}
+          GITD: ${{ steps.gitd.outputs.version }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
       # The manifest is what servers update from, so it moves only once the binaries it
       # names are in place. A release is a new platform with this agent and the images the
@@ -228,43 +180,17 @@ jobs:
           api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
-      - name: Publish the installer
-        uses: cloudflare/wrangler-action@v4
-        with:
-          # Pinned: this workflow's flags are the ones this version accepts, and
-          # `--remote` — which a later wrangler wants — does not exist here.
-          wranglerVersion: "3.90.0"
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: >-
-            r2 object put ${{ vars.R2_BUCKET }}/install.sh
-            --file install.sh
-            --content-type text/x-shellscript
+      - name: Publish the installers
+        run: |
+          put() { wrangler r2 object put "${R2_BUCKET}/$1" --file "$2" --content-type "$3"; }
+          put install.sh     install.sh     text/x-shellscript
+          put update.sh      update.sh      text/x-shellscript
+          put install-wsl.ps1 install-wsl.ps1 text/plain
+        env:
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
-      - name: Publish the updater
-        uses: cloudflare/wrangler-action@v4
-        with:
-          # Pinned: this workflow's flags are the ones this version accepts, and
-          # `--remote` — which a later wrangler wants — does not exist here.
-          wranglerVersion: "3.90.0"
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: >-
-            r2 object put ${{ vars.R2_BUCKET }}/update.sh
-            --file update.sh
-            --content-type text/x-shellscript
-            
-      - name: Publish the Windows installer
-        uses: cloudflare/wrangler-action@v4
-        with:
-          wranglerVersion: "3.90.0"
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: >-
-            r2 object put ${{ vars.R2_BUCKET }}/install-wsl.ps1
-            --file install-wsl.ps1
-            --content-type text/plain
-            
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v3
         with:
