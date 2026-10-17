@@ -22,7 +22,6 @@ ALWAYS = {
     AgentCapability.PLATFORM,
     AgentCapability.SCHEDULE,
     AgentCapability.TAKE_NOW,
-    AgentCapability.BUSINESS,
     AgentCapability.CONNECT,
     AgentCapability.STATUS_PAGES,
     AgentCapability.APPLY_SHARED,

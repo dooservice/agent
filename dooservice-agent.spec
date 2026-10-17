@@ -1,15 +1,6 @@
 # -*- mode: python ; coding: utf-8 -*-
 
-from importlib.util import find_spec
-from pathlib import Path
-
 from PyInstaller.utils.hooks import collect_submodules
-
-# The bridge's payload runs inside the environment's Odoo image, never in this process, so
-# it travels as data rather than as code: Docker mounts these files from the host. Left out
-# of the bundle, the mount points at a directory that does not exist on a customer's
-# server — Docker creates it empty and the bridge dies saying payload.py is missing.
-BRIDGE_RUNTIME = Path(find_spec("dooservice_sdk.bridge.runtime").origin).parent
 
 a = Analysis(
     ['src/dooservice_agent/__main__.py'],
@@ -20,18 +11,13 @@ a = Analysis(
             'src/dooservice_agent/templates',
             'dooservice_agent/templates',
         ),
-        (
-            str(BRIDGE_RUNTIME),
-            'dooservice_sdk/bridge/runtime',
-        ),
     ],
     # Tortoise finds the agent's migrations by listing their package at run time, which
-    # the analysis cannot see; the updater, the platform and the business packages are listed whole so a
+    # the analysis cannot see; the updater and the platform packages are listed whole so a
     # module added to them is never left out of the binary.
     hiddenimports=collect_submodules('dooservice_db_agent.migrations')
     + collect_submodules('dooservice_agent.updates')
     + collect_submodules('dooservice_sdk.platform')
-    + collect_submodules('dooservice_sdk.business')
     + [
         'dooservice_agent.daemon.platform',
         # ── Agent ────────────────────────────────────────────────────────
@@ -43,7 +29,6 @@ a = Analysis(
         'dooservice_agent.cli.output',
         'dooservice_agent.cli.commands',
         'dooservice_agent.cli.commands.bootstrap',
-        'dooservice_agent.cli.commands.bridge',
         'dooservice_agent.cli.commands.images',
         'dooservice_agent.cli.commands.pg',
         'dooservice_agent.cli.commands.pgdog',
@@ -60,9 +45,6 @@ a = Analysis(
         'dooservice_sdk.config',
         'dooservice_sdk.errors',
         'dooservice_sdk.sdk',
-        'dooservice_sdk.bridge',
-        'dooservice_sdk.bridge.materialize',
-        'dooservice_sdk.bridge.session',
         'dooservice_sdk.backup',
         'dooservice_sdk.backup.service',
         'dooservice_sdk.bootstrap',
@@ -113,7 +95,6 @@ a = Analysis(
         'dooservice_sdk.proxy',
         'dooservice_sdk.proxy.service',
         'dooservice_sdk.proxy.labels',
-        'dooservice_sdk.proxy.traefik',
         # ── Transport (NATS) ─────────────────────────────────────────────
         'dooservice_transport',
         'dooservice_transport.agent',

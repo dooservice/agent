@@ -2,6 +2,22 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.122.0] — 2026-10-17
+
+### Novedades
+- es: La Capa de negocio se retira. Cuando cada entorno toma su próxima imagen de Odoo, se
+  desinstala el módulo «Dooservice» de su base y se borra lo que la capa había dejado en el
+  servidor.
+- en: The Business layer is retired. As each environment takes its next Odoo image, the
+  "Dooservice" module is uninstalled from its database and whatever the layer left on the
+  server is removed.
+
+### Removed
+- **Core 3.35.0.** El agente deja de atender los trabajos `business.*`, de anunciar
+  `business/1` y de hacer la ronda nocturna de la capa. Se quita el comando `bridge` y lo
+  que el binario empaquetaba para el puente, y una importación oculta a un módulo que ya no
+  existía (`dooservice_sdk.proxy.traefik`).
+
 ## [1.121.2] — 2026-10-16
 
 ### Novedades

@@ -11,7 +11,6 @@ from dooservice_sdk import CoreError
 
 from .commands import (
     bootstrap_app,
-    bridge_app,
     enroll_app,
     env_app,
     git_app,
@@ -39,7 +38,6 @@ app.command(enroll_app)
 app.command(pg_app)
 app.command(pgdog_app)
 app.command(proxy_app)
-app.command(bridge_app)
 app.command(git_app)
 app.command(env_app)
 app.command(images_app)

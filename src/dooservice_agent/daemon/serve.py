@@ -20,8 +20,6 @@ from dooservice_models import EnvironmentMode, LifecycleState
 from dooservice_protocol import AgentCapability
 from dooservice_protocol.jobs import JobKind
 from dooservice_sdk import DooServiceSDK
-from dooservice_sdk.business import BusinessNightly, BusinessService
-from dooservice_sdk.business.restarts import PendingRestart
 from dooservice_sdk.connect import ConnectConfiguration
 from dooservice_sdk.console import ConsoleManager, OperatorImages
 from dooservice_sdk.environments.conf_refresh import ConfRefresh
@@ -140,8 +138,6 @@ class HeartbeatSender:
         Operator consoles are announced per Odoo version, and only once that version's
         image is on this server: the first one would otherwise sit through the pull.
 
-        The business layer needs nothing more than this agent, so it is announced always.
-
         Forgetting the history of retired backups, testing that a backup restores,
         restoring from a place somebody picks and cloning from a backup are announced
         always: they need nothing the connection may lack, only an agent recent enough to
@@ -154,7 +150,6 @@ class HeartbeatSender:
             consoles = [*consoles, AgentCapability.PRODUCTION_CONSOLE]
         return [
             *consoles,
-            AgentCapability.BUSINESS,
             AgentCapability.BACKUP_HISTORY,
             AgentCapability.BACKUP_VERIFY,
             AgentCapability.BACKUP_ORIGIN,
@@ -342,13 +337,6 @@ class AgentDaemon:
             images_task = asyncio.create_task(images.run())
             remount_task = asyncio.create_task(AgentDaemon.catch_up_environments(sdk))
             platform_task = asyncio.create_task(platform.run())
-            business_task = asyncio.create_task(
-                BusinessNightly(
-                    BusinessService(sdk.docker, config.sdk.projects_dir),
-                    config.sdk.data_dir,
-                    PendingRestart(sdk.environments, config.sdk.projects_dir),
-                ).run()
-            )
             connect_task = asyncio.create_task(
                 ConnectKey(config.orchestrator_url, ConnectConfiguration(config.sdk.projects_dir)).run()
             )
@@ -362,7 +350,6 @@ class AgentDaemon:
                 images_task.cancel()
                 remount_task.cancel()
                 platform_task.cancel()
-                business_task.cancel()
                 connect_task.cancel()
                 status_task.cancel()
                 await consoles.shutdown()
