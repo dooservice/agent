@@ -2,6 +2,17 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.122.1] — 2026-10-17
+
+### Novedades
+- es: El recolector nocturno ya no borra las claves de despliegue ni las carpetas que guardas
+  junto al proyecto; solo quita entornos que ya no existen.
+- en: The nightly collector no longer removes deploy keys or folders kept next to a project;
+  it only takes out environments that no longer exist.
+
+### Changed
+- **Core 3.35.1.**
+
 ## [1.122.0] — 2026-10-17
 
 ### Novedades
