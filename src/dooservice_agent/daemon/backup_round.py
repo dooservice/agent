@@ -8,7 +8,8 @@ upload that failed was never tried again.
 The round does three things, each on its own so one failing does not stop the rest:
 send again what stayed on this disk in the last day, let go of what the policy no
 longer keeps, and give back the disk taken by copies kept here for convenience when
-the disk needs it. Hourly because a pre-deploy backup lives a day, or six hours in
+the disk needs it. Once per round it also lets go of the backups and filestore files of
+environments deleted more than a month ago. Hourly because a pre-deploy backup lives a day, or six hours in
 development, and should not outlive that by much.
 """
 
@@ -22,6 +23,7 @@ from uuid import UUID
 
 from dooservice_db_agent import EnvironmentRepository
 from dooservice_models import Backup, Environment, LifecycleState
+from dooservice_sdk.backup.leftovers import LeftoverBackups
 from dooservice_sdk.backup.upkeep import BackupUpkeep
 
 log = logging.getLogger(__name__)
@@ -42,6 +44,10 @@ class BackupRound:
         self.upkeep = upkeep
 
     async def run(self) -> None:
+        try:
+            await LeftoverBackups(self.sdk.backups).retire()
+        except Exception:
+            log.exception("Backup round could not retire the backups of deleted environments")
         for environment in await EnvironmentRepository.list_all():
             if environment.lifecycle_state != LifecycleState.ACTIVE:
                 continue

@@ -2,6 +2,21 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.125.0] — 2026-10-18
+
+### Novedades
+- es: Los respaldos son mucho más rápidos y ocupan mucho menos: cada archivo adjunto se sube
+  una sola vez y cada noche solo viajan la base de datos y los archivos nuevos. Restaurar y
+  clonar ya no descomprimen todo, y «Descargar» prepara el zip en unos minutos.
+- en: Backups are much faster and take far less space: each attachment is uploaded once,
+  and each night only the database and the new files travel. Restoring and cloning no
+  longer unpack everything, and «Download» prepares the zip in a few minutes.
+
+### Changed
+- **Core 3.37.0.**
+- Anuncia `backup/export` y lleva dentro los programas que el respaldo corre en el contenedor de Odoo.
+- La ronda horaria retira los respaldos de entornos eliminados hace más de un mes.
+
 ## [1.124.1] — 2026-10-18
 
 ### Novedades

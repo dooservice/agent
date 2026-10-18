@@ -153,6 +153,7 @@ class HeartbeatSender:
             AgentCapability.BACKUP_HISTORY,
             AgentCapability.BACKUP_VERIFY,
             AgentCapability.BACKUP_ORIGIN,
+            AgentCapability.BACKUP_EXPORT,
             AgentCapability.CLONE_FROM_BACKUP,
             AgentCapability.RESULTS,
             AgentCapability.PLATFORM,

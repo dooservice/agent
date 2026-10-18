@@ -1,6 +1,6 @@
 # -*- mode: python ; coding: utf-8 -*-
 
-from PyInstaller.utils.hooks import collect_submodules
+from PyInstaller.utils.hooks import collect_data_files, collect_submodules
 
 a = Analysis(
     ['src/dooservice_agent/__main__.py'],
@@ -11,13 +11,17 @@ a = Analysis(
             'src/dooservice_agent/templates',
             'dooservice_agent/templates',
         ),
-    ],
+    ]
+    # The programs a backup runs inside an Odoo container are copied out as files, so
+    # they ship as files too, not as compiled modules.
+    + collect_data_files('dooservice_sdk.backup.incremental.scripts', include_py_files=True),
     # Tortoise finds the agent's migrations by listing their package at run time, which
     # the analysis cannot see; the updater and the platform packages are listed whole so a
     # module added to them is never left out of the binary.
     hiddenimports=collect_submodules('dooservice_db_agent.migrations')
     + collect_submodules('dooservice_agent.updates')
     + collect_submodules('dooservice_sdk.platform')
+    + collect_submodules('dooservice_sdk.backup')
     + [
         'dooservice_agent.daemon.platform',
         # ── Agent ────────────────────────────────────────────────────────
