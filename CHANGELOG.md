@@ -2,6 +2,21 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.124.1] — 2026-10-18
+
+### Novedades
+- es: Lo que publica la IA de la consola pasa antes por reglas: no puede tocar `.github`,
+  `.gitmodules` ni los repositorios de OCA u Odoo, no puede borrar migraciones ni tests, y
+  como mucho cambia 50 archivos. Si incumple una, no se sube nada y te dice cuál.
+- en: What the console's AI publishes passes rules first: it cannot touch `.github`,
+  `.gitmodules` or the OCA and Odoo repositories, cannot delete migrations or tests, and
+  changes at most 50 files. If it breaks one, nothing is pushed and it says which.
+
+### Changed
+- **Core 3.36.1.**
+- **gitd 0.10.0** (antes 0.5.0). El contrato solo creció; trae las reglas de publicación que usa
+  la consola. Sin `gitd-mount`, los workspaces se siguen haciendo como hasta ahora.
+
 ## [1.124.0] — 2026-10-17
 
 ### Novedades
