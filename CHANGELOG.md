@@ -2,6 +2,20 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.126.0] — 2026-10-27
+
+### Novedades
+- es: Borrar un proyecto ya no se queda a medias si la base de datos estaba detenida: se
+  arranca sola y cada parte se borra aunque otra falle. Además, una copia que todavía se
+  está haciendo ya no avisa como si hubiera fallado.
+- en: Deleting a project no longer stops halfway when the database was stopped: it starts
+  on its own and every part is removed even if another one fails. A backup still running
+  no longer warns as if it had failed.
+
+### Changed
+- **Core 3.38.0**: borrado de proyectos y entornos por pasos, sin cortarse en un Postgres o pgdog parado.
+- El latido informa la última copia terminada.
+
 ## [1.125.0] — 2026-10-18
 
 ### Novedades
