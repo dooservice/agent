@@ -39,7 +39,7 @@ class ServerMetrics:
 
     async def read_backup(self) -> None:
         try:
-            backup = await BackupRepository.get_latest()
+            backup = await BackupRepository.get_latest_finished()
         except Exception:
             log.exception("Failed to collect backup metrics for heartbeat")
             return
