@@ -2,6 +2,19 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.127.0] — 2026-10-28
+
+### Novedades
+- es: Cada Odoo tiene ahora su propia contraseña maestra, que nadie conoce, en lugar de la
+  que trae Odoo por defecto. Los entornos de desarrollo la toman al momento; los de
+  producción, en su siguiente despliegue.
+- en: Each Odoo now has its own master password, known to nobody, instead of Odoo's
+  default one. Development environments take it at once; production ones at their next
+  deploy.
+
+### Security
+- **Core 3.39.0**: `admin_passwd` sellado en cada `odoo.conf` en lugar de dejar `admin`.
+
 ## [1.126.0] — 2026-10-27
 
 ### Novedades
