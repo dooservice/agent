@@ -39,7 +39,7 @@ class ReleaseNotes:
                 break
             date = section.group("date") or ""
             return ReleaseNote(kind=kind, version=version, date=date, platform=platform, lines=lines)
-        raise SystemExit(f"{changelog.name} has no ### Novedades for {version}: write them for the customer, a line per language")
+        raise SystemExit(f"{changelog.name} has no ### Novedades for {version}: a line per change and language")
 
     @staticmethod
     def lines(section: str) -> dict[str, list[str]]:
