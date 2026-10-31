@@ -2,6 +2,27 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.130.0] — 2026-10-31
+
+### Novedades
+- es: Las pull requests publicadas desde la consola usan las traducciones comunes de la
+  plataforma, en español, inglés, portugués, francés, italiano o alemán.
+- en: Pull requests published from the console use the platform's shared translations, in
+  Spanish, English, Portuguese, French, Italian or German.
+- pt: As pull requests publicadas a partir do console usam as traduções comuns da
+  plataforma, em espanhol, inglês, português, francês, italiano ou alemão.
+- fr: Les pull requests publiées depuis la console utilisent les traductions communes de la
+  plateforme, en espagnol, anglais, portugais, français, italien ou allemand.
+- it: Le pull request pubblicate dalla console usano le traduzioni comuni della
+  piattaforma, in spagnolo, inglese, portoghese, francese, italiano o tedesco.
+- de: Aus der Konsole veröffentlichte Pull Requests nutzen die gemeinsamen Übersetzungen
+  der Plattform, auf Spanisch, Englisch, Portugiesisch, Französisch, Italienisch oder
+  Deutsch.
+
+### Changed
+- **Core 3.43.0**: a pull request's words come from dooservice/locales.
+- The binary ships every file of the sdk's `locales` submodule.
+
 ## [1.129.0] — 2026-10-31
 
 ### Novedades
