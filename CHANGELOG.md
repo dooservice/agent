@@ -2,6 +2,23 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.128.0] — 2026-10-31
+
+### Novedades
+- es: Publicar desde la consola abre ahora también las pull requests de los submódulos que
+  cambiaron, cada una hacia su rama, enlazadas y diciendo en qué orden fusionarlas. Publicar
+  otra vez en la misma sesión actualiza esas mismas pull requests en lugar de abrir otras, y
+  cada una dice quién pidió el cambio y qué pruebas se ejecutaron.
+- en: Publishing from the console now also opens the pull requests of the submodules that
+  changed, each into its own branch, linked and saying in which order to merge them.
+  Publishing again in the same session updates those same pull requests instead of opening
+  new ones, and each says who asked for the change and which tests were run.
+
+### Changed
+- **Core 3.40.0**: gitd abre todas las pull requests de una publicación; una rama por sesión
+  de consola; título y descripción obligatorios; evento `published` para el panel.
+- **gitd 0.11.0**: pull requests de submódulos, publicar actualizando la rama y su pull request.
+
 ## [1.127.0] — 2026-10-28
 
 ### Novedades
