@@ -14,6 +14,7 @@ from dooservice_git.gitd import GitdClient
 from dooservice_transport.agent import AgentTransport
 from dooservice_transport.protocol.messages import EnvironmentUsage, GitdState, JobSubmit
 from dooservice_transport.subjects import Subjects
+from dooservice_transport.tls import NatsTls
 
 from dooservice_db_agent.repositories import EnvironmentRepository
 from dooservice_models import EnvironmentMode, LifecycleState
@@ -24,6 +25,7 @@ from dooservice_sdk.connect import ConnectConfiguration
 from dooservice_sdk.console import ConsoleManager, OperatorImages
 from dooservice_sdk.environments.conf_refresh import ConfRefresh
 from dooservice_sdk.jobs.dispatcher import WorkflowDispatcher
+from dooservice_sdk.nats_endpoint import NatsEndpoint
 from dooservice_sdk.sealing import Sealing
 from dooservice_sdk.status import StatusPages
 
@@ -36,6 +38,7 @@ from .constants import (
     AGENT_VERSION,
 )
 from .metrics import ServerMetrics
+from .nats_addresses import NatsAddresses
 from .platform import PlatformWatcher
 from .scheduler import BackupScheduler
 from .work import WorkInProgress
@@ -143,11 +146,14 @@ class HeartbeatSender:
         always: they need nothing the connection may lack, only an agent recent enough to
         know what they mean. So are results that carry this agent's id, which
         the orchestrator answers by narrowing what this agent may publish to its own
-        results.
+        results. `nats/tls` says the connection to NATS is encrypted, which the platform
+        counts before it closes its plain-text port.
         """
         consoles = self.consoles.capabilities() if self.transport.can_serve_consoles() else []
         if consoles:
             consoles = [*consoles, AgentCapability.PRODUCTION_CONSOLE]
+        if NatsTls.encrypted(self.transport.nats_url):
+            consoles = [*consoles, AgentCapability.NATS_TLS]
         return [
             *consoles,
             AgentCapability.BACKUP_HISTORY,
@@ -287,7 +293,7 @@ class AgentDaemon:
         scheduler = BackupScheduler(sdk, max_concurrent=config.max_concurrent_backups)
 
         async with sdk, scheduler:
-            await transport.connect()
+            await NatsAddresses(config.nats_url, NatsEndpoint(config.sdk.nats_url_path).read()).connect(transport)
             assert transport.nc is not None
             images = OperatorImages(sdk.docker, AgentDaemon.development_versions, sdk.pins)
             consoles = ConsoleManager(agent_id, transport.nc, sdk.docker, config.sdk.consoles_dir, images)

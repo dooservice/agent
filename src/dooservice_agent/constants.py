@@ -14,6 +14,8 @@ RENEW_PATH = "/api/v2/agents/credentials/renew"
 RENEW_TIMEOUT_SECONDS = 30
 RENEW_WITHIN_SECONDS = 24 * 3600
 RENEW_CHECK_SECONDS = 3600
+#: How long the address the orchestrator gave is tried before the configured one.
+TOLD_URL_CONNECT_SECONDS = 20
 
 ENROLL_PATH = "/api/v2/agents/enroll"
 ENROLL_TIMEOUT_SECONDS = 30

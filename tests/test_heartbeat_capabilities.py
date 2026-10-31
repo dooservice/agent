@@ -32,9 +32,9 @@ ALWAYS = {
 
 class Sender:
     @staticmethod
-    def of(serves_consoles: bool) -> HeartbeatSender:
+    def of(serves_consoles: bool, nats_url: str = "nats://nats.example:4222") -> HeartbeatSender:
         sender: Any = HeartbeatSender.__new__(HeartbeatSender)
-        sender.transport = SimpleNamespace(can_serve_consoles=lambda: serves_consoles)
+        sender.transport = SimpleNamespace(can_serve_consoles=lambda: serves_consoles, nats_url=nats_url)
         sender.consoles = SimpleNamespace(capabilities=lambda: [AgentCapability.CONSOLE, "operator/19.0"])
         return sender
 
@@ -52,3 +52,10 @@ def test_with_consoles_production_consoles_are_announced_too() -> None:
         "operator/19.0",
     }
     assert announced == ALWAYS | consoles
+
+
+def test_an_encrypted_connection_says_so() -> None:
+    """What the platform counts before it closes its plain-text port."""
+    announced = set(Sender.of(serves_consoles=False, nats_url="tls://nats.example:4443").capabilities())
+
+    assert announced == ALWAYS | {AgentCapability.NATS_TLS}
