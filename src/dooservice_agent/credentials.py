@@ -105,12 +105,16 @@ class CredentialRenewal:
         """
         if not self.creds_path.exists() or not self.url:
             return False
-        current = self.creds_path.read_text()
-        if CredentialsFile.read_jwt(current) is None or not self.due(current):
+        try:
+            current = self.creds_path.read_text()
+            if CredentialsFile.read_jwt(current) is None or not self.due(current):
+                return False
+            content, headers = self.request(current)
+        except OSError as unreadable:
+            log.error("Could not read or make this agent's NATS key: %s", unreadable)
             return False
 
         log.info("Asking the orchestrator for a NATS identity for this agent's own key")
-        content, headers = self.request(current)
         try:
             async with httpx.AsyncClient(timeout=RENEW_TIMEOUT_SECONDS, transport=self.transport) as client:
                 response = await client.post(self.url, content=content, headers=headers)
