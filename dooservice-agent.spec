@@ -15,8 +15,8 @@ a = Analysis(
     # The programs a backup runs inside an Odoo container are copied out as files, so
     # they ship as files too, not as compiled modules.
     + collect_data_files('dooservice_sdk.backup.incremental.scripts', include_py_files=True)
-    # A pull request's description, one file per language.
-    + collect_data_files('dooservice_sdk.code'),
+    # Every text Dooservice shows a person, from the dooservice/locales submodule.
+    + collect_data_files('dooservice_sdk', subdir='locales'),
     # Tortoise finds the agent's migrations by listing their package at run time, which
     # the analysis cannot see; the updater and the platform packages are listed whole so a
     # module added to them is never left out of the binary.
