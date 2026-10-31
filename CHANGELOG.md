@@ -2,26 +2,9 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
-## [1.130.1] — 2026-10-31
+## [1.130.2] — 2026-10-31
 
-### Novedades
-- es: En alemán y portugués, el apartado de despliegue de las pull requests se llama igual
-  que en el panel.
-- en: In German and Portuguese, the deployment section of pull requests is named as in the
-  panel.
-- pt: Em alemão e português, a seção de deploy das pull requests tem o mesmo nome que no
-  painel.
-- fr: En allemand et en portugais, la section de déploiement des pull requests porte le
-  même nom que dans le panneau.
-- it: In tedesco e portoghese, la sezione di deploy delle pull request ha lo stesso nome
-  che nel pannello.
-- de: Auf Deutsch und Portugiesisch heißt der Deployment-Abschnitt von Pull Requests wie
-  im Panel.
-
-### Changed
-- **Core 3.43.1**: dooservice/locales with every language complete.
-
-## [1.130.0] — 2026-10-31
+1.130.0 and 1.130.1 were tagged but never published: their release stopped at lint.
 
 ### Novedades
 - es: Las pull requests publicadas desde la consola usan las traducciones comunes de la
@@ -39,8 +22,10 @@ All notable changes to `dooservice-agent` are documented here.
   Deutsch.
 
 ### Changed
-- **Core 3.43.0**: a pull request's words come from dooservice/locales.
+- **Core 3.43.1**: a pull request's words come from dooservice/locales, every language
+  complete.
 - The binary ships every file of the sdk's `locales` submodule.
+- The release notes ask for a line per change and language.
 
 ## [1.129.0] — 2026-10-31
 
