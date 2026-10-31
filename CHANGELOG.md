@@ -2,6 +2,21 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.129.0] — 2026-10-31
+
+### Novedades
+- es: La descripción de las pull requests que se publican desde la consola sale en tu
+  idioma (español, inglés, portugués, francés, italiano o alemán); el título y el código
+  siguen en inglés.
+- en: The description of pull requests published from the console is in your language
+  (Spanish, English, Portuguese, French, Italian or German); the title and the code stay
+  in English.
+
+### Changed
+- **Core 3.42.0**: a pull request's description in the publisher's language, from one
+  catalog file per language; the console gets `DOOSERVICE_PULL_TEMPLATE`.
+- The binary ships `dooservice_sdk/code/locales/*.toml`.
+
 ## [1.128.0] — 2026-10-31
 
 ### Novedades
