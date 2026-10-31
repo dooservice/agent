@@ -2,7 +2,7 @@
 # Copy to /data/agent.toml and fill in your values.
 # Override path: DOOSERVICE_AGENT_CONFIG=/custom/path/agent.toml
 
-nats_url      = "nats://nats.example.com:4222"
+nats_url      = "tls://nats.example.com:4443"
 region        = "eu-west"
 
 heartbeat_interval     = 30

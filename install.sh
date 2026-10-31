@@ -76,7 +76,7 @@ Usage: install.sh [options]
 
   --token TOKEN        Enrollment token, issued in the dashboard
   --orchestrator URL   e.g. https://api.dooservice.sh
-  --nats URL           e.g. nats://nats.dooservice.sh:4222
+  --nats URL           e.g. tls://nats.dooservice.sh:4443
   --name NAME          This server's name in the dashboard (default: hostname)
   --region REGION      e.g. eu-west
   --ip ADDRESS         The address its instances answer on (default: detected)
@@ -351,7 +351,7 @@ collect_settings() {
     # answer it wrong — the address this server is reached at was asked with the public
     # one filled in, and a laptop that took that default published its instances at its
     # own router.
-    NATS_URL="${NATS_URL:-nats://nats.dooservice.sh:4222}"
+    NATS_URL="${NATS_URL:-tls://nats.dooservice.sh:4443}"
     REGION="${REGION:-$(detect_region)}"
     SERVER_IP="${SERVER_IP:-$(detect_address)}"
 
