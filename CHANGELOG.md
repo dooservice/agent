@@ -2,6 +2,32 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.131.0] — 2026-10-31
+
+### Novedades
+- es: La conexión entre tu servidor y Dooservice va cifrada, y cada servidor guarda su propia
+  llave: ya no viaja ninguna por la red.
+- en: The connection between your server and Dooservice is encrypted, and each server keeps
+  its own key: none travels over the network any more.
+- pt: A conexão entre o seu servidor e o Dooservice é criptografada, e cada servidor guarda
+  sua própria chave: nenhuma trafega mais pela rede.
+- fr: La connexion entre votre serveur et Dooservice est chiffrée, et chaque serveur garde sa
+  propre clé : aucune ne circule plus sur le réseau.
+- it: La connessione tra il tuo server e Dooservice è cifrata, e ogni server conserva la
+  propria chiave: nessuna viaggia più in rete.
+- de: Die Verbindung zwischen deinem Server und Dooservice ist verschlüsselt, und jeder Server
+  behält seinen eigenen Schlüssel: Keiner wird mehr über das Netz übertragen.
+
+### Security
+- **Core 3.44.0.** The agent makes and keeps its own NATS key: on first start it renews with
+  its current identity, signed, sending its new public key, and receives a JWT only; renewal
+  is checked every hour.
+- It dials the NATS address the orchestrator hands over (kept as `nats.url`, e.g.
+  `tls://nats.dooservice.sh:4443`, TLS-first with a verified certificate) for 20 s, then falls
+  back to the address in `agent.toml`; it announces `nats/tls` when encrypted.
+- Backup and filestore requests are signed with its key.
+- An unreadable key is logged instead of stopping the agent.
+
 ## [1.130.2] — 2026-10-31
 
 1.130.0 and 1.130.1 were tagged but never published: their release stopped at lint.
