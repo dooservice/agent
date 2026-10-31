@@ -262,14 +262,9 @@ class AgentDaemon:
 
         sdk = DooServiceSDK(config.sdk)
 
-        # An identity the orchestrator issued outranks the shared password. It arrives
-        # over NATS itself while the old credentials still work, so an agent picks one
-        # up on its next restart without anyone logging into the server.
         creds = config.sdk.nats_creds_path
-        # Renewals normally arrive over NATS weeks ahead of expiry. This is the way back
-        # for an agent that was off through every window: it cannot use NATS to ask,
-        # because its credentials are what NATS is refusing.
-        await CredentialRenewal.refresh_if_needed(creds, config.orchestrator_url)
+        renewal = CredentialRenewal(creds, config.sdk.nats_seed_path, config.sdk.nats_url_path, config.orchestrator_url)
+        await renewal.refresh_if_needed()
         creds_path = str(creds) if creds.exists() else ""
         if creds_path:
             log.info("Using issued NATS credentials at %s", creds)
@@ -342,6 +337,7 @@ class AgentDaemon:
                 ConnectKey(config.orchestrator_url, ConnectConfiguration(config.sdk.projects_dir)).run()
             )
             status_task = asyncio.create_task(StatusPages(sdk.bootstrap, sdk.status, config.sdk.certificates_dir).run())
+            renewal_task = asyncio.create_task(renewal.keep_current())
             try:
                 await asyncio.Event().wait()
             except (asyncio.CancelledError, KeyboardInterrupt):
@@ -353,5 +349,6 @@ class AgentDaemon:
                 platform_task.cancel()
                 connect_task.cancel()
                 status_task.cancel()
+                renewal_task.cancel()
                 await consoles.shutdown()
                 await transport.close()

@@ -1,10 +1,12 @@
 from __future__ import annotations
 
+import base64
 import json
 from pathlib import Path
 import socket
 import stat
 
+from dooservice_transport.user_key import UserKey
 import httpx
 import pytest
 
@@ -57,7 +59,7 @@ async def test_enrolling_returns_the_claim() -> None:
     assert answer.state.org_id == ORG_ID
     request = orchestrator.requests[0]
     assert str(request.url) == f"{ORCHESTRATOR}/api/v2/agents/enroll"
-    assert json.loads(request.read()) == {"token": "token-abc", "agent_id": "vps-1", "private": False}
+    assert json.loads(request.read()) == {"token": "token-abc", "agent_id": "vps-1", "private": False, "public_key": ""}
 
 
 async def test_a_refused_token_raises_with_the_orchestrators_reason() -> None:
@@ -281,3 +283,31 @@ async def test_a_private_server_says_so_when_it_claims_its_token() -> None:
     await client.enroll("token-abc", "portatil", private=True)
 
     assert json.loads(orchestrator.requests[0].read())["private"] is True
+
+
+async def test_claiming_sends_its_own_key_and_keeps_the_seed_here(tmp_path: Path) -> None:
+    """Only the public half travels; the JWT for it is put together with the seed on disk."""
+    key = UserKey(tmp_path / "nats.seed")
+    public_key = key.ensure()
+    body = base64.urlsafe_b64encode(json.dumps({"sub": public_key}).encode()).decode().rstrip("=")
+    orchestrator = Orchestrator(
+        httpx.Response(
+            200,
+            json={
+                "agent_id": "vps-1",
+                "agent_pk": AGENT_PK,
+                "org_id": ORG_ID,
+                "nats_jwt": f"e30.{body}.sig",
+                "nats_url": "tls://nats.dooservice.sh:4443",
+            },
+        )
+    )
+    client = EnrollmentClient(ORCHESTRATOR, transport=orchestrator.transport())
+
+    await EnrollmentClaim.claim(client, "token-abc", "vps-1", tmp_path)
+
+    sent = json.loads(orchestrator.requests[0].read())
+    assert sent["public_key"] == public_key
+    assert key.seed() not in json.dumps(sent)
+    assert key.holds((tmp_path / "nats.creds").read_text())
+    assert (tmp_path / "nats.url").read_text().strip() == "tls://nats.dooservice.sh:4443"

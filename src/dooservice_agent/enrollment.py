@@ -15,12 +15,22 @@ import logging
 from pathlib import Path
 
 from dooservice_transport.credentials import CredentialsFile
+from dooservice_transport.user_key import UserKey
 import httpx
 import msgspec
 
 from dooservice_models import TlsMode
+from dooservice_sdk.nats_endpoint import NatsEndpoint
 
-from .constants import CREDS_FILENAME, ENROLL_PATH, ENROLL_TIMEOUT_SECONDS, PROXY_FILENAME, STATE_FILENAME
+from .constants import (
+    CREDS_FILENAME,
+    ENROLL_PATH,
+    ENROLL_TIMEOUT_SECONDS,
+    NATS_URL_FILENAME,
+    PROXY_FILENAME,
+    SEED_FILENAME,
+    STATE_FILENAME,
+)
 from .errors import (
     AgentAlreadyOwnedError,
     EnrollmentRejectedError,
@@ -98,10 +108,16 @@ class ProxySettings(msgspec.Struct):
 
 class Enrolled(msgspec.Struct):
     """The answer to an enrollment: who this agent is, how it talks to NATS, and
-    what domain it serves."""
+    what domain it serves.
+
+    `nats_jwt` is the JWT for the key this agent made and sent; `nats_creds` a whole
+    document, from an orchestrator that does not issue for an agent's own key yet.
+    `nats_url` is where to reach NATS, empty for the address the installer wrote."""
 
     state: EnrollmentState
     nats_creds: str | None = None
+    nats_jwt: str = ""
+    nats_url: str = ""
     proxy: ProxySettings | None = None
 
 
@@ -120,11 +136,11 @@ class EnrollmentClient:
         self.timeout = timeout
         self.transport = transport
 
-    async def enroll(self, token: str, agent_id: str, private: bool = False) -> Enrolled:
+    async def enroll(self, token: str, agent_id: str, private: bool = False, public_key: str = "") -> Enrolled:
         if not self.orchestrator_url:
             raise OrchestratorUrlMissingError()
         url = f"{self.orchestrator_url}{ENROLL_PATH}"
-        payload = {"token": token, "agent_id": agent_id, "private": private}
+        payload = {"token": token, "agent_id": agent_id, "private": private, "public_key": public_key}
         try:
             async with httpx.AsyncClient(timeout=self.timeout, transport=self.transport) as client:
                 response = await client.post(url, json=payload)
@@ -143,6 +159,8 @@ class EnrollmentClient:
                     enrolled_at=datetime.now(UTC).isoformat(),
                 ),
                 nats_creds=body.get("nats_creds"),
+                nats_jwt=body.get("nats_jwt") or "",
+                nats_url=body.get("nats_url") or "",
                 proxy=msgspec.convert(body["proxy"], ProxySettings) if body.get("proxy") else None,
             )
         detail = self.describe(response)
@@ -174,7 +192,8 @@ class EnrollmentClaim:
     ) -> EnrollmentState:
         """Spend the token and keep what it bought.
 
-        The credential is written before the enrollment is recorded. The other order
+        The key is this agent's own, made here before asking, and only its public half is
+        sent. The credential is written before the enrollment is recorded. The other order
         leaves a server that believes it is claimed, holds nothing to connect with, and
         has spent the token that would have fetched another.
 
@@ -182,11 +201,15 @@ class EnrollmentClaim:
         a failure someone can read and retry beats a server that quietly came up
         unclaimed.
         """
-        answer = await client.enroll(token, agent_id, private)
+        key = UserKey(data_dir / SEED_FILENAME)
+        answer = await client.enroll(token, agent_id, private, key.ensure())
 
-        if answer.nats_creds:
-            CredentialsFile.write(data_dir / CREDS_FILENAME, answer.nats_creds)
+        document = key.creds_for(answer.nats_jwt) if answer.nats_jwt else answer.nats_creds
+        if document:
+            CredentialsFile.write(data_dir / CREDS_FILENAME, document)
             log.info("Received NATS credentials, stored at %s", data_dir / CREDS_FILENAME)
+        if answer.nats_url:
+            NatsEndpoint(data_dir / NATS_URL_FILENAME).remember(answer.nats_url)
 
         if answer.proxy is not None:
             answer.proxy.save(data_dir)

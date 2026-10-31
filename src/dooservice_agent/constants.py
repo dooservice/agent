@@ -13,12 +13,15 @@ DEFAULT_RELEASES_URL = "https://get.dooservice.sh"
 RENEW_PATH = "/api/v2/agents/credentials/renew"
 RENEW_TIMEOUT_SECONDS = 30
 RENEW_WITHIN_SECONDS = 24 * 3600
+RENEW_CHECK_SECONDS = 3600
 
 ENROLL_PATH = "/api/v2/agents/enroll"
 ENROLL_TIMEOUT_SECONDS = 30
 STATE_FILENAME = "enrollment.json"
 PROXY_FILENAME = "proxy.json"
 CREDS_FILENAME = "nats.creds"
+SEED_FILENAME = "nats.seed"
+NATS_URL_FILENAME = "nats.url"
 
 PUBLIC_IP_SERVICES = ("https://api.ipify.org", "https://ifconfig.me/ip")
 DETECT_TIMEOUT_SECONDS = 5
