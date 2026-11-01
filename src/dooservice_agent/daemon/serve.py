@@ -18,13 +18,14 @@ from dooservice_transport.tls import NatsTls
 
 from dooservice_db_agent.repositories import EnvironmentRepository
 from dooservice_models import EnvironmentMode, LifecycleState
-from dooservice_protocol import AgentCapability
+from dooservice_protocol import AgentCapability, Failure
 from dooservice_protocol.jobs import JobKind
 from dooservice_sdk import DooServiceSDK
 from dooservice_sdk.connect import ConnectConfiguration
 from dooservice_sdk.console import ConsoleManager, OperatorImages
 from dooservice_sdk.environments.conf_refresh import ConfRefresh
 from dooservice_sdk.jobs.dispatcher import WorkflowDispatcher
+from dooservice_sdk.jobs.failures import JobFailures
 from dooservice_sdk.nats_endpoint import NatsEndpoint
 from dooservice_sdk.sealing import Sealing
 from dooservice_sdk.status import StatusPages
@@ -196,7 +197,7 @@ class AgentDaemon:
         try:
             UpdateRequest.write()
         except OSError as unwritable:
-            await transport.report_failed(job.job_id, f"could not ask the updater: {unwritable}")
+            await transport.report_failed(job.job_id, Failure(detail=f"could not ask the updater: {unwritable}"))
             return
         await transport.report_completed(job.job_id, {"requested": True, "from_version": AGENT_VERSION})
 
@@ -207,7 +208,7 @@ class AgentDaemon:
         try:
             state = await platform.shared_now()
         except Exception as failed:
-            await transport.report_failed(job.job_id, str(failed))
+            await transport.report_failed(job.job_id, JobFailures.of(failed))
             return
         await transport.report_completed(job.job_id, {"failed_step": state.failed_step})
 
@@ -333,6 +334,7 @@ class AgentDaemon:
             await transport.start(
                 async_handler=dispatch_job,
                 sync_handler=dispatcher.handle_sync,
+                describe=JobFailures.of,
             )
 
             heartbeat_task = asyncio.create_task(sender.run())
