@@ -2,6 +2,11 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [Unreleased]
+
+### Changed
+- Core 3.46.0: the replies to the orchestrator's queries are typed, with the shared vocabulary of states, and leave out what the orchestrator never read (passwords, container ids, configuration snapshots).
+
 ## [1.132.0] — 2026-11-01
 
 ### Novedades
