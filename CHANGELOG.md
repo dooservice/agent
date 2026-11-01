@@ -2,6 +2,19 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.133.1] — 2026-11-01
+
+### Novedades
+- es: Actualizaciones de seguridad de librerías internas.
+- en: Security updates of internal libraries.
+- pt: Atualizações de segurança de bibliotecas internas.
+- fr: Mises à jour de sécurité de bibliothèques internes.
+- it: Aggiornamenti di sicurezza delle librerie interne.
+- de: Sicherheitsupdates interner Bibliotheken.
+
+### Security
+- certifi 2026.10.23 and dnspython 2.9.1 in the binary, past their advisories; filelock, virtualenv and setuptools in the tooling.
+
 ## [1.133.0] — 2026-11-01
 
 ### Novedades
