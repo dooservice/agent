@@ -2,6 +2,27 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [Unreleased]
+
+### Novedades
+- es: Cuando algo falla en tu servidor, el panel te dice qué pasó en tu idioma, con el detalle
+  técnico aparte.
+- en: When something fails on your server, the panel tells you what happened in your language,
+  with the technical detail kept apart.
+- pt: Quando algo falha no seu servidor, o painel diz o que aconteceu no seu idioma, com o
+  detalhe técnico à parte.
+- fr: Quand quelque chose échoue sur votre serveur, le panneau vous dit ce qui s'est passé dans
+  votre langue, avec le détail technique à part.
+- it: Quando qualcosa non va sul tuo server, il pannello ti dice cosa è successo nella tua
+  lingua, con il dettaglio tecnico a parte.
+- de: Wenn auf deinem Server etwas fehlschlägt, sagt dir das Panel in deiner Sprache, was
+  passiert ist, mit dem technischen Detail getrennt davon.
+
+### Changed
+- **Needs core with failure codes** (the release after 3.44.0). A failed job and a refused
+  query carry a failure code and its params beside the English detail (`JobFailures.of`); the
+  orchestrator and the panel read the detail alone from older agents.
+
 ## [1.131.0] — 2026-10-31
 
 ### Novedades
