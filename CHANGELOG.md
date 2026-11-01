@@ -2,7 +2,15 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
-## [Unreleased]
+## [1.133.0] — 2026-11-01
+
+### Novedades
+- es: Mejoras internas de comunicación con la plataforma; no cambia nada en tu servidor.
+- en: Internal improvements in how the server talks to the platform; nothing changes on your server.
+- pt: Melhorias internas na comunicação com a plataforma; nada muda no seu servidor.
+- fr: Améliorations internes de la communication avec la plateforme ; rien ne change sur votre serveur.
+- it: Miglioramenti interni nella comunicazione con la piattaforma; sul tuo server non cambia nulla.
+- de: Interne Verbesserungen in der Kommunikation mit der Plattform; auf deinem Server ändert sich nichts.
 
 ### Changed
 - Core 3.46.0: the replies to the orchestrator's queries are typed, with the shared vocabulary of states, and leave out what the orchestrator never read (passwords, container ids, configuration snapshots).
