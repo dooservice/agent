@@ -2,7 +2,7 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
-## [Unreleased]
+## [1.132.0] — 2026-11-01
 
 ### Novedades
 - es: Cuando algo falla en tu servidor, el panel te dice qué pasó en tu idioma, con el detalle
@@ -19,7 +19,7 @@ All notable changes to `dooservice-agent` are documented here.
   passiert ist, mit dem technischen Detail getrennt davon.
 
 ### Changed
-- **Needs core with failure codes** (the release after 3.44.0). A failed job and a refused
+- **Needs core 3.45.0**. A failed job and a refused
   query carry a failure code and its params beside the English detail (`JobFailures.of`); the
   orchestrator and the panel read the detail alone from older agents.
 
