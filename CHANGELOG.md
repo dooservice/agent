@@ -2,6 +2,19 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.134.0] — 2026-11-09
+
+### Novedades
+- es: Los agentes de IA conectados a Dooservice pueden consultar los datos de Odoo de un entorno; en producción solo leen.
+- en: AI agents connected to Dooservice can query an environment's Odoo data; in production they only read.
+- pt: Os agentes de IA conectados ao Dooservice podem consultar os dados do Odoo de um ambiente; em produção só leem.
+- fr: Les agents IA connectés à Dooservice peuvent consulter les données Odoo d'un environnement ; en production, ils ne font que lire.
+- it: Gli agenti IA collegati a Dooservice possono consultare i dati Odoo di un ambiente; in produzione leggono soltanto.
+- de: Mit Dooservice verbundene KI-Agenten können die Odoo-Daten einer Umgebung abfragen; in der Produktion lesen sie nur.
+
+### Added
+- Core 3.47.0: `query.odoo`, one ORM operation in an environment's Odoo as its admin user, rolled back unless a call is committed and never committed on production. The agent announces `odoo/query`.
+
 ## [1.133.1] — 2026-11-01
 
 ### Novedades
