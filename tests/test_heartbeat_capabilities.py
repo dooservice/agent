@@ -27,6 +27,7 @@ ALWAYS = {
     AgentCapability.STATUS_PAGES,
     AgentCapability.APPLY_SHARED,
     AgentCapability.COLLECTOR,
+    AgentCapability.ODOO_QUERY,
 }
 
 
