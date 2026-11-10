@@ -28,6 +28,7 @@ ALWAYS = {
     AgentCapability.APPLY_SHARED,
     AgentCapability.COLLECTOR,
     AgentCapability.ODOO_QUERY,
+    AgentCapability.WORKSPACES,
 }
 
 

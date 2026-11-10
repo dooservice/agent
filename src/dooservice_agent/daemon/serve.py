@@ -145,9 +145,10 @@ class HeartbeatSender:
         Forgetting the history of retired backups, testing that a backup restores,
         restoring from a place somebody picks and cloning from a backup are announced
         always: they need nothing the connection may lack, only an agent recent enough to
-        know what they mean, and so is reaching an environment's Odoo through the ORM. So are
-        results that carry this agent's id, which the orchestrator answers by narrowing what
-        this agent may publish to its own results. `nats/tls` says the connection to NATS is
+        know what they mean, and so are reaching an environment's Odoo through the ORM and AI
+        agents' workspaces of a project's code. So are results that carry this agent's id,
+        which the orchestrator answers by narrowing what this agent may publish to its own
+        results. `nats/tls` says the connection to NATS is
         encrypted, which the platform counts before it closes its plain-text port.
         """
         consoles = self.consoles.capabilities() if self.transport.can_serve_consoles() else []
@@ -171,6 +172,7 @@ class HeartbeatSender:
             AgentCapability.APPLY_SHARED,
             AgentCapability.COLLECTOR,
             AgentCapability.ODOO_QUERY,
+            AgentCapability.WORKSPACES,
         ]
 
     async def collect_usage(self) -> list[EnvironmentUsage]:
