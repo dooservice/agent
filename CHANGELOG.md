@@ -2,6 +2,19 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.135.0] — 2026-11-10
+
+### Novedades
+- es: Los agentes de IA conectados a Dooservice pueden trabajar en el código del proyecto en un espacio propio y proponer el cambio como PR, sin tocar ningún entorno.
+- en: AI agents connected to Dooservice can work on a project's code in a workspace of their own and propose the change as a pull request, without touching any environment.
+- pt: Os agentes de IA conectados ao Dooservice podem trabalhar no código do projeto num espaço próprio e propor a mudança como PR, sem tocar em nenhum ambiente.
+- fr: Les agents IA connectés à Dooservice peuvent travailler sur le code du projet dans un espace à eux et proposer le changement en pull request, sans toucher aucun environnement.
+- it: Gli agenti IA collegati a Dooservice possono lavorare sul codice del progetto in uno spazio proprio e proporre la modifica come pull request, senza toccare alcun ambiente.
+- de: Mit Dooservice verbundene KI-Agenten können in einem eigenen Arbeitsbereich am Code des Projekts arbeiten und die Änderung als Pull Request vorschlagen, ohne eine Umgebung zu berühren.
+
+### Added
+- Core 3.48.0: `workspace.*`, an AI agent's workspace of a development environment's repository on a branch of its own, published with a pull request. The agent announces `workspaces/1`; it needs gitd 0.15.1, which this platform carries.
+
 ## [1.134.1] — 2026-11-10
 
 ### Novedades
