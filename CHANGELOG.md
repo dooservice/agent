@@ -2,6 +2,19 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.134.1] — 2026-11-10
+
+### Novedades
+- es: gitd, el servicio de git de cada servidor, pasa a 0.15.1: espacios de trabajo en ramas propias y publicar de nuevo sin pedir otro PR.
+- en: gitd, each server's git service, moves to 0.15.1: workspaces on branches of their own, and publishing again without asking for another pull request.
+- pt: O gitd, o serviço de git de cada servidor, passa para 0.15.1: espaços de trabalho em branches próprios e publicar de novo sem pedir outro PR.
+- fr: gitd, le service git de chaque serveur, passe en 0.15.1 : des espaces de travail sur leurs propres branches, et republier sans demander une autre pull request.
+- it: gitd, il servizio git di ogni server, passa a 0.15.1: spazi di lavoro su branch propri e ripubblicare senza chiedere un'altra pull request.
+- de: gitd, der Git-Dienst jedes Servers, wechselt auf 0.15.1: Arbeitsbereiche auf eigenen Branches und erneutes Veröffentlichen ohne weiteren Pull Request.
+
+### Changed
+- gitd 0.11.0 → 0.15.1 in `platform.toml`. The contract only grew (`PrepareRequest.new_branch`, `UpdateRequest.merge`, an empty `PublishRequest.branch`, `WorkspaceService.List`, `REASON_CONFLICT`); nothing changes on Linux for what the agent already asks, and `gitd serve` reads the same files.
+
 ## [1.134.0] — 2026-11-09
 
 ### Novedades
