@@ -14,7 +14,14 @@ from dooservice_db_agent import EnvironmentRepository
 from dooservice_models import BackupSource, BackupType, EnvironmentMode, LifecycleState
 
 from .backup_round import BackupRound
-from .constants import BACKUP_HOUR, BACKUP_MINUTE, FIRST_ROUND_AFTER_SECONDS, ROUND_SECONDS, SHUTDOWN_GRACE_SECONDS
+from .constants import (
+    BACKUP_HOUR,
+    BACKUP_MINUTE,
+    BACKUP_SPREAD_MINUTES,
+    FIRST_ROUND_AFTER_SECONDS,
+    ROUND_SECONDS,
+    SHUTDOWN_GRACE_SECONDS,
+)
 
 log = logging.getLogger(__name__)
 
@@ -53,13 +60,24 @@ class BackupScheduler:
             self.run_scheduled_backup,
             "cron",
             hour=BACKUP_HOUR,
-            minute=BACKUP_MINUTE,
+            minute=self.minute_of(env_id),
             timezone=self.resolve_timezone(timezone, env_id),
             id=self.job_id(env_id),
             replace_existing=True,
             kwargs={"env_id": env_id, "project_id": project_id},
         )
-        log.info("Registered backup for env %s at 03:00 %s", env_id, timezone or "UTC")
+        log.info(
+            "Registered backup for env %s at %02d:%02d %s",
+            env_id,
+            BACKUP_HOUR,
+            self.minute_of(env_id),
+            timezone or "UTC",
+        )
+
+    @staticmethod
+    def minute_of(env_id: UUID) -> int:
+        """Its own minute of the spread, the same every night."""
+        return BACKUP_MINUTE + env_id.int % BACKUP_SPREAD_MINUTES
 
     def unregister(self, env_id: UUID) -> None:
         if self.apscheduler.get_job(self.job_id(env_id)):

@@ -15,6 +15,9 @@ WINDOW_OPENING_MARGIN_SECONDS = 30
 
 BACKUP_HOUR = 3
 BACKUP_MINUTE = 0
+#: Nightly backups spread over this many minutes after the hour, each environment always at
+#: the same minute, so they do not all start together.
+BACKUP_SPREAD_MINUTES = 50
 SHUTDOWN_GRACE_SECONDS = 120
 
 #: Where the orchestrator gives Connect's public key, and how often it is asked again.
