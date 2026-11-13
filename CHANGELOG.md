@@ -2,6 +2,20 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.136.0] — 2026-11-13
+
+### Novedades
+- es: Dooservice ve ahora cuándo una instancia se reinicia en bucle, la mata el sistema por falta de memoria o queda parada, y cuánta CPU y memoria usa cada una.
+- en: Dooservice now sees when an instance restarts in a loop, is killed by the system for lack of memory or is left stopped, and how much CPU and memory each one uses.
+- pt: O Dooservice agora vê quando uma instância reinicia em loop, é morta pelo sistema por falta de memória ou fica parada, e quanta CPU e memória cada uma usa.
+- fr: Dooservice voit désormais quand une instance redémarre en boucle, est tuée par le système faute de mémoire ou reste arrêtée, et combien de CPU et de mémoire chacune utilise.
+- it: Dooservice ora vede quando un'istanza si riavvia in loop, viene terminata dal sistema per mancanza di memoria o resta ferma, e quanta CPU e memoria usa ciascuna.
+- de: Dooservice erkennt jetzt, wenn eine Instanz in einer Schleife neu startet, vom System wegen Speichermangel beendet wird oder gestoppt bleibt, und wie viel CPU und Speicher jede nutzt.
+
+### Added
+- Core 3.49.0: each environment's container state, health, restarts, last OOM kill, memory and CPU on every heartbeat.
+- The heartbeat carries `infrastructure`: Postgres, pgdog and Traefik with their health. A failure to read them costs that field, never the heartbeat.
+
 ## [1.135.0] — 2026-11-10
 
 ### Novedades
