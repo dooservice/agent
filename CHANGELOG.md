@@ -2,6 +2,19 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.138.1] — 2026-11-13
+
+### Novedades
+- es: Ya no llegan correos de «recuperada» sobre una instancia que sigue caída: tras reiniciarla, solo cuenta como recuperada cuando responde bien durante tres minutos.
+- en: No more "recovered" mails about an instance that is still down: after it is restarted, it counts as recovered only once it has answered well for three minutes.
+- pt: Não chegam mais e-mails de «recuperada» sobre uma instância que continua fora do ar: depois de reiniciada, ela só conta como recuperada quando responde bem por três minutos.
+- fr: Plus de mails « rétablie » pour une instance toujours en panne : après un redémarrage, elle ne compte comme rétablie qu'après avoir bien répondu pendant trois minutes.
+- it: Niente più email di «ripristinata» su un'istanza ancora ferma: dopo il riavvio, conta come ripristinata solo quando ha risposto bene per tre minuti.
+- de: Keine „wiederhergestellt“-Mails mehr über eine Instanz, die noch ausgefallen ist: Nach einem Neustart gilt sie erst als wiederhergestellt, wenn sie drei Minuten lang gut geantwortet hat.
+
+### Fixed
+- Core 3.51.1: an instance that failed stays failing through its own restart until it answers well for three minutes.
+
 ## [1.138.0] — 2026-11-13
 
 ### Novedades
