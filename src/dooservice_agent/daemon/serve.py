@@ -252,6 +252,10 @@ class AgentDaemon:
             await ConfRefresh(sdk.environments, sdk.config.pgdog.default_pool_size).run()
         except Exception:
             log.warning("Could not bring the odoo.conf of this server's environments up to date", exc_info=True)
+        try:
+            await sdk.bootstrap.postgres.ensure_extensions()
+        except Exception:
+            log.warning("Could not check PostgreSQL's extensions", exc_info=True)
 
     @staticmethod
     def run(config_path: Path | None = None) -> None:
