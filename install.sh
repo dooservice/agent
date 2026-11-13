@@ -377,19 +377,12 @@ collect_settings() {
 # ══════════════════════════════════════════════════════════════════════════════
 # 7 — Configuration
 # ══════════════════════════════════════════════════════════════════════════════
-# Postgres and PgDog are sized from this machine. Defaults that suit a 64 GB
-# server will not start on a 2 GB one, and the reverse wastes what was paid for.
+# PgDog's workers follow this machine's cores. PostgreSQL's memory is not written
+# here: the agent works it out from the machine every time it makes the container.
 write_config() {
     step "Configuration"
 
-    local shared_buffers=$(( TOTAL_RAM_GB * 1024 / 4 ))
-    local effective_cache=$(( TOTAL_RAM_GB * 1024 * 3 / 4 ))
-    local maintenance_mem=$(( TOTAL_RAM_GB * 1024 / 16 ))
-    local max_connections=$(( CPU_CORES * 25 ))
     local pgdog_workers=$(( CPU_CORES > 4 ? 4 : CPU_CORES ))
-    [ "${shared_buffers}" -lt 128 ] && shared_buffers=128
-    [ "${maintenance_mem}" -lt 64 ]  && maintenance_mem=64
-    [ "${max_connections}" -lt 100 ] && max_connections=100
 
     # Private from the moment it exists: it carries a database password. It no
     # longer carries a DNS token — there is none on this machine to carry.
@@ -418,21 +411,11 @@ data_dir = "${DATA_DIR}"
 debug    = false
 
 [sdk.postgres]
-superuser_password           = "$(openssl rand -hex 32)"
-max_connections              = ${max_connections}
-shared_buffers               = "${shared_buffers}MB"
-effective_cache_size         = "${effective_cache}MB"
-maintenance_work_mem         = "${maintenance_mem}MB"
-work_mem                     = "8MB"
-random_page_cost             = "1.1"
-effective_io_concurrency     = 200
-wal_compression              = "on"
-checkpoint_completion_target = "0.9"
+superuser_password = "$(openssl rand -hex 32)"
 
 [sdk.pgdog]
 workers           = ${pgdog_workers}
 pooler_mode       = "session"
-default_pool_size = 10
 
 TOML
     umask 022
