@@ -2,6 +2,19 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.138.0] — 2026-11-13
+
+### Novedades
+- es: Dooservice puede decir qué consultas hacen lenta tu base de datos y qué tablas grandes se leen sin índice, en el informe de salud y para los agentes de IA.
+- en: Dooservice can tell which queries make your database slow and which large tables are read without an index, in the health report and for AI agents.
+- pt: O Dooservice pode dizer quais consultas deixam seu banco de dados lento e quais tabelas grandes são lidas sem índice, no relatório de saúde e para os agentes de IA.
+- fr: Dooservice peut dire quelles requêtes ralentissent votre base de données et quelles grandes tables sont lues sans index, dans le rapport de santé et pour les agents IA.
+- it: Dooservice può dire quali query rallentano il tuo database e quali tabelle grandi vengono lette senza indice, nel rapporto di salute e per gli agenti IA.
+- de: Dooservice kann sagen, welche Abfragen deine Datenbank verlangsamen und welche großen Tabellen ohne Index gelesen werden, im Gesundheitsbericht und für KI-Agenten.
+
+### Added
+- Core 3.51.0: `query.db_health` also reports the statements that took the database's time and the large tables read without an index.
+
 ## [1.137.0] — 2026-11-13
 
 ### Novedades
