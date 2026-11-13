@@ -104,6 +104,7 @@ class HeartbeatSender:
                     gitd=gitd,
                     platform=await self.platform.live_state(gitd),
                     running_jobs=self.work.jobs(),
+                    infrastructure=await self.infrastructure(),
                 )
                 self.report_healthy()
                 self.work.report()
@@ -174,6 +175,14 @@ class HeartbeatSender:
             AgentCapability.ODOO_QUERY,
             AgentCapability.WORKSPACES,
         ]
+
+    async def infrastructure(self) -> dict[str, str] | None:
+        """None, which says nothing, when Docker could not be asked."""
+        try:
+            return await self.sdk.usage.infrastructure()
+        except Exception:
+            log.exception("Failed to read the shared containers for heartbeat")
+            return None
 
     async def collect_usage(self) -> list[EnvironmentUsage]:
         """What the platform bills from. Reported on the heartbeat rather than asked
