@@ -2,6 +2,24 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.137.0] — 2026-11-13
+
+### Novedades
+- es: Cada instancia de Odoo recicla sus procesos antes de quedarse sin memoria, tiene un tope de CPU y se reinicia sola si deja de responder. PostgreSQL se ajusta a la memoria real del servidor y los despliegues de producción vuelven solos a la versión anterior si Odoo no arranca.
+- en: Each Odoo instance recycles its processes before running out of memory, has a CPU ceiling and restarts by itself if it stops answering. PostgreSQL is sized to the server's real memory, and production deployments go back to the previous version by themselves if Odoo does not start.
+- pt: Cada instância do Odoo recicla seus processos antes de ficar sem memória, tem um limite de CPU e reinicia sozinha se parar de responder. O PostgreSQL se ajusta à memória real do servidor e as implantações de produção voltam sozinhas à versão anterior se o Odoo não iniciar.
+- fr: Chaque instance Odoo recycle ses processus avant de manquer de mémoire, a un plafond de CPU et redémarre d'elle-même si elle cesse de répondre. PostgreSQL s'adapte à la mémoire réelle du serveur et les déploiements de production reviennent d'eux-mêmes à la version précédente si Odoo ne démarre pas.
+- it: Ogni istanza di Odoo ricicla i suoi processi prima di esaurire la memoria, ha un tetto di CPU e si riavvia da sola se smette di rispondere. PostgreSQL si adatta alla memoria reale del server e i deploy di produzione tornano da soli alla versione precedente se Odoo non si avvia.
+- de: Jede Odoo-Instanz recycelt ihre Prozesse, bevor der Speicher ausgeht, hat eine CPU-Obergrenze und startet von selbst neu, wenn sie nicht mehr antwortet. PostgreSQL richtet sich nach dem tatsächlichen Speicher des Servers, und Produktions-Deployments kehren von selbst zur vorherigen Version zurück, wenn Odoo nicht startet.
+
+### Added
+- Core 3.50.1: Odoo's own memory limits and a CPU ceiling per instance, connections that add up, PostgreSQL sized from the machine with slow queries visible, settings of the shared containers applied in the maintenance window, requests per instance from the access log, restarts of what stops answering, pgdog asked for a query, and production deployments that go back by themselves.
+- At start the agent makes sure of PostgreSQL's extensions: `pg_stat_statements`, and `unaccent` and `pg_trgm` for new databases.
+
+### Changed
+- Nightly backups spread over 50 minutes after 03:00, each environment always at its own minute.
+- The installer and the configuration template no longer write PostgreSQL's memory, `max_connections` or pgdog's timings: the agent works them out, and the template's one-hour `server_lifetime`, which cut websockets, is gone.
+
 ## [1.136.0] — 2026-11-13
 
 ### Novedades
