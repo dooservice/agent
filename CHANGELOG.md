@@ -2,6 +2,19 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.138.3] — 2026-11-18
+
+### Novedades
+- es: Actualización de seguridad de una dependencia (dnspython).
+- en: Security update of a dependency (dnspython).
+- pt: Atualização de segurança de uma dependência (dnspython).
+- fr: Mise à jour de sécurité d'une dépendance (dnspython).
+- it: Aggiornamento di sicurezza di una dipendenza (dnspython).
+- de: Sicherheitsupdate einer Abhängigkeit (dnspython).
+
+### Security
+- dnspython 2.9.2 (GHSA-vvf4-9x63-8xvv).
+
 ## [1.138.2] — 2026-11-18
 
 ### Novedades
