@@ -2,6 +2,19 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.138.2] — 2026-11-18
+
+### Novedades
+- es: Corrige las instancias de producción con workers que no llegaban a arrancar: sus procesos se reciclaban nada más nacer por un límite de memoria demasiado bajo. Vuelven a los límites propios de Odoo.
+- en: Fixes production instances with workers that never finished starting: their processes were recycled as soon as they were born by a memory limit set too low. They are back on Odoo's own limits.
+- pt: Corrige as instâncias de produção com workers que não chegavam a iniciar: seus processos eram reciclados assim que nasciam por um limite de memória baixo demais. Voltam aos limites próprios do Odoo.
+- fr: Corrige les instances de production avec workers qui n'arrivaient pas à démarrer : leurs processus étaient recyclés dès leur naissance à cause d'une limite de mémoire trop basse. Elles reviennent aux limites propres d'Odoo.
+- it: Corregge le istanze di produzione con worker che non riuscivano ad avviarsi: i loro processi venivano riciclati appena nati per un limite di memoria troppo basso. Tornano ai limiti propri di Odoo.
+- de: Behebt Produktionsinstanzen mit Workern, die nie fertig starteten: Ihre Prozesse wurden wegen eines zu niedrigen Speicherlimits gleich nach dem Start recycelt. Sie laufen wieder mit Odoos eigenen Limits.
+
+### Fixed
+- Core 3.51.2: `limit_memory_soft` and `limit_memory_hard` back at Odoo's 2048 and 2560 MB, which are measured in virtual memory. Every `odoo.conf` is written again at start.
+
 ## [1.138.1] — 2026-11-13
 
 ### Novedades
