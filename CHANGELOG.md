@@ -2,6 +2,19 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.142.0] — 2026-11-22
+
+### Novedades
+- es: La consola de cada proyecto ya solo puede ver los repositorios de ese proyecto.
+- en: Each project's console can now see only that project's repositories.
+- pt: O console de cada projeto agora só pode ver os repositórios desse projeto.
+- fr: La console de chaque projet ne peut désormais voir que les dépôts de ce projet.
+- it: La console di ogni progetto ora può vedere solo i repository di quel progetto.
+- de: Die Konsole jedes Projekts kann jetzt nur noch die Repositories dieses Projekts sehen.
+
+### Security
+- Core 3.55.0: a console mounts only the git pools its project can read.
+
 ## [1.141.0] — 2026-11-22
 
 ### Novedades
