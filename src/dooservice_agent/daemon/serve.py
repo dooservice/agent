@@ -258,7 +258,7 @@ class AgentDaemon:
         except Exception:
             log.warning("Could not check PostgreSQL's extensions", exc_info=True)
         try:
-            await DatabaseIsolation(sdk.pg).run()
+            await DatabaseIsolation(sdk.environments.pg).run()
         except Exception:
             log.warning("Could not close this server's databases to other roles", exc_info=True)
 
