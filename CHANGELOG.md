@@ -2,6 +2,19 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.144.0] — 2026-11-23
+
+### Novedades
+- es: Cada instancia de Odoo tiene ahora su propia red: ya no puede conectarse directamente a otras instancias del mismo servidor.
+- en: Each Odoo instance now has its own network: it can no longer connect directly to other instances on the same server.
+- pt: Cada instância do Odoo agora tem sua própria rede: não pode mais se conectar diretamente a outras instâncias do mesmo servidor.
+- fr: Chaque instance Odoo a désormais son propre réseau : elle ne peut plus se connecter directement aux autres instances du même serveur.
+- it: Ogni istanza di Odoo ora ha la propria rete: non può più collegarsi direttamente ad altre istanze dello stesso server.
+- de: Jede Odoo-Instanz hat jetzt ihr eigenes Netzwerk: Sie kann sich nicht mehr direkt mit anderen Instanzen auf demselben Server verbinden.
+
+### Security
+- Core 3.57.0: each environment on a network of its own. At start the agent puts the pooler and the proxy on every one and removes those of environments that are gone.
+
 ## [1.143.0] — 2026-11-22
 
 ### Novedades

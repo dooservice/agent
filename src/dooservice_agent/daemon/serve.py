@@ -271,6 +271,15 @@ class AgentDaemon:
             await DatabaseIsolation(sdk.environments.pg).run()
         except Exception:
             log.warning("Could not close this server's databases to other roles", exc_info=True)
+        try:
+            live = {
+                environment.id
+                for environment in await EnvironmentRepository.list_all()
+                if environment.lifecycle_state == LifecycleState.ACTIVE
+            }
+            await sdk.environments.networks.reconcile(live)
+        except Exception:
+            log.warning("Could not bring the environments' networks up to date", exc_info=True)
 
     @staticmethod
     def run(config_path: Path | None = None) -> None:
