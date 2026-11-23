@@ -13,7 +13,7 @@ All notable changes to `dooservice-agent` are documented here.
 - de: Jede Odoo-Instanz ist stärker isoliert: Sie läuft ohne Systemrechte, mit einem Prozesslimit, und nur sie selbst kann ihre Datenbank öffnen.
 
 ### Fixed
-- The agent's start reaches the database isolation of core 3.53.0. 1.140.0 was tagged with a wrong attribute and its build was cancelled before it was published.
+- The agent's start reaches the database isolation of core 3.53.0. 1.140.0 was tagged with a wrong attribute; its build failed and it was never published.
 
 ## [1.140.0] — 2026-11-22
 
