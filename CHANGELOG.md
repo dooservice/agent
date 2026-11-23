@@ -2,6 +2,19 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.140.0] — 2026-11-22
+
+### Novedades
+- es: Cada instancia de Odoo queda más aislada: corre sin privilegios del sistema, con un límite de procesos, y su base de datos solo la puede abrir ella misma.
+- en: Each Odoo instance is more isolated: it runs without system privileges, with a process limit, and only it can open its database.
+- pt: Cada instância do Odoo fica mais isolada: roda sem privilégios do sistema, com limite de processos, e só ela pode abrir seu banco de dados.
+- fr: Chaque instance Odoo est mieux isolée : elle tourne sans privilèges système, avec une limite de processus, et elle seule peut ouvrir sa base de données.
+- it: Ogni istanza di Odoo è più isolata: gira senza privilegi di sistema, con un limite di processi, e solo lei può aprire il proprio database.
+- de: Jede Odoo-Instanz ist stärker isoliert: Sie läuft ohne Systemrechte, mit einem Prozesslimit, und nur sie selbst kann ihre Datenbank öffnen.
+
+### Security
+- Core 3.53.0: Odoo confined, with a ceiling of processes, and each database open only to its own role; the agent closes the existing ones when it starts.
+
 ## [1.139.1] — 2026-11-22
 
 ### Novedades

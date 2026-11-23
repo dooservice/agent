@@ -24,6 +24,7 @@ from dooservice_sdk import DooServiceSDK
 from dooservice_sdk.connect import ConnectConfiguration
 from dooservice_sdk.console import ConsoleManager, OperatorImages
 from dooservice_sdk.environments.conf_refresh import ConfRefresh
+from dooservice_sdk.environments.isolation import DatabaseIsolation
 from dooservice_sdk.jobs.dispatcher import WorkflowDispatcher
 from dooservice_sdk.jobs.failures import JobFailures
 from dooservice_sdk.nats_endpoint import NatsEndpoint
@@ -256,6 +257,10 @@ class AgentDaemon:
             await sdk.bootstrap.postgres.ensure_extensions()
         except Exception:
             log.warning("Could not check PostgreSQL's extensions", exc_info=True)
+        try:
+            await DatabaseIsolation(sdk.pg).run()
+        except Exception:
+            log.warning("Could not close this server's databases to other roles", exc_info=True)
 
     @staticmethod
     def run(config_path: Path | None = None) -> None:
