@@ -2,6 +2,19 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.143.0] — 2026-11-22
+
+### Novedades
+- es: El proxy que recibe el tráfico de internet ya no tiene acceso directo a Docker: solo puede leer lo necesario para dirigir cada visita a su instancia.
+- en: The proxy that receives internet traffic no longer has direct access to Docker: it can only read what it needs to send each visit to its instance.
+- pt: O proxy que recebe o tráfego da internet não tem mais acesso direto ao Docker: só pode ler o necessário para levar cada visita à sua instância.
+- fr: Le proxy qui reçoit le trafic d'internet n'a plus d'accès direct à Docker : il ne peut lire que ce qu'il faut pour diriger chaque visite vers son instance.
+- it: Il proxy che riceve il traffico da internet non ha più accesso diretto a Docker: può leggere solo ciò che serve per indirizzare ogni visita alla sua istanza.
+- de: Der Proxy, der den Internetverkehr empfängt, hat keinen direkten Zugriff mehr auf Docker: Er kann nur lesen, was nötig ist, um jeden Besuch an seine Instanz zu leiten.
+
+### Security
+- Core 3.56.0: Traefik reads Docker through a read-only proxy, `docker-api`, pinned in the platform.
+
 ## [1.142.0] — 2026-11-22
 
 ### Novedades
