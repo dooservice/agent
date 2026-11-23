@@ -2,6 +2,19 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.139.1] — 2026-11-22
+
+### Novedades
+- es: Corrige avisos falsos de «prueba de restauración fallida» en copias que estaban bien, y evita que esas copias se detengan al restaurarlas.
+- en: Fixes false "restore test failed" notices on backups that were fine, and keeps those backups from stopping when restored.
+- pt: Corrige avisos falsos de «teste de restauração com falha» em backups que estavam bons e evita que esses backups parem ao serem restaurados.
+- fr: Corrige les fausses alertes « test de restauration échoué » sur des sauvegardes saines et évite que ces sauvegardes s'arrêtent à la restauration.
+- it: Corregge i falsi avvisi di «test di ripristino fallito» su backup integri ed evita che questi backup si fermino durante il ripristino.
+- de: Behebt falsche Meldungen „Wiederherstellungstest fehlgeschlagen“ bei einwandfreien Backups und verhindert, dass diese Backups beim Wiederherstellen abbrechen.
+
+### Fixed
+- Core 3.52.1: a dump's grants to a role that is not there no longer fail a restore or its test.
+
 ## [1.139.0] — 2026-11-23
 
 ### Novedades
