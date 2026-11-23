@@ -81,11 +81,12 @@ class HeartbeatSender:
         self.platform = platform
         self.work = work
         self.start_time = time.monotonic()
+        self.docker_root = ""
 
     async def run(self) -> None:
         while True:
             try:
-                metrics = await ServerMetrics.read(self.start_time)
+                metrics = await ServerMetrics.read(self.start_time, await self.data_root())
                 gitd = await self.gitd_state()
                 await self.transport.send_heartbeat(
                     uptime_seconds=metrics.uptime_seconds,
@@ -184,6 +185,15 @@ class HeartbeatSender:
         except Exception:
             log.exception("Failed to read the shared containers for heartbeat")
             return None
+
+    async def data_root(self) -> str:
+        """Asked once: where Docker keeps its data does not change while the agent runs."""
+        if not self.docker_root:
+            try:
+                self.docker_root = await self.sdk.docker.root_dir()
+            except Exception:
+                log.warning("Could not ask Docker where it keeps its data", exc_info=True)
+        return self.docker_root
 
     async def collect_usage(self) -> list[EnvironmentUsage]:
         """What the platform bills from. Reported on the heartbeat rather than asked

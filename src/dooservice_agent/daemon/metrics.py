@@ -31,10 +31,10 @@ class ServerMetrics:
     disk_total_gb: float | None = None
 
     @classmethod
-    async def read(cls, started_at: float) -> ServerMetrics:
+    async def read(cls, started_at: float, data_root: str = "") -> ServerMetrics:
         metrics = cls(uptime_seconds=int(time.monotonic() - started_at))
         await metrics.read_backup()
-        metrics.read_load()
+        metrics.read_load(data_root)
         return metrics
 
     async def read_backup(self) -> None:
@@ -47,11 +47,22 @@ class ServerMetrics:
             self.last_backup_at = backup.created_at
             self.last_backup_ok = backup.status == BackupStatus.COMPLETED
 
-    def read_load(self) -> None:
+    @staticmethod
+    def fullest(data_root: str):
+        """The system disk or the one Docker keeps PostgreSQL on, whichever has less room."""
+        disks = [psutil.disk_usage("/")]
+        if data_root:
+            try:
+                disks.append(psutil.disk_usage(data_root))
+            except OSError:
+                log.warning("Could not read the disk of %s", data_root)
+        return max(disks, key=lambda disk: disk.percent)
+
+    def read_load(self, data_root: str = "") -> None:
         try:
             self.cpu_percent = psutil.cpu_percent(interval=0.1)
             memory = psutil.virtual_memory()
-            disk = psutil.disk_usage("/")
+            disk = self.fullest(data_root)
         except Exception:
             log.exception("Failed to collect system metrics for heartbeat")
             return

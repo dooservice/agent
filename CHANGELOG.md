@@ -2,6 +2,20 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.141.0] — 2026-11-22
+
+### Novedades
+- es: Dooservice protege mejor el disco: una copia no empieza si no cabe, una consulta descontrolada no puede llenarlo y el aviso de disco mira también donde están tus bases de datos.
+- en: Dooservice protects the disk better: a backup does not start if it does not fit, a runaway query cannot fill it, and the disk warning also watches where your databases are.
+- pt: O Dooservice protege melhor o disco: um backup não começa se não couber, uma consulta descontrolada não consegue enchê-lo e o aviso de disco também observa onde estão seus bancos de dados.
+- fr: Dooservice protège mieux le disque : une sauvegarde ne démarre pas si elle ne tient pas, une requête incontrôlée ne peut pas le remplir et l'alerte de disque surveille aussi l'emplacement de vos bases de données.
+- it: Dooservice protegge meglio il disco: un backup non parte se non ci sta, una query fuori controllo non può riempirlo e l'avviso del disco controlla anche dove si trovano i tuoi database.
+- de: Dooservice schützt die Festplatte besser: Ein Backup startet nicht, wenn es nicht passt, eine außer Kontrolle geratene Abfrage kann sie nicht füllen, und die Festplattenwarnung beobachtet auch den Ort deiner Datenbanken.
+
+### Fixed
+- Core 3.54.0: backups check they fit, and each role has a ceiling of temporary files.
+- The heartbeat reports the fuller of the system disk and the one Docker keeps its data on.
+
 ## [1.140.1] — 2026-11-22
 
 ### Novedades
