@@ -2,6 +2,22 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.139.0] — 2026-11-23
+
+### Novedades
+- es: Restaurar una copia ya no pone en riesgo tus datos: se carga aparte y solo reemplaza la instancia si terminó bien. Además, reforzamos la seguridad de cada instancia.
+- en: Restoring a backup no longer puts your data at risk: it loads separately and replaces the instance only if it finished well. We also strengthened the security of every instance.
+- pt: Restaurar um backup não coloca mais seus dados em risco: ele é carregado à parte e só substitui a instância se terminar bem. Também reforçamos a segurança de cada instância.
+- fr: Restaurer une sauvegarde ne met plus vos données en danger : elle est chargée à part et ne remplace l'instance que si tout s'est bien passé. Nous avons aussi renforcé la sécurité de chaque instance.
+- it: Ripristinare un backup non mette più a rischio i tuoi dati: viene caricato a parte e sostituisce l'istanza solo se è andato a buon fine. Abbiamo anche rafforzato la sicurezza di ogni istanza.
+- de: Das Wiederherstellen eines Backups gefährdet deine Daten nicht mehr: Es wird separat geladen und ersetzt die Instanz nur, wenn alles gut gegangen ist. Außerdem haben wir die Sicherheit jeder Instanz verstärkt.
+
+### Security
+- Core 3.52.0: `odoo.conf` read only in the container and handled without following links, restore tests in a sealed PostgreSQL, and Connect links bound to one environment.
+
+### Fixed
+- Core 3.52.0: restores load beside the real data and swap in only when whole, also from Odoo zips, and backups with pgvector restore.
+
 ## [1.138.3] — 2026-11-18
 
 ### Novedades
