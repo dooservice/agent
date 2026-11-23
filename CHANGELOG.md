@@ -2,6 +2,19 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.145.0] — 2026-11-23
+
+### Novedades
+- es: Las copias automáticas previas a una actualización ya no ocupan el lugar de tus copias manuales, y borrar un proyecto no se queda a medias.
+- en: Automatic backups before an update no longer take the place of your manual backups, and deleting a project no longer stops halfway.
+- pt: Os backups automáticos antes de uma atualização não ocupam mais o lugar dos seus backups manuais, e excluir um projeto não fica pela metade.
+- fr: Les sauvegardes automatiques avant une mise à jour ne prennent plus la place de vos sauvegardes manuelles, et la suppression d'un projet ne s'arrête plus à mi-chemin.
+- it: I backup automatici prima di un aggiornamento non prendono più il posto dei tuoi backup manuali, e l'eliminazione di un progetto non si ferma più a metà.
+- de: Automatische Backups vor einem Update nehmen deinen manuellen Backups nicht mehr den Platz weg, und das Löschen eines Projekts bleibt nicht mehr auf halbem Weg stehen.
+
+### Fixed
+- Core 3.58.0: backups before a renewal or rebuild are not manual ones, and a role with grants elsewhere no longer stops a project's removal.
+
 ## [1.144.0] — 2026-11-23
 
 ### Novedades
