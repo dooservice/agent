@@ -2,6 +2,19 @@
 
 All notable changes to `dooservice-agent` are documented here.
 
+## [1.146.0] — 2026-12-02
+
+### Novedades
+- es: Una base de datos nueva creada sin contraseña de administrador ya no queda con «admin»: recibe una contraseña aleatoria y entras con «Conectar».
+- en: A new database created without an administrator password no longer gets «admin»: it gets a random password, and you sign in with «Connect».
+- pt: Um banco de dados novo criado sem senha de administrador não fica mais com «admin»: recebe uma senha aleatória e você entra com «Conectar».
+- fr: Une nouvelle base de données créée sans mot de passe administrateur ne reçoit plus «admin» : elle reçoit un mot de passe aléatoire, et vous vous connectez avec «Connecter».
+- it: Un nuovo database creato senza password di amministratore non riceve più «admin»: riceve una password casuale e accedi con «Connetti».
+- de: Eine neue Datenbank, die ohne Administratorpasswort erstellt wird, erhält nicht mehr «admin»: Sie bekommt ein zufälliges Passwort, und du meldest dich mit «Verbinden» an.
+
+### Security
+- Core 3.59.0: a database nobody gave an administrator password for gets a random one, never `admin`; dnspython 2.9.2.
+
 ## [1.145.0] — 2026-11-23
 
 ### Novedades
