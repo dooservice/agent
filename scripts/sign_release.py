@@ -40,7 +40,7 @@ class ReleaseSigning:
         parser.add_argument("--platform-images", default="", help="platform.toml, to pin its images anew")
         parser.add_argument("--images-from", default="", help="the images of an earlier platform, to go back to")
         parser.add_argument(
-            "--image-notes", default="", help="docker-images' CHANGELOG.md, for the notes of new builds"
+            "--image-notes", default="", help="docker-images' RELEASE_NOTES.md, for the notes of new builds"
         )
         parser.add_argument(
             "--changelog", default="", help="the agent's RELEASE_NOTES.md; this repository's if omitted"

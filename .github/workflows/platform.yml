@@ -66,11 +66,11 @@ jobs:
           RING: ${{ inputs.ring }}
           PLATFORM: ${{ inputs.platform }}
 
-      # Without the images' changelog a signing keeps their notes as they were signed.
+      # Without the images' release notes a signing keeps their notes as they were signed.
       - name: Read what each build of the images brings
         run: >-
           curl -fsSL -H "Authorization: token ${{ secrets.GH_PAT }}"
-          https://raw.githubusercontent.com/dooservice/docker-images/main/CHANGELOG.md -o image-notes.md
+          https://raw.githubusercontent.com/dooservice/docker-images/main/RELEASE_NOTES.md -o image-notes.md
           || { [ "${{ inputs.action }}" != "images" ] && echo "::warning::the images' notes stay as signed"; }
 
       - name: Take the earlier images, checked against their signature
