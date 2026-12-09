@@ -7,6 +7,8 @@ each language, is in [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
 ## [Unreleased]
 
+## [1.148.0] — 2026-12-09
+
 ### Security
 - A server answering to another orchestrator, installed on its own, is never in `canary` or
   `early`, whatever its name: it takes a platform once it reaches everybody, and "Update now"

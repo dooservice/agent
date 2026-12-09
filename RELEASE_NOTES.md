@@ -7,6 +7,15 @@ Each release has one line per change and language (`- es: …`, `- en: …`, the
 `de`); a long line continues indented. A release is not signed without its notes, and a text
 corrected here reaches the panel at the next signing.
 
+## [1.148.0] — 2026-12-09
+
+- es: Las versiones en prueba solo llegan a los servidores de Dooservice; el resto las recibe cuando ya están probadas.
+- en: Versions still being tried out only reach Dooservice's own servers; everyone else gets them once they are proven.
+- pt: As versões ainda em teste só chegam aos servidores da Dooservice; os demais as recebem quando já estão comprovadas.
+- fr: Les versions encore en test n'arrivent que sur les serveurs de Dooservice ; les autres les reçoivent une fois éprouvées.
+- it: Le versioni ancora in prova arrivano solo ai server di Dooservice; gli altri le ricevono quando sono già collaudate.
+- de: Versionen, die noch erprobt werden, erreichen nur die Server von Dooservice; alle anderen erhalten sie, sobald sie bewährt sind.
+
 ## [1.147.0] — 2026-12-09
 
 - es: Los servidores nuevos se conectan a Dooservice siempre cifrados, como ya lo hacían los existentes.
