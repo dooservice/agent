@@ -106,19 +106,13 @@ if [ "${RESTART}" != true ]; then
 fi
 
 # The unit file is rewritten as well as the binary. A version that needs a
-# privilege the old unit did not grant — the tunnel to a relay needs one — would
-# otherwise install fine and then fail at the one moment somebody is watching.
+# setting the old unit did not have would otherwise install fine and then fail
+# at the one moment somebody is watching.
 #
 # Loud when it fails: this failing quietly is exactly how an agent ends up
 # running a version whose unit it does not have.
 "${target}" agent install >/dev/null 2>&1 \
     || warn "Could not rewrite the systemd unit. Run:  ${BINARY_NAME} agent install"
-
-# WireGuard on a server installed before tunnels existed.
-command -v wg >/dev/null 2>&1 || {
-    export DEBIAN_FRONTEND=noninteractive
-    apt-get install -y -qq wireguard-tools >/dev/null 2>&1 || true
-}
 
 systemctl restart "${SERVICE_NAME}"
 for _ in $(seq 1 10); do

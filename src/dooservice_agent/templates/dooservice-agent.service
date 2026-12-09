@@ -6,12 +6,6 @@ Requires=docker.service
 [Service]
 Type=simple
 User=dooservice
-# Creating a network interface needs a privilege this user does not have, and a
-# server whose projects are exposed to the internet opens a WireGuard tunnel out
-# to a relay. Granted as one capability rather than by running as root: it is the
-# narrowest thing that works, and the agent already holds the Docker socket, so
-# this widens what it can do by very little.
-AmbientCapabilities=CAP_NET_ADMIN
 ExecStart={exec_start} serve --config {config_path}
 Restart=always
 RestartSec=5

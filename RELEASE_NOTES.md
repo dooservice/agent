@@ -7,6 +7,15 @@ Each release has one line per change and language (`- es: …`, `- en: …`, the
 `de`); a long line continues indented. A release is not signed without its notes, and a text
 corrected here reaches the panel at the next signing.
 
+## [1.150.0] — 2026-12-09
+
+- es: El agente pide menos permisos en tu servidor e instala menos paquetes; nada cambia en cómo trabajas.
+- en: The agent asks for fewer permissions on your server and installs fewer packages; nothing changes in how you work.
+- pt: O agente pede menos permissões no seu servidor e instala menos pacotes; nada muda na forma como você trabalha.
+- fr: L'agent demande moins de permissions sur votre serveur et installe moins de paquets ; rien ne change dans votre façon de travailler.
+- it: L'agente chiede meno permessi sul tuo server e installa meno pacchetti; nulla cambia nel tuo modo di lavorare.
+- de: Der Agent braucht weniger Rechte auf deinem Server und installiert weniger Pakete; an deiner Arbeitsweise ändert sich nichts.
+
 ## [1.149.0] — 2026-12-09
 
 - es: El servicio que trae el código de tus repositorios al servidor es más ligero; nada cambia en cómo trabajas.

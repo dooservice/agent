@@ -8,7 +8,6 @@ install on the server, no Python runtime, no dependencies to keep in step.
 | Repo | Description |
 |---|---|
 | [`dooservice/agent`](https://github.com/dooservice/agent) | **This repo** — the daemon on each server |
-| [`dooservice/relay`](https://github.com/dooservice/relay) | The public endpoint that carries traffic into private servers |
 | [`dooservice/orchestrator`](https://github.com/dooservice/orchestrator) | Central API server |
 | [`dooservice/core`](https://github.com/dooservice/core) | Shared SDK, models, transport, protocol |
 
@@ -141,12 +140,6 @@ nothing outside can reach it to answer one — so the orchestrator proves the na
 over DNS and sends the certificate down. The private key is made here and never
 leaves.
 
-A private server can also have one of its projects **published on the internet**.
-The agent opens a WireGuard tunnel outward to a relay, which forwards traffic in
-by name without ever opening it. Nothing dials inward, so no port is opened on
-the customer's router. Creating that interface is why the service holds
-`CAP_NET_ADMIN` — one capability, rather than running as root.
-
 ## CLI
 
 ```
@@ -185,7 +178,6 @@ root on. It does not any more.
 | Git | `git.pull`, `project_key.setup`, `submodule.sync`, `submodule_key.setup`, `submodule_key.delete` |
 | Domains | `domain.set`, `domain.remove`, `domain.verify` |
 | Proxy | `proxy.configure`, `proxy.certificate_request`, `proxy.certificate` |
-| Tunnel | `tunnel.key`, `tunnel.connect`, `tunnel.disconnect`, `query.tunnel` |
 | Backups | `backup.create`, `backup.restore`, `backup.retention`, `backup.multipart.complete` |
 | Console | `console.open`, `console.close` |
 | Health | `query.db_health`, `query.deployments`, `query.backups` |

@@ -217,25 +217,6 @@ SOURCES
 # ══════════════════════════════════════════════════════════════════════════════
 # 3 — The agent
 # ══════════════════════════════════════════════════════════════════════════════
-# WireGuard is how a private server's projects reach the internet: it opens a
-# tunnel out to a relay, which needs these tools present. Installed on every
-# server rather than only the private ones — it is a few hundred kilobytes, and
-# a server that is marked private later would otherwise need this script run
-# again to be able to do anything about it.
-install_wireguard() {
-    step "Tunnelling"
-
-    if command -v wg >/dev/null 2>&1; then
-        success "wireguard-tools already installed"
-        return
-    fi
-
-    export DEBIAN_FRONTEND=noninteractive
-    apt-get install -y -qq wireguard-tools >/dev/null 2>&1 \
-        && success "wireguard-tools installed" \
-        || warn "Could not install wireguard-tools; this server will not be able to expose projects"
-}
-
 verify_checksum() {
     local file="$1" sum_url="$2" expected actual
     expected="$(curl -fsSL --retry 3 "${sum_url}" | tr -d '[:space:]')" \
@@ -576,7 +557,6 @@ main() {
     print_header
     preflight
     install_docker
-    install_wireguard
     install_binary
     setup_system
     enrol
