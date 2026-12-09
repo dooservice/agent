@@ -194,7 +194,7 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v3
         with:
-          name: "dooservice agent ${{ steps.tag.outputs.version }}"
+          name: "${{ steps.tag.outputs.version }}"
           body: |
             ${{ steps.changelog.outputs.body }}
 
