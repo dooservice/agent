@@ -23,6 +23,15 @@ something fails. Docker images have their own document: [images.md](images.md).
 5. Odoo environments are **never restarted by surprise**: they take their new image on
    deployment, with "Apply now", or in the window after 14 days.
 
+## Servers installed on their own
+
+A server installed with its own orchestrator follows the same official channel: it reads the
+platform signed by Dooservice from `get.dooservice.sh` and only trusts that signature. It is in
+neither `canary` nor `early`, whatever its name: those rings belong to the manifest's `fleet`,
+the orchestrator in `platform.toml` → `[rings] fleet`, so a platform reaches it once it reaches
+everybody, after it has gone through our servers and the brake. "Update now" does not skip the
+ring there. With automatic updates off, it takes only what the platform makes mandatory.
+
 ## Commands
 
 All of them from this folder:

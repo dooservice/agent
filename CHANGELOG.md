@@ -7,6 +7,12 @@ each language, is in [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
 ## [Unreleased]
 
+### Security
+- A server answering to another orchestrator, installed on its own, is never in `canary` or
+  `early`, whatever its name: it takes a platform once it reaches everybody, and "Update now"
+  does not skip the ring there. The signed manifest names its `fleet`, from `[rings] fleet` in
+  `platform.toml`. Core 3.60.1.
+
 ## [1.147.0] — 2026-12-09
 
 ### Changed
