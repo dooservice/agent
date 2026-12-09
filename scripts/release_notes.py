@@ -2,8 +2,8 @@
 
 The agent keeps them in RELEASE_NOTES.md, a section per version with a line per change and
 language: `- es: …` and `- en: …`; the images keep theirs the same way, in docker-images'
-RELEASE_NOTES.md. A changelog with a `### Novedades` section is still read. That is what the panel shows; the changelogs stay
-technical. A new agent release, or a platform with a new build of the images, cannot be
+RELEASE_NOTES.md. A changelog with a `### Novedades` section is still read. That is what
+the panel shows; the changelogs stay technical. A new agent release, or a platform with a new build of the images, cannot be
 signed without them.
 
 Which notes a manifest signs is `manifest_notes`.
