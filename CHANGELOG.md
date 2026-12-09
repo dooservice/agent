@@ -10,7 +10,7 @@ each language, is in [RELEASE_NOTES.md](RELEASE_NOTES.md).
 ## [1.150.0] — 2026-12-09
 
 ### Removed
-- The tunnel to a relay: no server ever opened one. The installer and the updater no longer
+- The outbound tunnel: no server ever opened one. The installer and the updater no longer
   install `wireguard-tools`, and the service no longer holds `CAP_NET_ADMIN`. Core 3.61.0.
 
 ### Security
@@ -1136,20 +1136,16 @@ use.
 
 ## [1.57.0] — 2026-09-18
 
-### Fixed
-- **A published project did not respond even though the tunnel was up** (core 1.44.0). The
-  route to the relay through the tunnel interface was missing, so this server answered
-  through its usual gateway and the response got lost in the customer's router. It is
-  applied when the project is published again, with nothing to touch by hand.
+### Changed
+- Maintenance release (core 1.44.0).
 
 ## [1.56.1] — 2026-09-18
 
 ### Fixed
 - **Updating did not rewrite the systemd unit.** The updater called a command that does not
   exist —it is `agent install`, not `systemd install`— and on top of that silenced the
-  failure, so a server updated to 1.56.0 kept the previous unit: without `CAP_NET_ADMIN`,
-  and therefore unable to open the tunnel to the relay. It now does it correctly and, if it
-  fails, says so and explains what to run.
+  failure, so a server updated to 1.56.0 kept the previous unit. It now does it correctly
+  and, if it fails, says so and explains what to run.
 
 ### Upgrading
 - Anyone who already updated to 1.56.0 does not need to reinstall: it is enough to run
@@ -1157,15 +1153,8 @@ use.
 
 ## [1.56.0] — 2026-09-18
 
-### Added
-- **A private server can open an outbound tunnel to a relay** (core 1.43.0), which is what
-  allows publishing one of its projects on the internet without opening a single port on
-  the customer's router. The server generates its key, the private half never leaves the
-  machine, and the tunnel only accepts traffic from the relay.
-- The service now requests `CAP_NET_ADMIN` —a specific capability, not root— because
-  creating a network interface requires it, and the installer adds `wireguard-tools`.
-  Servers already installed receive both when updating with `update.sh`, which also
-  rewrites the systemd unit.
+### Changed
+- Core 1.43.0. Updating with `update.sh` also rewrites the systemd unit.
 
 ## [1.55.0] — 2026-09-18
 
