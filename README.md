@@ -221,3 +221,6 @@ Licensed under the [GNU Affero General Public License v3.0 or later](LICENSE)
 version as a service that others reach over a network, you must offer them its source
 under the same license. Open on purpose: this runs with privileges on machines their owners
 administer, and code that does that should be readable by the people taking the risk.
+
+"Dooservice" and its logo are trademarks and are not covered by the license: see
+[TRADEMARK.md](TRADEMARK.md). Contributions require the [Contributor License Agreement](CLA.md).

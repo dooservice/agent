@@ -1,9 +1,20 @@
 # Contributing to dooservice agent
 
-Thanks for your interest in contributing! This guide will help you get started.
+## Before you start
+
+- **Pull requests from outside contributors are not accepted for now.** Only maintainers
+  push to this repository, and every change to `main` and to a release tag goes through
+  them.
+- **When contributions open**, every contributor signs the
+  [Contributor License Agreement](CLA.md) before a pull request is reviewed. A pull request
+  from someone who has not signed it is closed without review.
+- **Bugs and ideas**: write to <support@dooservice.sh> with the version, what you did, what
+  you expected and what happened, and the relevant logs.
+- **Vulnerabilities**: see [SECURITY.md](SECURITY.md).
 
 ## Table of Contents
 
+- [Before you start](#before-you-start)
 - [Code of Conduct](#code-of-conduct)
 - [Getting Started](#getting-started)
 - [Development Workflow](#development-workflow)
@@ -69,42 +80,30 @@ make compile       # Compile standalone binary with PyInstaller
 
 ## Submitting Changes
 
-1. Fork the repository
-2. Create a feature branch from `main`: `git checkout -b feat/my-feature`
-3. Make your changes
-4. Run quality checks: `make check test`
-5. Commit using [Conventional Commits](https://www.conventionalcommits.org/):
+For maintainers, and for contributors once contributions open and their CLA is signed:
+
+1. Create a branch from `main`: `git checkout -b feat/my-feature`
+2. Make your changes, with their tests
+3. Run quality checks: `make check test`
+4. Commit using [Conventional Commits](https://www.conventionalcommits.org/):
    - `feat: add backup compression support`
    - `fix: resolve container cleanup on failed creation`
-   - `docs: update CLI usage examples`
-   - `refactor: simplify instance lifecycle state machine`
-6. Push to your fork and open a Pull Request
-
-### PR Guidelines
-
-- Keep PRs focused on a single concern
-- Include tests for new functionality
-- Update documentation if needed
-- Ensure all CI checks pass
+5. Open a pull request with one change in it
 
 ## Reporting Bugs
 
-**Security vulnerabilities**: Do NOT open a public issue. Email <support@dooservice.sh> instead.
+**Security vulnerabilities**: never in public. See [SECURITY.md](SECURITY.md).
 
-For regular bugs, open a [GitHub Issue](https://github.com/dooservice/agent/issues/new?template=bug_report.md) with:
+For other bugs, write to <support@dooservice.sh> with:
 
 - Steps to reproduce
 - Expected vs actual behavior
-- Python version, OS, Docker version
+- Agent version, OS, Docker version
 - Relevant logs or error messages
 
 ## Suggesting Features
 
-Open a [GitHub Issue](https://github.com/dooservice/agent/issues/new?template=feature_request.md) with:
-
-- Description of the feature
-- Use case and motivation
-- Proposed implementation (optional)
+Write to <support@dooservice.sh> with what you need and why.
 
 ## Coding Standards
 
@@ -154,4 +153,6 @@ Scope: package name without `dooservice-` prefix (e.g., `instance`, `backup`, `c
 ## License
 
 Contributions are licensed under the
-[GNU Affero General Public License v3.0 or later](LICENSE), like the rest of the repository.
+[GNU Affero General Public License v3.0 or later](LICENSE), like the rest of the repository,
+and under the terms of the [Contributor License Agreement](CLA.md) their author signed.
+The Dooservice name and logo are not part of the license: see [TRADEMARK.md](TRADEMARK.md).
