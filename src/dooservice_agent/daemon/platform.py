@@ -41,6 +41,7 @@ class PlatformWatcher:
     def __init__(self, config: AgentConfig, agent_id: str, sdk: DooServiceSDK, consoles: ConsoleManager) -> None:
         self.config = config
         self.agent_id = agent_id
+        self.orchestrator = config.orchestrator_url
         self.sdk = sdk
         self.convergence = PlatformConvergence(sdk, consoles)
         self.downloads = SignedDownloads(config.releases_url)
@@ -65,13 +66,13 @@ class PlatformWatcher:
             log.warning("Could not read a trusted release manifest; the platform waits for the next round")
             return self.convergence.state
         schedule = self.schedule.read()
-        asked = self.requested.covers(release.platform)
+        asked = self.requested.covers(release.platform) and release.in_fleet(self.orchestrator)
         async with self.lock:
             first = await self.first_platform()
             return await self.convergence.converge(
                 ConvergenceRequest(
                     release=release,
-                    reached=first or asked or release.reaches(self.agent_id, self.early.enabled()),
+                    reached=first or asked or release.reaches(self.agent_id, self.early.enabled(), self.orchestrator),
                     agent_ready=not AgentVersion.older(AGENT_VERSION, release.version),
                     in_window=first or ((schedule.automatic or asked) and UpdateClock(schedule).in_maintenance()),
                 )

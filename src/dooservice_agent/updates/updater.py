@@ -32,17 +32,19 @@ class Updater:
         schedule: UpdateSchedule,
         releases_url: str,
         early: bool = False,
+        orchestrator: str = "",
         gitd_socket: Path = Path("/run/dooservice/gitd.sock"),
     ) -> None:
         self.agent_id = agent_id
         self.current_version = current_version
         self.schedule = schedule
         self.early = early
+        self.orchestrator = orchestrator
         self.downloads = SignedDownloads(releases_url)
         self.gitd = GitdInstall(self.downloads, gitd_socket)
 
     def decide(self, release: ReleaseManifest, requested: bool, now: datetime | None = None) -> UpdateDecision:
-        rules = UpdateRules(self.agent_id, self.current_version, self.schedule, self.early)
+        rules = UpdateRules(self.agent_id, self.current_version, self.schedule, self.early, self.orchestrator)
         return rules.decide(release, requested, now)
 
     async def download(self, release: ReleaseManifest) -> Path:

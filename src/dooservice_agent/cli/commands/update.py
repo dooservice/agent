@@ -49,6 +49,7 @@ class UpdateCommands:
             schedule=ScheduleFile(agent_config.sdk.data_dir).read(),
             releases_url=agent_config.releases_url,
             early=EarlyUpdates(agent_config.sdk.data_dir).enabled(),
+            orchestrator=agent_config.orchestrator_url,
             gitd_socket=agent_config.sdk.gitd_socket,
         )
         requested = UpdateRequest.take() or now

@@ -3,7 +3,8 @@
 The hours come from the panel, through the schedule the agent keeps: off, it installs only
 what the platform makes mandatory and what somebody asks for; on, it installs once the
 rollout reaches it and the agent may restart — any hour without a window of its own, and
-an urgent release without waiting for one.
+an urgent release without waiting for one. A server outside the platform's fleet, installed
+on its own, takes a release only once the rollout reaches everybody, even when asked to.
 """
 
 from __future__ import annotations
@@ -29,6 +30,7 @@ class UpdateRules(msgspec.Struct, frozen=True):
     current_version: str
     schedule: UpdateSchedule
     early: bool = False
+    orchestrator: str = ""
 
     def decide(self, release: ReleaseManifest, requested: bool, now: datetime | None = None) -> UpdateDecision:
         target = release.version
@@ -37,13 +39,14 @@ class UpdateRules(msgspec.Struct, frozen=True):
         if AgentVersion.older(self.current_version, release.min_version):
             minimum = release.min_version
             return UpdateDecision(install=True, reason=f"{self.current_version} is below the minimum {minimum}")
-        if requested:
+        reached = release.reaches(self.agent_id, self.early, self.orchestrator)
+        if requested and (reached or release.in_fleet(self.orchestrator)):
             return UpdateDecision(install=True, reason="asked for from the panel")
         if FailedRelease.read() == target:
             return UpdateDecision(install=False, reason=f"{target} was rolled back here before")
         if not self.schedule.automatic:
             return UpdateDecision(install=False, reason="automatic updates are off")
-        if not release.reaches(self.agent_id, self.early):
+        if not reached:
             return UpdateDecision(install=False, reason=f"the rollout of {target} has not reached this server")
         if release.urgent:
             return UpdateDecision(install=True, reason=f"{target} is urgent")

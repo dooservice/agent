@@ -21,6 +21,7 @@ def watcher(tmp_path: Path, platform: str, taken: str = "2026.10.01.0300") -> tu
     release = ReleaseManifest(version="1.0.0", binaries={}, platform=platform, rollout_percent=0)
     watching: Any = PlatformWatcher.__new__(PlatformWatcher)
     watching.agent_id = "customer-1"
+    watching.orchestrator = "https://api.dooservice.sh"
     watching.sdk = SimpleNamespace(pins=SimpleNamespace(platform=taken))
 
     async def manifest() -> ReleaseManifest:
