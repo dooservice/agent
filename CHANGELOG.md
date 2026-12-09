@@ -10,8 +10,7 @@ each language, is in [RELEASE_NOTES.md](RELEASE_NOTES.md).
 ## [1.149.0] — 2026-12-09
 
 ### Changed
-- gitd 1.0.0: the git daemon keeps only the calls a server makes. Workspaces are cloned by
-  reflink where the filesystem allows it and copied otherwise, as on every server until now.
+- gitd 1.0.0.
 - The CLA reads the same in every repository of the organization, and the images' notes come
   from docker-images' RELEASE_NOTES.md.
 
