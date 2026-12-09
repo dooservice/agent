@@ -8,6 +8,9 @@ each language, is in [RELEASE_NOTES.md](RELEASE_NOTES.md).
 ## [Unreleased]
 
 ### Changed
+- A new server is installed to reach NATS encrypted, at `tls://nats.dooservice.sh:4443` through
+  the proxy, instead of plain text on 4222. Servers already enrolled moved there when their
+  identity was renewed.
 - Contributions require the Contributor License Agreement (CLA.md), and the Dooservice name and
   logo follow the trademark policy (TRADEMARK.md).
 - The notes the panel shows for each release, in every language, moved from this changelog to
