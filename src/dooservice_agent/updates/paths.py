@@ -22,6 +22,7 @@ class UpdaterPaths:
     STATE_FILE = UPDATER_DIR / "state.json"
     STAGED_BINARY = UPDATER_DIR / "dooservice-agent.staged"
     GITD_STAGED = UPDATER_DIR / "dooservice-gitd.staged"
+    LOCK_NAME = "lock"
 
 
 class UpdaterLimits:

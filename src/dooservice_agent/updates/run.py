@@ -10,6 +10,7 @@ from dooservice_transport.releases import ReleaseManifest
 import httpx
 
 from ..errors import AgentBusyError, UpdateFailedError
+from .lock import UpdaterLock
 from .paths import UpdaterLimits, UpdaterPaths
 from .policy import UpdateDecision
 from .reports import UpdateRequest, UpdaterState
@@ -23,6 +24,10 @@ class UpdateRun:
         self.updater = updater
 
     async def run(self, requested: bool) -> UpdateDecision:
+        with UpdaterLock():
+            return await self.locked(requested)
+
+    async def locked(self, requested: bool) -> UpdateDecision:
         updater = self.updater
         try:
             release = await updater.downloads.manifest()
