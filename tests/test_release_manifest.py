@@ -268,7 +268,7 @@ def test_the_notes_are_the_novedades_of_the_release(tmp_path: Path) -> None:
 def test_a_release_without_novedades_is_not_signed(tmp_path: Path) -> None:
     changelog = tmp_path / "CHANGELOG.md"
     changelog.write_text(AGENT_NOTES)
-    with pytest.raises(SystemExit, match="Novedades"):
+    with pytest.raises(SystemExit, match="no notes"):
         writer(version="1.87.9", sha256="c" * 64, changelog=str(changelog)).build(published())
 
 

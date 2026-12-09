@@ -42,7 +42,9 @@ class ReleaseSigning:
         parser.add_argument(
             "--image-notes", default="", help="docker-images' CHANGELOG.md, for the notes of new builds"
         )
-        parser.add_argument("--changelog", default="", help="the agent's CHANGELOG.md; this repository's if omitted")
+        parser.add_argument(
+            "--changelog", default="", help="the agent's RELEASE_NOTES.md; this repository's if omitted"
+        )
         parser.add_argument("--ring", default="", choices=["", *RING_NAMES], help="move the platform to this ring")
         parser.add_argument("--security", action="store_true", help="to everybody now, and nobody below this agent")
         parser.add_argument("--rings", default=str(PLATFORM_FILE), help="the platform.toml naming the canary servers")

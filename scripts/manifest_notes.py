@@ -12,7 +12,7 @@ import argparse
 from pathlib import Path
 
 from dooservice_transport.releases import NoteKind, PlatformImages, ReleaseManifest, ReleaseNote
-from release_notes import AGENT_CHANGELOG, ReleaseNotes
+from release_notes import AGENT_RELEASE_NOTES, ReleaseNotes
 
 
 class ManifestNotes:
@@ -29,7 +29,8 @@ class ManifestNotes:
         the images, on top of the ones before."""
         new = []
         if arguments.sha256 and (previous is None or version != previous.version):
-            new.append(ReleaseNotes.of(NoteKind.AGENT, version, platform, Path(arguments.changelog or AGENT_CHANGELOG)))
+            notes = Path(arguments.changelog or AGENT_RELEASE_NOTES)
+            new.append(ReleaseNotes.of(NoteKind.AGENT, version, platform, notes))
         if arguments.platform_images:
             known = cls.revisions(previous.images) if previous else set()
             for revision in sorted(cls.revisions(images) - known, reverse=True):
@@ -42,7 +43,7 @@ class ManifestNotes:
         """A note carried over, in the words its changelog has now: a correction to the text
         reaches the panel at the next signing, a promotion included."""
         agent = note.kind == NoteKind.AGENT
-        source = Path(arguments.changelog or AGENT_CHANGELOG) if agent else Path(arguments.image_notes or "")
+        source = Path(arguments.changelog or AGENT_RELEASE_NOTES) if agent else Path(arguments.image_notes or "")
         if not source.is_file():
             return note
         try:
