@@ -5,7 +5,7 @@
 # Only `make images` pins images anew; an agent release carries the published ones over.
 
 [gitd]
-version = "0.15.1"
+version = "1.0.0"
 
 [rings]
 # The orchestrator canary and early belong to: a server answering to another one waits for

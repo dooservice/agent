@@ -7,6 +7,15 @@ Each release has one line per change and language (`- es: …`, `- en: …`, the
 `de`); a long line continues indented. A release is not signed without its notes, and a text
 corrected here reaches the panel at the next signing.
 
+## [1.149.0] — 2026-12-09
+
+- es: El servicio que trae el código de tus repositorios al servidor es más ligero; nada cambia en cómo trabajas.
+- en: The service that brings your repositories' code to the server is lighter; nothing changes in how you work.
+- pt: O serviço que traz o código dos seus repositórios para o servidor ficou mais leve; nada muda na forma como você trabalha.
+- fr: Le service qui apporte le code de vos dépôts sur le serveur est plus léger ; rien ne change dans votre façon de travailler.
+- it: Il servizio che porta il codice dei tuoi repository sul server è più leggero; nulla cambia nel tuo modo di lavorare.
+- de: Der Dienst, der den Code deiner Repositories auf den Server bringt, ist schlanker; an deiner Arbeitsweise ändert sich nichts.
+
 ## [1.148.0] — 2026-12-09
 
 - es: Las versiones en prueba solo llegan a los servidores de Dooservice; el resto las recibe cuando ya están probadas.
