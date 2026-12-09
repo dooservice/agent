@@ -7,6 +7,16 @@ each language, is in [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
 ## [Unreleased]
 
+## [1.151.0] — 2026-12-09
+
+### Fixed
+- Two updates at once, the hourly timer and "Update now" or one typed by hand, no longer
+  move each other's download away: a run waits for the one in progress and then finds the
+  release in place.
+
+### Changed
+- Core 3.62.0.
+
 ## [1.150.0] — 2026-12-09
 
 ### Removed

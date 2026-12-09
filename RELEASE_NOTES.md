@@ -7,6 +7,15 @@ Each release has one line per change and language (`- es: …`, `- en: …`, the
 `de`); a long line continues indented. A release is not signed without its notes, and a text
 corrected here reaches the panel at the next signing.
 
+## [1.151.0] — 2026-12-09
+
+- es: Si una actualización empieza mientras otra está en curso, ahora espera a que termine en lugar de fallar.
+- en: An update that starts while another is running now waits for it to finish instead of failing.
+- pt: Uma atualização que começa enquanto outra está em andamento agora espera que ela termine em vez de falhar.
+- fr: Une mise à jour qui démarre pendant qu'une autre est en cours attend désormais qu'elle se termine au lieu d'échouer.
+- it: Un aggiornamento che parte mentre un altro è in corso ora aspetta che finisca invece di fallire.
+- de: Ein Update, das startet, während ein anderes läuft, wartet jetzt, bis es fertig ist, statt fehlzuschlagen.
+
 ## [1.150.0] — 2026-12-09
 
 - es: El agente pide menos permisos en tu servidor e instala menos paquetes; nada cambia en cómo trabajas.
