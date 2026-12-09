@@ -8,6 +8,9 @@
 version = "0.15.1"
 
 [rings]
+# The orchestrator canary and early belong to: a server answering to another one waits for
+# stable, whatever its name.
+fleet = "https://api.dooservice.sh"
 # Our own servers with real customers: every platform starts here and spends a day.
 canary = ["dooservice-agent-1"]
 
