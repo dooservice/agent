@@ -1,81 +1,45 @@
 # Changelog
 
-All notable changes to `dooservice-agent` are documented here.
+All notable changes to `dooservice-agent` are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
+[Semantic Versioning](https://semver.org/). What the panel tells people about each release, in
+each language, is in [RELEASE_NOTES.md](RELEASE_NOTES.md).
+
+## [Unreleased]
+
+### Changed
+- Contributions require the Contributor License Agreement (CLA.md), and the Dooservice name and
+  logo follow the trademark policy (TRADEMARK.md).
+- The notes the panel shows for each release, in every language, moved from this changelog to
+  RELEASE_NOTES.md; this changelog is English and technical only.
+- The documentation is in English: `docs/updates.md`, `docs/images.md` and `docs/gitd.md`.
 
 ## [1.146.0] — 2026-12-02
-
-### Novedades
-- es: Una base de datos nueva creada sin contraseña de administrador ya no queda con «admin»: recibe una contraseña aleatoria y entras con «Conectar».
-- en: A new database created without an administrator password no longer gets «admin»: it gets a random password, and you sign in with «Connect».
-- pt: Um banco de dados novo criado sem senha de administrador não fica mais com «admin»: recebe uma senha aleatória e você entra com «Conectar».
-- fr: Une nouvelle base de données créée sans mot de passe administrateur ne reçoit plus «admin» : elle reçoit un mot de passe aléatoire, et vous vous connectez avec «Connecter».
-- it: Un nuovo database creato senza password di amministratore non riceve più «admin»: riceve una password casuale e accedi con «Connetti».
-- de: Eine neue Datenbank, die ohne Administratorpasswort erstellt wird, erhält nicht mehr «admin»: Sie bekommt ein zufälliges Passwort, und du meldest dich mit «Verbinden» an.
 
 ### Security
 - Core 3.59.0: a database nobody gave an administrator password for gets a random one, never `admin`; dnspython 2.9.2.
 
 ## [1.145.0] — 2026-11-23
 
-### Novedades
-- es: Las copias automáticas previas a una actualización ya no ocupan el lugar de tus copias manuales, y borrar un proyecto no se queda a medias.
-- en: Automatic backups before an update no longer take the place of your manual backups, and deleting a project no longer stops halfway.
-- pt: Os backups automáticos antes de uma atualização não ocupam mais o lugar dos seus backups manuais, e excluir um projeto não fica pela metade.
-- fr: Les sauvegardes automatiques avant une mise à jour ne prennent plus la place de vos sauvegardes manuelles, et la suppression d'un projet ne s'arrête plus à mi-chemin.
-- it: I backup automatici prima di un aggiornamento non prendono più il posto dei tuoi backup manuali, e l'eliminazione di un progetto non si ferma più a metà.
-- de: Automatische Backups vor einem Update nehmen deinen manuellen Backups nicht mehr den Platz weg, und das Löschen eines Projekts bleibt nicht mehr auf halbem Weg stehen.
-
 ### Fixed
 - Core 3.58.0: backups before a renewal or rebuild are not manual ones, and a role with grants elsewhere no longer stops a project's removal.
 
 ## [1.144.0] — 2026-11-23
-
-### Novedades
-- es: Cada instancia de Odoo tiene ahora su propia red: ya no puede conectarse directamente a otras instancias del mismo servidor.
-- en: Each Odoo instance now has its own network: it can no longer connect directly to other instances on the same server.
-- pt: Cada instância do Odoo agora tem sua própria rede: não pode mais se conectar diretamente a outras instâncias do mesmo servidor.
-- fr: Chaque instance Odoo a désormais son propre réseau : elle ne peut plus se connecter directement aux autres instances du même serveur.
-- it: Ogni istanza di Odoo ora ha la propria rete: non può più collegarsi direttamente ad altre istanze dello stesso server.
-- de: Jede Odoo-Instanz hat jetzt ihr eigenes Netzwerk: Sie kann sich nicht mehr direkt mit anderen Instanzen auf demselben Server verbinden.
 
 ### Security
 - Core 3.57.0: each environment on a network of its own. At start the agent puts the pooler and the proxy on every one and removes those of environments that are gone.
 
 ## [1.143.0] — 2026-11-22
 
-### Novedades
-- es: El proxy que recibe el tráfico de internet ya no tiene acceso directo a Docker: solo puede leer lo necesario para dirigir cada visita a su instancia.
-- en: The proxy that receives internet traffic no longer has direct access to Docker: it can only read what it needs to send each visit to its instance.
-- pt: O proxy que recebe o tráfego da internet não tem mais acesso direto ao Docker: só pode ler o necessário para levar cada visita à sua instância.
-- fr: Le proxy qui reçoit le trafic d'internet n'a plus d'accès direct à Docker : il ne peut lire que ce qu'il faut pour diriger chaque visite vers son instance.
-- it: Il proxy che riceve il traffico da internet non ha più accesso diretto a Docker: può leggere solo ciò che serve per indirizzare ogni visita alla sua istanza.
-- de: Der Proxy, der den Internetverkehr empfängt, hat keinen direkten Zugriff mehr auf Docker: Er kann nur lesen, was nötig ist, um jeden Besuch an seine Instanz zu leiten.
-
 ### Security
 - Core 3.56.0: Traefik reads Docker through a read-only proxy, `docker-api`, pinned in the platform.
 
 ## [1.142.0] — 2026-11-22
 
-### Novedades
-- es: La consola de cada proyecto ya solo puede ver los repositorios de ese proyecto.
-- en: Each project's console can now see only that project's repositories.
-- pt: O console de cada projeto agora só pode ver os repositórios desse projeto.
-- fr: La console de chaque projet ne peut désormais voir que les dépôts de ce projet.
-- it: La console di ogni progetto ora può vedere solo i repository di quel progetto.
-- de: Die Konsole jedes Projekts kann jetzt nur noch die Repositories dieses Projekts sehen.
-
 ### Security
 - Core 3.55.0: a console mounts only the git pools its project can read.
 
 ## [1.141.0] — 2026-11-22
-
-### Novedades
-- es: Dooservice protege mejor el disco: una copia no empieza si no cabe, una consulta descontrolada no puede llenarlo y el aviso de disco mira también donde están tus bases de datos.
-- en: Dooservice protects the disk better: a backup does not start if it does not fit, a runaway query cannot fill it, and the disk warning also watches where your databases are.
-- pt: O Dooservice protege melhor o disco: um backup não começa se não couber, uma consulta descontrolada não consegue enchê-lo e o aviso de disco também observa onde estão seus bancos de dados.
-- fr: Dooservice protège mieux le disque : une sauvegarde ne démarre pas si elle ne tient pas, une requête incontrôlée ne peut pas le remplir et l'alerte de disque surveille aussi l'emplacement de vos bases de données.
-- it: Dooservice protegge meglio il disco: un backup non parte se non ci sta, una query fuori controllo non può riempirlo e l'avviso del disco controlla anche dove si trovano i tuoi database.
-- de: Dooservice schützt die Festplatte besser: Ein Backup startet nicht, wenn es nicht passt, eine außer Kontrolle geratene Abfrage kann sie nicht füllen, und die Festplattenwarnung beobachtet auch den Ort deiner Datenbanken.
 
 ### Fixed
 - Core 3.54.0: backups check they fit, and each role has a ceiling of temporary files.
@@ -83,52 +47,20 @@ All notable changes to `dooservice-agent` are documented here.
 
 ## [1.140.1] — 2026-11-22
 
-### Novedades
-- es: Cada instancia de Odoo queda más aislada: corre sin privilegios del sistema, con un límite de procesos, y su base de datos solo la puede abrir ella misma.
-- en: Each Odoo instance is more isolated: it runs without system privileges, with a process limit, and only it can open its database.
-- pt: Cada instância do Odoo fica mais isolada: roda sem privilégios do sistema, com limite de processos, e só ela pode abrir seu banco de dados.
-- fr: Chaque instance Odoo est mieux isolée : elle tourne sans privilèges système, avec une limite de processus, et elle seule peut ouvrir sa base de données.
-- it: Ogni istanza di Odoo è più isolata: gira senza privilegi di sistema, con un limite di processi, e solo lei può aprire il proprio database.
-- de: Jede Odoo-Instanz ist stärker isoliert: Sie läuft ohne Systemrechte, mit einem Prozesslimit, und nur sie selbst kann ihre Datenbank öffnen.
-
 ### Fixed
 - The agent's start reaches the database isolation of core 3.53.0. 1.140.0 was tagged with a wrong attribute; its build failed and it was never published.
 
 ## [1.140.0] — 2026-11-22
-
-### Novedades
-- es: Cada instancia de Odoo queda más aislada: corre sin privilegios del sistema, con un límite de procesos, y su base de datos solo la puede abrir ella misma.
-- en: Each Odoo instance is more isolated: it runs without system privileges, with a process limit, and only it can open its database.
-- pt: Cada instância do Odoo fica mais isolada: roda sem privilégios do sistema, com limite de processos, e só ela pode abrir seu banco de dados.
-- fr: Chaque instance Odoo est mieux isolée : elle tourne sans privilèges système, avec une limite de processus, et elle seule peut ouvrir sa base de données.
-- it: Ogni istanza di Odoo è più isolata: gira senza privilegi di sistema, con un limite di processi, e solo lei può aprire il proprio database.
-- de: Jede Odoo-Instanz ist stärker isoliert: Sie läuft ohne Systemrechte, mit einem Prozesslimit, und nur sie selbst kann ihre Datenbank öffnen.
 
 ### Security
 - Core 3.53.0: Odoo confined, with a ceiling of processes, and each database open only to its own role; the agent closes the existing ones when it starts.
 
 ## [1.139.1] — 2026-11-22
 
-### Novedades
-- es: Corrige avisos falsos de «prueba de restauración fallida» en copias que estaban bien, y evita que esas copias se detengan al restaurarlas.
-- en: Fixes false "restore test failed" notices on backups that were fine, and keeps those backups from stopping when restored.
-- pt: Corrige avisos falsos de «teste de restauração com falha» em backups que estavam bons e evita que esses backups parem ao serem restaurados.
-- fr: Corrige les fausses alertes « test de restauration échoué » sur des sauvegardes saines et évite que ces sauvegardes s'arrêtent à la restauration.
-- it: Corregge i falsi avvisi di «test di ripristino fallito» su backup integri ed evita che questi backup si fermino durante il ripristino.
-- de: Behebt falsche Meldungen „Wiederherstellungstest fehlgeschlagen“ bei einwandfreien Backups und verhindert, dass diese Backups beim Wiederherstellen abbrechen.
-
 ### Fixed
 - Core 3.52.1: a dump's grants to a role that is not there no longer fail a restore or its test.
 
 ## [1.139.0] — 2026-11-23
-
-### Novedades
-- es: Restaurar una copia ya no pone en riesgo tus datos: se carga aparte y solo reemplaza la instancia si terminó bien. Además, reforzamos la seguridad de cada instancia.
-- en: Restoring a backup no longer puts your data at risk: it loads separately and replaces the instance only if it finished well. We also strengthened the security of every instance.
-- pt: Restaurar um backup não coloca mais seus dados em risco: ele é carregado à parte e só substitui a instância se terminar bem. Também reforçamos a segurança de cada instância.
-- fr: Restaurer une sauvegarde ne met plus vos données en danger : elle est chargée à part et ne remplace l'instance que si tout s'est bien passé. Nous avons aussi renforcé la sécurité de chaque instance.
-- it: Ripristinare un backup non mette più a rischio i tuoi dati: viene caricato a parte e sostituisce l'istanza solo se è andato a buon fine. Abbiamo anche rafforzato la sicurezza di ogni istanza.
-- de: Das Wiederherstellen eines Backups gefährdet deine Daten nicht mehr: Es wird separat geladen und ersetzt die Instanz nur, wenn alles gut gegangen ist. Außerdem haben wir die Sicherheit jeder Instanz verstärkt.
 
 ### Security
 - Core 3.52.0: `odoo.conf` read only in the container and handled without following links, restore tests in a sealed PostgreSQL, and Connect links bound to one environment.
@@ -138,65 +70,25 @@ All notable changes to `dooservice-agent` are documented here.
 
 ## [1.138.3] — 2026-11-18
 
-### Novedades
-- es: Actualización de seguridad de una dependencia (dnspython).
-- en: Security update of a dependency (dnspython).
-- pt: Atualização de segurança de uma dependência (dnspython).
-- fr: Mise à jour de sécurité d'une dépendance (dnspython).
-- it: Aggiornamento di sicurezza di una dipendenza (dnspython).
-- de: Sicherheitsupdate einer Abhängigkeit (dnspython).
-
 ### Security
 - dnspython 2.9.2 (GHSA-vvf4-9x63-8xvv).
 
 ## [1.138.2] — 2026-11-18
-
-### Novedades
-- es: Corrige las instancias de producción con workers que no llegaban a arrancar: sus procesos se reciclaban nada más nacer por un límite de memoria demasiado bajo. Vuelven a los límites propios de Odoo.
-- en: Fixes production instances with workers that never finished starting: their processes were recycled as soon as they were born by a memory limit set too low. They are back on Odoo's own limits.
-- pt: Corrige as instâncias de produção com workers que não chegavam a iniciar: seus processos eram reciclados assim que nasciam por um limite de memória baixo demais. Voltam aos limites próprios do Odoo.
-- fr: Corrige les instances de production avec workers qui n'arrivaient pas à démarrer : leurs processus étaient recyclés dès leur naissance à cause d'une limite de mémoire trop basse. Elles reviennent aux limites propres d'Odoo.
-- it: Corregge le istanze di produzione con worker che non riuscivano ad avviarsi: i loro processi venivano riciclati appena nati per un limite di memoria troppo basso. Tornano ai limiti propri di Odoo.
-- de: Behebt Produktionsinstanzen mit Workern, die nie fertig starteten: Ihre Prozesse wurden wegen eines zu niedrigen Speicherlimits gleich nach dem Start recycelt. Sie laufen wieder mit Odoos eigenen Limits.
 
 ### Fixed
 - Core 3.51.2: `limit_memory_soft` and `limit_memory_hard` back at Odoo's 2048 and 2560 MB, which are measured in virtual memory. Every `odoo.conf` is written again at start.
 
 ## [1.138.1] — 2026-11-13
 
-### Novedades
-- es: Ya no llegan correos de «recuperada» sobre una instancia que sigue caída: tras reiniciarla, solo cuenta como recuperada cuando responde bien durante tres minutos.
-- en: No more "recovered" mails about an instance that is still down: after it is restarted, it counts as recovered only once it has answered well for three minutes.
-- pt: Não chegam mais e-mails de «recuperada» sobre uma instância que continua fora do ar: depois de reiniciada, ela só conta como recuperada quando responde bem por três minutos.
-- fr: Plus de mails « rétablie » pour une instance toujours en panne : après un redémarrage, elle ne compte comme rétablie qu'après avoir bien répondu pendant trois minutes.
-- it: Niente più email di «ripristinata» su un'istanza ancora ferma: dopo il riavvio, conta come ripristinata solo quando ha risposto bene per tre minuti.
-- de: Keine „wiederhergestellt“-Mails mehr über eine Instanz, die noch ausgefallen ist: Nach einem Neustart gilt sie erst als wiederhergestellt, wenn sie drei Minuten lang gut geantwortet hat.
-
 ### Fixed
 - Core 3.51.1: an instance that failed stays failing through its own restart until it answers well for three minutes.
 
 ## [1.138.0] — 2026-11-13
 
-### Novedades
-- es: Dooservice puede decir qué consultas hacen lenta tu base de datos y qué tablas grandes se leen sin índice, en el informe de salud y para los agentes de IA.
-- en: Dooservice can tell which queries make your database slow and which large tables are read without an index, in the health report and for AI agents.
-- pt: O Dooservice pode dizer quais consultas deixam seu banco de dados lento e quais tabelas grandes são lidas sem índice, no relatório de saúde e para os agentes de IA.
-- fr: Dooservice peut dire quelles requêtes ralentissent votre base de données et quelles grandes tables sont lues sans index, dans le rapport de santé et pour les agents IA.
-- it: Dooservice può dire quali query rallentano il tuo database e quali tabelle grandi vengono lette senza indice, nel rapporto di salute e per gli agenti IA.
-- de: Dooservice kann sagen, welche Abfragen deine Datenbank verlangsamen und welche großen Tabellen ohne Index gelesen werden, im Gesundheitsbericht und für KI-Agenten.
-
 ### Added
 - Core 3.51.0: `query.db_health` also reports the statements that took the database's time and the large tables read without an index.
 
 ## [1.137.0] — 2026-11-13
-
-### Novedades
-- es: Cada instancia de Odoo recicla sus procesos antes de quedarse sin memoria, tiene un tope de CPU y se reinicia sola si deja de responder. PostgreSQL se ajusta a la memoria real del servidor y los despliegues de producción vuelven solos a la versión anterior si Odoo no arranca.
-- en: Each Odoo instance recycles its processes before running out of memory, has a CPU ceiling and restarts by itself if it stops answering. PostgreSQL is sized to the server's real memory, and production deployments go back to the previous version by themselves if Odoo does not start.
-- pt: Cada instância do Odoo recicla seus processos antes de ficar sem memória, tem um limite de CPU e reinicia sozinha se parar de responder. O PostgreSQL se ajusta à memória real do servidor e as implantações de produção voltam sozinhas à versão anterior se o Odoo não iniciar.
-- fr: Chaque instance Odoo recycle ses processus avant de manquer de mémoire, a un plafond de CPU et redémarre d'elle-même si elle cesse de répondre. PostgreSQL s'adapte à la mémoire réelle du serveur et les déploiements de production reviennent d'eux-mêmes à la version précédente si Odoo ne démarre pas.
-- it: Ogni istanza di Odoo ricicla i suoi processi prima di esaurire la memoria, ha un tetto di CPU e si riavvia da sola se smette di rispondere. PostgreSQL si adatta alla memoria reale del server e i deploy di produzione tornano da soli alla versione precedente se Odoo non si avvia.
-- de: Jede Odoo-Instanz recycelt ihre Prozesse, bevor der Speicher ausgeht, hat eine CPU-Obergrenze und startet von selbst neu, wenn sie nicht mehr antwortet. PostgreSQL richtet sich nach dem tatsächlichen Speicher des Servers, und Produktions-Deployments kehren von selbst zur vorherigen Version zurück, wenn Odoo nicht startet.
 
 ### Added
 - Core 3.50.1: Odoo's own memory limits and a CPU ceiling per instance, connections that add up, PostgreSQL sized from the machine with slow queries visible, settings of the shared containers applied in the maintenance window, requests per instance from the access log, restarts of what stops answering, pgdog asked for a query, and production deployments that go back by themselves.
@@ -208,98 +100,36 @@ All notable changes to `dooservice-agent` are documented here.
 
 ## [1.136.0] — 2026-11-13
 
-### Novedades
-- es: Dooservice ve ahora cuándo una instancia se reinicia en bucle, la mata el sistema por falta de memoria o queda parada, y cuánta CPU y memoria usa cada una.
-- en: Dooservice now sees when an instance restarts in a loop, is killed by the system for lack of memory or is left stopped, and how much CPU and memory each one uses.
-- pt: O Dooservice agora vê quando uma instância reinicia em loop, é morta pelo sistema por falta de memória ou fica parada, e quanta CPU e memória cada uma usa.
-- fr: Dooservice voit désormais quand une instance redémarre en boucle, est tuée par le système faute de mémoire ou reste arrêtée, et combien de CPU et de mémoire chacune utilise.
-- it: Dooservice ora vede quando un'istanza si riavvia in loop, viene terminata dal sistema per mancanza di memoria o resta ferma, e quanta CPU e memoria usa ciascuna.
-- de: Dooservice erkennt jetzt, wenn eine Instanz in einer Schleife neu startet, vom System wegen Speichermangel beendet wird oder gestoppt bleibt, und wie viel CPU und Speicher jede nutzt.
-
 ### Added
 - Core 3.49.0: each environment's container state, health, restarts, last OOM kill, memory and CPU on every heartbeat.
 - The heartbeat carries `infrastructure`: Postgres, pgdog and Traefik with their health. A failure to read them costs that field, never the heartbeat.
 
 ## [1.135.0] — 2026-11-10
 
-### Novedades
-- es: Los agentes de IA conectados a Dooservice pueden trabajar en el código del proyecto en un espacio propio y proponer el cambio como PR, sin tocar ningún entorno.
-- en: AI agents connected to Dooservice can work on a project's code in a workspace of their own and propose the change as a pull request, without touching any environment.
-- pt: Os agentes de IA conectados ao Dooservice podem trabalhar no código do projeto num espaço próprio e propor a mudança como PR, sem tocar em nenhum ambiente.
-- fr: Les agents IA connectés à Dooservice peuvent travailler sur le code du projet dans un espace à eux et proposer le changement en pull request, sans toucher aucun environnement.
-- it: Gli agenti IA collegati a Dooservice possono lavorare sul codice del progetto in uno spazio proprio e proporre la modifica come pull request, senza toccare alcun ambiente.
-- de: Mit Dooservice verbundene KI-Agenten können in einem eigenen Arbeitsbereich am Code des Projekts arbeiten und die Änderung als Pull Request vorschlagen, ohne eine Umgebung zu berühren.
-
 ### Added
 - Core 3.48.0: `workspace.*`, an AI agent's workspace of a development environment's repository on a branch of its own, published with a pull request. The agent announces `workspaces/1`; it needs gitd 0.15.1, which this platform carries.
 
 ## [1.134.1] — 2026-11-10
-
-### Novedades
-- es: gitd, el servicio de git de cada servidor, pasa a 0.15.1: espacios de trabajo en ramas propias y publicar de nuevo sin pedir otro PR.
-- en: gitd, each server's git service, moves to 0.15.1: workspaces on branches of their own, and publishing again without asking for another pull request.
-- pt: O gitd, o serviço de git de cada servidor, passa para 0.15.1: espaços de trabalho em branches próprios e publicar de novo sem pedir outro PR.
-- fr: gitd, le service git de chaque serveur, passe en 0.15.1 : des espaces de travail sur leurs propres branches, et republier sans demander une autre pull request.
-- it: gitd, il servizio git di ogni server, passa a 0.15.1: spazi di lavoro su branch propri e ripubblicare senza chiedere un'altra pull request.
-- de: gitd, der Git-Dienst jedes Servers, wechselt auf 0.15.1: Arbeitsbereiche auf eigenen Branches und erneutes Veröffentlichen ohne weiteren Pull Request.
 
 ### Changed
 - gitd 0.11.0 → 0.15.1 in `platform.toml`. The contract only grew (`PrepareRequest.new_branch`, `UpdateRequest.merge`, an empty `PublishRequest.branch`, `WorkspaceService.List`, `REASON_CONFLICT`); nothing changes on Linux for what the agent already asks, and `gitd serve` reads the same files.
 
 ## [1.134.0] — 2026-11-09
 
-### Novedades
-- es: Los agentes de IA conectados a Dooservice pueden consultar los datos de Odoo de un entorno; en producción solo leen.
-- en: AI agents connected to Dooservice can query an environment's Odoo data; in production they only read.
-- pt: Os agentes de IA conectados ao Dooservice podem consultar os dados do Odoo de um ambiente; em produção só leem.
-- fr: Les agents IA connectés à Dooservice peuvent consulter les données Odoo d'un environnement ; en production, ils ne font que lire.
-- it: Gli agenti IA collegati a Dooservice possono consultare i dati Odoo di un ambiente; in produzione leggono soltanto.
-- de: Mit Dooservice verbundene KI-Agenten können die Odoo-Daten einer Umgebung abfragen; in der Produktion lesen sie nur.
-
 ### Added
 - Core 3.47.0: `query.odoo`, one ORM operation in an environment's Odoo as its admin user, rolled back unless a call is committed and never committed on production. The agent announces `odoo/query`.
 
 ## [1.133.1] — 2026-11-01
-
-### Novedades
-- es: Actualizaciones de seguridad de librerías internas.
-- en: Security updates of internal libraries.
-- pt: Atualizações de segurança de bibliotecas internas.
-- fr: Mises à jour de sécurité de bibliothèques internes.
-- it: Aggiornamenti di sicurezza delle librerie interne.
-- de: Sicherheitsupdates interner Bibliotheken.
 
 ### Security
 - certifi 2026.10.23 and dnspython 2.9.1 in the binary, past their advisories; filelock, virtualenv and setuptools in the tooling.
 
 ## [1.133.0] — 2026-11-01
 
-### Novedades
-- es: Mejoras internas de comunicación con la plataforma; no cambia nada en tu servidor.
-- en: Internal improvements in how the server talks to the platform; nothing changes on your server.
-- pt: Melhorias internas na comunicação com a plataforma; nada muda no seu servidor.
-- fr: Améliorations internes de la communication avec la plateforme ; rien ne change sur votre serveur.
-- it: Miglioramenti interni nella comunicazione con la piattaforma; sul tuo server non cambia nulla.
-- de: Interne Verbesserungen in der Kommunikation mit der Plattform; auf deinem Server ändert sich nichts.
-
 ### Changed
 - Core 3.46.0: the replies to the orchestrator's queries are typed, with the shared vocabulary of states, and leave out what the orchestrator never read (passwords, container ids, configuration snapshots).
 
 ## [1.132.0] — 2026-11-01
-
-### Novedades
-- es: Cuando algo falla en tu servidor, el panel te dice qué pasó en tu idioma, con el detalle
-  técnico aparte.
-- en: When something fails on your server, the panel tells you what happened in your language,
-  with the technical detail kept apart.
-- pt: Quando algo falha no seu servidor, o painel diz o que aconteceu no seu idioma, com o
-  detalhe técnico à parte.
-- fr: Quand quelque chose échoue sur votre serveur, le panneau vous dit ce qui s'est passé dans
-  votre langue, avec le détail technique à part.
-- it: Quando qualcosa non va sul tuo server, il pannello ti dice cosa è successo nella tua
-  lingua, con il dettaglio tecnico a parte.
-- de: Wenn auf deinem Server etwas fehlschlägt, sagt dir das Panel in deiner Sprache, was
-  passiert ist, mit dem technischen Detail getrennt davon.
 
 ### Changed
 - **Needs core 3.45.0**. A failed job and a refused
@@ -307,20 +137,6 @@ All notable changes to `dooservice-agent` are documented here.
   orchestrator and the panel read the detail alone from older agents.
 
 ## [1.131.0] — 2026-10-31
-
-### Novedades
-- es: La conexión entre tu servidor y Dooservice va cifrada, y cada servidor guarda su propia
-  llave: ya no viaja ninguna por la red.
-- en: The connection between your server and Dooservice is encrypted, and each server keeps
-  its own key: none travels over the network any more.
-- pt: A conexão entre o seu servidor e o Dooservice é criptografada, e cada servidor guarda
-  sua própria chave: nenhuma trafega mais pela rede.
-- fr: La connexion entre votre serveur et Dooservice est chiffrée, et chaque serveur garde sa
-  propre clé : aucune ne circule plus sur le réseau.
-- it: La connessione tra il tuo server e Dooservice è cifrata, e ogni server conserva la
-  propria chiave: nessuna viaggia più in rete.
-- de: Die Verbindung zwischen deinem Server und Dooservice ist verschlüsselt, und jeder Server
-  behält seinen eigenen Schlüssel: Keiner wird mehr über das Netz übertragen.
 
 ### Security
 - **Core 3.44.0.** The agent makes and keeps its own NATS key: on first start it renews with
@@ -336,21 +152,6 @@ All notable changes to `dooservice-agent` are documented here.
 
 1.130.0 and 1.130.1 were tagged but never published: their release stopped at lint.
 
-### Novedades
-- es: Las pull requests publicadas desde la consola usan las traducciones comunes de la
-  plataforma, en español, inglés, portugués, francés, italiano o alemán.
-- en: Pull requests published from the console use the platform's shared translations, in
-  Spanish, English, Portuguese, French, Italian or German.
-- pt: As pull requests publicadas a partir do console usam as traduções comuns da
-  plataforma, em espanhol, inglês, português, francês, italiano ou alemão.
-- fr: Les pull requests publiées depuis la console utilisent les traductions communes de la
-  plateforme, en espagnol, anglais, portugais, français, italien ou allemand.
-- it: Le pull request pubblicate dalla console usano le traduzioni comuni della
-  piattaforma, in spagnolo, inglese, portoghese, francese, italiano o tedesco.
-- de: Aus der Konsole veröffentlichte Pull Requests nutzen die gemeinsamen Übersetzungen
-  der Plattform, auf Spanisch, Englisch, Portugiesisch, Französisch, Italienisch oder
-  Deutsch.
-
 ### Changed
 - **Core 3.43.1**: a pull request's words come from dooservice/locales, every language
   complete.
@@ -359,14 +160,6 @@ All notable changes to `dooservice-agent` are documented here.
 
 ## [1.129.0] — 2026-10-31
 
-### Novedades
-- es: La descripción de las pull requests que se publican desde la consola sale en tu
-  idioma (español, inglés, portugués, francés, italiano o alemán); el título y el código
-  siguen en inglés.
-- en: The description of pull requests published from the console is in your language
-  (Spanish, English, Portuguese, French, Italian or German); the title and the code stay
-  in English.
-
 ### Changed
 - **Core 3.42.0**: a pull request's description in the publisher's language, from one
   catalog file per language; the console gets `DOOSERVICE_PULL_TEMPLATE`.
@@ -374,896 +167,552 @@ All notable changes to `dooservice-agent` are documented here.
 
 ## [1.128.0] — 2026-10-31
 
-### Novedades
-- es: Publicar desde la consola abre ahora también las pull requests de los submódulos que
-  cambiaron, cada una hacia su rama, enlazadas y diciendo en qué orden fusionarlas. Publicar
-  otra vez en la misma sesión actualiza esas mismas pull requests en lugar de abrir otras, y
-  cada una dice quién pidió el cambio y qué pruebas se ejecutaron.
-- en: Publishing from the console now also opens the pull requests of the submodules that
-  changed, each into its own branch, linked and saying in which order to merge them.
-  Publishing again in the same session updates those same pull requests instead of opening
-  new ones, and each says who asked for the change and which tests were run.
-
 ### Changed
-- **Core 3.40.0**: gitd abre todas las pull requests de una publicación; una rama por sesión
-  de consola; título y descripción obligatorios; evento `published` para el panel.
-- **gitd 0.11.0**: pull requests de submódulos, publicar actualizando la rama y su pull request.
+### Changed
+- **Core 3.40.0**: gitd opens all the pull requests of a publication; one branch per console
+  session; title and description required; `published` event for the panel.
+- **gitd 0.11.0**: pull requests for submodules, publishing by updating the branch and its
+  pull request.
 
 ## [1.127.0] — 2026-10-28
 
-### Novedades
-- es: Cada Odoo tiene ahora su propia contraseña maestra, que nadie conoce, en lugar de la
-  que trae Odoo por defecto. Los entornos de desarrollo la toman al momento; los de
-  producción, en su siguiente despliegue.
-- en: Each Odoo now has its own master password, known to nobody, instead of Odoo's
-  default one. Development environments take it at once; production ones at their next
-  deploy.
-
 ### Security
-- **Core 3.39.0**: `admin_passwd` sellado en cada `odoo.conf` en lugar de dejar `admin`.
+- **Core 3.39.0**: `admin_passwd` sealed in every `odoo.conf` instead of leaving `admin`.
 
 ## [1.126.0] — 2026-10-27
 
-### Novedades
-- es: Borrar un proyecto ya no se queda a medias si la base de datos estaba detenida: se
-  arranca sola y cada parte se borra aunque otra falle. Además, una copia que todavía se
-  está haciendo ya no avisa como si hubiera fallado.
-- en: Deleting a project no longer stops halfway when the database was stopped: it starts
-  on its own and every part is removed even if another one fails. A backup still running
-  no longer warns as if it had failed.
-
 ### Changed
-- **Core 3.38.0**: borrado de proyectos y entornos por pasos, sin cortarse en un Postgres o pgdog parado.
-- El latido informa la última copia terminada.
+- **Core 3.38.0**: projects and environments are deleted step by step, without stopping at a
+  stopped Postgres or pgdog.
+- The heartbeat reports the last finished backup.
 
 ## [1.125.0] — 2026-10-18
 
-### Novedades
-- es: Los respaldos son mucho más rápidos y ocupan mucho menos: cada archivo adjunto se sube
-  una sola vez y cada noche solo viajan la base de datos y los archivos nuevos. Restaurar y
-  clonar ya no descomprimen todo, y «Descargar» prepara el zip en unos minutos.
-- en: Backups are much faster and take far less space: each attachment is uploaded once,
-  and each night only the database and the new files travel. Restoring and cloning no
-  longer unpack everything, and «Download» prepares the zip in a few minutes.
-
 ### Changed
 - **Core 3.37.0.**
-- Anuncia `backup/export` y lleva dentro los programas que el respaldo corre en el contenedor de Odoo.
-- La ronda horaria retira los respaldos de entornos eliminados hace más de un mes.
+- Announces `backup/export` and carries the programs the backup runs inside the Odoo
+  container.
+- The hourly round removes the backups of environments deleted more than a month ago.
 
 ## [1.124.1] — 2026-10-18
 
-### Novedades
-- es: Lo que publica la IA de la consola pasa antes por reglas: no puede tocar `.github`,
-  `.gitmodules` ni los repositorios de OCA u Odoo, no puede borrar migraciones ni tests, y
-  como mucho cambia 50 archivos. Si incumple una, no se sube nada y te dice cuál.
-- en: What the console's AI publishes passes rules first: it cannot touch `.github`,
-  `.gitmodules` or the OCA and Odoo repositories, cannot delete migrations or tests, and
-  changes at most 50 files. If it breaks one, nothing is pushed and it says which.
-
 ### Changed
 - **Core 3.36.1.**
-- **gitd 0.10.0** (antes 0.5.0). El contrato solo creció; trae las reglas de publicación que usa
-  la consola. Sin `gitd-mount`, los workspaces se siguen haciendo como hasta ahora.
+- **gitd 0.10.0** (was 0.5.0). The contract only grew; it brings the publishing rules the
+  console uses. Without `gitd-mount`, workspaces are still made as before.
 
 ## [1.124.0] — 2026-10-17
-
-### Novedades
-- es: Si tu Odoo de producción deja de responder (por ejemplo, no puede abrir su base de
-  datos), recibirás un correo a los tres minutos, y quien entre verá una página de
-  Dooservice que reintenta sola.
-- en: If your production Odoo stops responding (for example, it cannot open its database),
-  you get an email within three minutes, and visitors see a Dooservice page that keeps
-  retrying.
 
 ### Changed
 - **Core 3.36.0.**
 
 ## [1.123.0] — 2026-10-17
 
-### Novedades
-- es: Mantenimiento interno del servicio que guarda las copias de tus repositorios; en tu
-  servidor todo sigue funcionando igual.
-- en: Internal maintenance of the service that keeps the copies of your repositories;
-  everything on your server keeps working as before.
-
 ### Changed
-- **gitd 0.5.0.** gitd ya no trae nada de dooservice: su socket por defecto es
-  `/run/gitd/gitd.sock`, así que `agent install` escribe ahora `socket` en
-  `/etc/dooservice/gitd.toml`, tomado de `sdk.gitd_socket`. El actualizador lo reescribe
-  antes de instalar el gitd nuevo, así que ningún servidor lo busca en otro sitio. El
-  release descarga `gitd-linux-amd64` (antes `dooservice-gitd-linux-amd64`) y lo sigue
-  publicando como `dooservice-gitd`. gitd lee también de GitLab (con subgrupos),
-  Bitbucket, Gitea, Forgejo y servidores propios, también por SSH en otro puerto.
-- **docs/gitd.md.** Cómo usa el agente gitd: instalación, rutas, credenciales, consolas,
-  publicación y salud, que antes estaba en el diseño de gitd.
+- **gitd 0.5.0.** gitd no longer carries anything from dooservice: its default socket is
+  `/run/gitd/gitd.sock`, so `agent install` now writes `socket` in
+  `/etc/dooservice/gitd.toml`, taken from `sdk.gitd_socket`. The updater rewrites it before
+  installing the new gitd, so no server looks for it anywhere else. The release downloads
+  `gitd-linux-amd64` (previously `dooservice-gitd-linux-amd64`) and still publishes it as
+  `dooservice-gitd`. gitd also reads from GitLab (with subgroups), Bitbucket, Gitea, Forgejo
+  and self-hosted servers, also over SSH on another port.
+- **docs/gitd.md.** How the agent uses gitd: installation, paths, credentials, consoles,
+  publishing and health, which used to be in gitd's design document.
 
 ## [1.122.1] — 2026-10-17
-
-### Novedades
-- es: El recolector nocturno ya no borra las claves de despliegue ni las carpetas que guardas
-  junto al proyecto; solo quita entornos que ya no existen.
-- en: The nightly collector no longer removes deploy keys or folders kept next to a project;
-  it only takes out environments that no longer exist.
 
 ### Changed
 - **Core 3.35.1.**
 
 ## [1.122.0] — 2026-10-17
 
-### Novedades
-- es: La Capa de negocio se retira. Cuando cada entorno toma su próxima imagen de Odoo, se
-  desinstala el módulo «Dooservice» de su base y se borra lo que la capa había dejado en el
-  servidor.
-- en: The Business layer is retired. As each environment takes its next Odoo image, the
-  "Dooservice" module is uninstalled from its database and whatever the layer left on the
-  server is removed.
-
 ### Removed
-- **Core 3.35.0.** El agente deja de atender los trabajos `business.*`, de anunciar
-  `business/1` y de hacer la ronda nocturna de la capa. Se quita el comando `bridge` y lo
-  que el binario empaquetaba para el puente, y una importación oculta a un módulo que ya no
-  existía (`dooservice_sdk.proxy.traefik`).
+- **Core 3.35.0.** The agent stops handling `business.*` jobs, announcing `business/1` and
+  running the layer's nightly round. The `bridge` command is removed, along with what the
+  binary packaged for the bridge and a hidden import of a module that no longer existed
+  (`dooservice_sdk.proxy.traefik`).
 
 ## [1.121.2] — 2026-10-16
 
-### Novedades
-- es: «Proponer procesos» y las demás tareas con IA aceptan pequeñas variaciones de formato en
-  la respuesta del modelo, como un dato suelto donde se esperaba una lista.
-- en: "Propose processes" and the other AI tasks accept small format variations in the model's
-  answer, such as a single value where a list was expected.
-
 ### Changed
-- **Core 3.34.2.** Las respuestas del modelo se ajustan a la forma pedida antes de leerlas.
+- **Core 3.34.2.** The model's replies are fitted to the requested shape before being read.
 
 ## [1.121.1] — 2026-10-16
 
-### Novedades
-- es: «Proponer procesos» ya no falla cuando la IA rellena por su cuenta datos que pone la
-  plataforma, como la versión de la ficha.
-- en: "Propose processes" no longer fails when the AI fills in on its own what the platform
-  sets, such as the form's version.
-
 ### Changed
-- **Core 3.34.1.** Lo que decide la plataforma en una ficha se descarta de la respuesta del
-  modelo antes de leerla.
+- **Core 3.34.1.** What the platform decides in a record is discarded from the model's reply
+  before it is read.
 
 ## [1.121.0] — 2026-10-16
 
-### Novedades
-- es: Llega la Capa de negocio: tus consultas, incidencias y cambios se abren como tickets
-  desde el propio Odoo, cada proceso de tu empresa tiene su ficha con sus casos de prueba, y
-  todo cambio de configuración se ensaya primero en una copia y se aplica a producción solo
-  cuando lo apruebas.
-- en: The Business layer arrives: your questions, incidents and changes open as tickets from
-  Odoo itself, each process of your company has its form with its test cases, and every
-  configuration change is rehearsed on a copy first and applied to production only once you
-  approve it.
-
 ### Changed
-- **Core 3.34.0.** El agente atiende los trabajos `business.*` y anuncia `business/1`; la
-  ronda nocturna la hace `BusinessNightly` y reinicia los entornos con una configuración
-  escrita para la ventana. Dejan de anunciarse `brain/ask`, `assistant/config`,
-  `brain/build` y `brain/automate`.
+- **Core 3.34.0.** The agent handles `business.*` jobs and announces `business/1`; the
+  nightly round is run by `BusinessNightly` and restarts the environments with a
+  configuration written for the window. `brain/ask`, `assistant/config`, `brain/build` and
+  `brain/automate` are no longer announced.
 
 ## [1.120.1] — 2026-10-16
-
-### Novedades
-- es: La limpieza automática pasa una vez al día, en el horario de mantenimiento de tu
-  servidor. «Limpiar ahora» sigue disponible cuando quieras.
-- en: Automatic cleaning runs once a day, in your server's maintenance window. “Clean now”
-  is still there whenever you want it.
 
 ### Changed
 - **Core 3.33.1.**
 
 ## [1.120.0] — 2026-10-16
 
-### Novedades
-- es: Limpieza automática: cada servidor quita solo lo que dejaron los entornos y proyectos
-  borrados (contenedores, bases, carpetas, imágenes y certificados). En el panel, en
-  Almacenamiento, verás el historial y podrás limpiar al momento. Además, el módulo del
-  asistente de Odoo se actualiza solo cuando un entorno recibe una imagen nueva.
-- en: Automatic cleaning: each server removes only what deleted environments and projects
-  left behind (containers, databases, folders, images and certificates). In the panel,
-  under Storage, you see the history and can clean right away. The Odoo assistant's module
-  also updates itself when an environment takes a new image.
-
 ### Added
-- **Core 3.33.0.** Atiende `collector.run` y anuncia `collector/1`.
+- **Core 3.33.0.** Handles `collector.run` and announces `collector/1`.
 
 ## [1.119.1] — 2026-10-16
 
-### Novedades
-- es: Arreglado: en algunos servidores, al actualizar el proxy todas las direcciones
-  respondían «404 page not found» aunque Odoo funcionaba. Un servidor afectado se arregla
-  solo en su ventana de mantenimiento.
-- en: Fixed: on some servers, updating the proxy made every address answer “404 page not
-  found” while Odoo was working. An affected server fixes itself in its maintenance window.
-
 ### Fixed
-- **Core 3.32.1.** El proxy solo usa la página de estado cuando su fichero está escrito.
+- **Core 3.32.1.** The proxy uses the status page only when its file has been written.
 
 ## [1.119.0] — 2026-10-15
 
-### Novedades
-- es: El asistente de Odoo responde con botones: elige una opción, envía o corrige una
-  solicitud, mira un gráfico contado con tus permisos o el diagrama del proceso, y valora
-  la respuesta. Nada se crea ni se envía sin pulsar un botón que lo diga.
-- en: The Odoo assistant answers with buttons: pick an option, send or correct a request,
-  see a chart counted with your own access or the process diagram, and rate the answer.
-  Nothing is created or sent without pressing a button that says so.
-
 ### Added
-- **Core 3.32.0.** Las respuestas del asistente llevan sus piezas (`cards`) y las
-  valoraciones se guardan como memoria `feedback`.
+- **Core 3.32.0.** The assistant's replies carry their pieces (`cards`) and ratings are
+  stored as `feedback` memory.
 
 ## [1.118.1] — 2026-10-15
-
-### Novedades
-- es: «Hecho a mano en Odoo» muestra solo lo creado desde las pantallas de Odoo; ya no
-  aparecen las tareas programadas de Odoo ni las del asistente.
-- en: “Made by hand in Odoo” shows only what was made from Odoo's screens; Odoo's own
-  scheduled actions and the assistant's no longer show there.
 
 ### Fixed
 - **Core 3.31.1.**
 
 ## [1.118.0] — 2026-10-15
 
-### Novedades
-- es: «Aplicar mantenimiento ahora» en el panel: las piezas compartidas del servidor se
-  actualizan cuando quieras, sin esperar el horario. «Abrir instancia» funciona en un
-  entorno nuevo desde que se crea, y reinstalar un servidor ya no lo deja reiniciándose.
-- en: “Run maintenance now” in the panel: the server's shared pieces update when you want,
-  without waiting for the window. “Open instance” works on a new environment as soon as it
-  exists, and reinstalling a server no longer leaves it restarting.
-
 ### Added
-- **Core 3.31.0.** Atiende `platform.apply_shared` y anuncia `platform/apply-shared`; espera
-  a su cola de trabajos si una conexión anterior aún la tiene.
+- **Core 3.31.0.** Handles `platform.apply_shared` and announces `platform/apply-shared`; it
+  waits for its job queue if a previous connection still holds it.
 
 ## [1.117.0] — 2026-10-15
 
-### Novedades
-- es: Páginas de estado: mientras un Odoo se crea, se actualiza, se restaura, arranca, está
-  detenido o no existe, quien lo abre ve qué pasa (y cuánto falta) en lugar de un error, y
-  entra solo cuando Odoo vuelve a responder. Llegan al proxy de cada servidor en su ventana.
-- en: Status pages: while an Odoo is being created, updated, restored or started, is
-  stopped, or does not exist, whoever opens it sees what is happening (and how far along)
-  instead of an error, and is taken in as soon as Odoo answers. They reach each server's
-  proxy in its window.
-
 ### Added
-- **Core 3.30.0.** El agente arranca el contenedor `dooservice-status` y escribe la ficha
-  de cada dirección (`StatusPages`); anuncia `status_pages/1`.
+- **Core 3.30.0.** The agent starts the `dooservice-status` container and writes the record
+  for each address (`StatusPages`); it announces `status_pages/1`.
 
 ## [1.116.0] — 2026-10-15
 
-### Novedades
-- es: «Conectar» en el panel: entra en el Odoo de un entorno ya con tu usuario (el de tu
-  mismo correo), sin escribir la contraseña. A producción solo pueden los administradores.
-- en: “Connect” in the panel: sign in to an environment's Odoo as your own user (the one
-  with your email), without typing a password. Only admins connect to production.
-
 ### Added
-- **Core 3.29.0.** El agente pide la clave pública de Conectar al orquestador al arrancar y
-  cada hora (`ConnectKey`) y la escribe en todos los entornos; anuncia `connect/1`.
+- **Core 3.29.0.** The agent asks the orchestrator for the Connect public key at start and
+  every hour (`ConnectKey`) and writes it to every environment; it announces `connect/1`.
 
 ## [1.115.1] — 2026-10-15
 
-### Novedades
-- es: El panel muestra al momento la imagen de Odoo que usa cada entorno tras «Aplicar
-  ahora» o un despliegue, sin esperar a la siguiente revisión horaria.
-- en: The panel shows at once the Odoo image each environment runs after “Apply now” or a
-  deploy, without waiting for the next hourly check.
-
 ### Fixed
-- **Core 3.28.1.** El heartbeat vuelve a medir las imágenes de los entornos cada vez
-  (`PlatformWatcher.live_state`); si Docker no responde, envía las de la última ronda.
+- **Core 3.28.1.** The heartbeat measures the environments' images again every time
+  (`PlatformWatcher.live_state`); if Docker does not respond, it sends those from the last
+  round.
 
 ## [1.115.0] — 2026-10-15
 
-### Novedades
-- es: Cerebro del proyecto: los procesos describen cómo trabaja tu empresa en Odoo, con sus
-  cifras y su configuración (diarios, planes, niveles de seguimiento), y ya no incluyen
-  aplicaciones instaladas que no se usan. Pulsa «Redactar de nuevo» para rehacerlos.
-- en: Project brain: processes describe how your company works in Odoo, with its own
-  figures and setup (journals, plans, follow-up levels), and no longer include installed
-  apps nobody uses. Press “Draft again” to rewrite them.
-
 ### Changed
-- **Core 3.28.0.** Lectura de uso por conteos agrupados y redacción basada en evidencia.
+- **Core 3.28.0.** Usage reading by grouped counts and evidence-based writing.
 
 ## [1.114.0] — 2026-10-15
 
-### Novedades
-- es: Asistente Dooservice en Odoo: tus usuarios preguntan a Dooservice desde Conversaciones
-  cómo funciona la empresa, con respuestas basadas en los procesos que revisó tu consultora.
-  Se activa desde el panel, que deja la clave en el servidor sin pasar por la base de datos.
-- es: Solicitudes desde Odoo: una vista, un tablero o un informe que pide un usuario se
-  construye solo en el entorno de desarrollo, sobre una base sin datos reales, y queda
-  listo para que tu consultora lo revise.
-- en: Dooservice Assistant in Odoo: your users ask Dooservice in Discuss how the company
-  works, with answers based on the processes your consultant reviewed. It is turned on from
-  the panel, which leaves the key on the server without going through the database.
-- en: Requests from Odoo: a view, board or report a user asks for is built on its own in the
-  development environment, on a database without real data, and is ready for your
-  consultant to review.
-- es: Tu consultora puede activar también solicitudes de avisos, tareas programadas y campos
-  nuevos, y pasar a un módulo lo que se creó a mano en Odoo sin tocar tus datos. Siempre
-  revisa el código antes de aprobarlas.
-- es: El cerebro del proyecto propone mejoras a partir de lo que se preguntó, se pidió y se
-  cambió a mano.
-- en: Your consultant can also turn on requests for notices, scheduled tasks and new fields,
-  and take what was made by hand in Odoo into a module without touching your data. They
-  always review the code before approving them.
-- es: Al pasar a un módulo lo hecho a mano, el código y las condiciones que escribió alguien en
-  Odoo no se envían a la IA: se copian tal cual, y se marcan las líneas que podrían tener una
-  contraseña o una clave para que tu consultora las revise.
-- en: When what was made by hand goes into a module, the code and conditions somebody wrote
-  in Odoo are not sent to the AI: they are copied as they are, and lines that might hold a
-  password or a key are flagged for your consultant to review.
-- en: The project's brain proposes improvements from what was asked, requested and changed
-  by hand.
-
 ### Added
-- **Core 3.27.0**: trabajos `assistant.configure` y `brain.build`.
-- Anuncia `brain/ask` y `assistant/config` siempre, y `brain/build` y `brain/automate` con
-  las consolas, que es donde están las imágenes del operador. Core 3.27.0 trae además
-  `brain.propose` y `brain.proposal`.
+- **Core 3.27.0**: `assistant.configure` and `brain.build` jobs.
+- Always announces `brain/ask` and `assistant/config`, and `brain/build` and `brain/automate`
+  with the consoles, which is where the operator's images are. Core 3.27.0 also brings
+  `brain.propose` and `brain.proposal`.
 
 ## [1.113.1] — 2026-10-15
 
-### Novedades
-- es: Corrige la 1.113.0: el servidor vuelve a avisar de todo lo que sabe hacer, así que
-  siguen funcionando las actualizaciones por horario, «Actualizar ahora», las pruebas de
-  restauración y los clones desde una copia.
-- en: Fixes 1.113.0: the server again announces everything it can do, so scheduled
-  updates, “Update now”, restore tests and clones from a backup keep working.
-
 ### Fixed
-- `HeartbeatSender.capabilities` vuelve a anunciar `BACKUP_HISTORY`, `BACKUP_VERIFY`,
-  `BACKUP_ORIGIN`, `CLONE_FROM_BACKUP`, `RESULTS`, `PLATFORM`, `SCHEDULE` y `TAKE_NOW`;
-  el paso a `AgentCapability` de la 1.113.0 las había quitado. Prueba nueva en
+- `HeartbeatSender.capabilities` announces `BACKUP_HISTORY`, `BACKUP_VERIFY`,
+  `BACKUP_ORIGIN`, `CLONE_FROM_BACKUP`, `RESULTS`, `PLATFORM`, `SCHEDULE` and `TAKE_NOW`
+  again; the switch to `AgentCapability` in 1.113.0 had dropped them. New test in
   `tests/test_heartbeat_capabilities.py`.
 
 ## [1.113.0] — 2026-10-15
 
-### Novedades
-- es: Cerebro del proyecto: el servidor lee cada noche y después de cada despliegue cómo
-  está configurada la producción de cada proyecto, sin leer ningún registro, y lo guarda
-  en el propio servidor. Se ve en la pestaña Cerebro del proyecto.
-- en: Project brain: every night and after each deploy the server reads how each
-  project's production is set up, without reading any record, and keeps it on the server
-  itself. It shows in the project's Brain tab.
-
 ### Added
-- **Core 3.25.0.** Lectura nocturna de los cerebros en la ventana de mantenimiento
-  (`BrainNightly`), y los trabajos `brain.*`. El binario incluye `dooservice_sdk.brain`.
+- **Core 3.25.0.** Nightly reading of the brains in the maintenance window
+  (`BrainNightly`), and the `brain.*` jobs. The binary includes `dooservice_sdk.brain`.
 
 ### Changed
-- Un `constants.py` por paquete; las capacidades que anuncia son `AgentCapability`. Los
-  comandos usan `DEFAULT_CONFIG_PATH` y `TEMPLATES_DIR` del paquete en lugar de copias.
+- One `constants.py` per package; the capabilities it announces are `AgentCapability`. The
+  commands use the package's `DEFAULT_CONFIG_PATH` and `TEMPLATES_DIR` instead of copies.
 
 ## [1.112.0] — 2026-10-14
 
-### Novedades
-- es: Mantenimiento interno del agente; nada cambia en su uso ni en el panel.
-- en: Internal maintenance of the agent; nothing changes in how it is used or in the panel.
-
 ### Changed
-- Sin funciones sueltas: los comandos, el demonio, la red, la inscripción y la renovación
-  de credenciales viven en clases (`PgCommands`, `AgentDaemon`, `ServerAddress`…), y los
-  scripts de release también (`ReleaseSigning`, `RolloutAdvance`). El script de consola es
-  `dooservice_agent.cli:AgentCli.main`; los comandos no cambian.
+- No loose functions: the commands, the daemon, the network, enrollment and credential
+  renewal live in classes (`PgCommands`, `AgentDaemon`, `ServerAddress`…), and so do the
+  release scripts (`ReleaseSigning`, `RolloutAdvance`). The console script is
+  `dooservice_agent.cli:AgentCli.main`; the commands do not change.
 
 ## [1.111.1] — 2026-10-14
 
-### Novedades
-- es: La prueba semanal de restauración funciona también en servidores cuya contraseña de
-  base de datos no coincidía con su configuración. No hay que hacer nada en el servidor.
-- en: The weekly restore test also works on servers whose database password did not match
-  their configuration. Nothing needs doing on the server.
-
 ### Fixed
-- **Core 3.24.1.** Antes de entrar, la prueba de restauración fija la contraseña del
-  superusuario a la configurada, por el socket local del contenedor.
+- **Core 3.24.1.** Before connecting, the restore test sets the superuser password to the
+  configured one, through the container's local socket.
 
 ## [1.111.0] — 2026-10-14
 
-### Novedades
-- es: Al cerrar una consola, el servidor vuelve a conservar el modo de historial de su
-  copia de trabajo (completo o solo las puntas) en lugar de perderlo.
-- en: When a console closes, the server keeps its working copy's history mode (full or
-  tips only) again instead of losing it.
-
 ### Fixed
-- **Core 3.24.0.** `gitd.history` se descartaba siempre al devolver una consola su copia de
-  trabajo.
+- **Core 3.24.0.** `gitd.history` was always discarded when a console returned its working
+  copy.
 
 ### Changed
-- Core 3.24.0: sin funciones sueltas ni expresiones regulares; `Subjects`,
-  `CredentialsFile` y el resto de clases nuevas en lugar de funciones de módulo.
-- Acciones de GitHub al día: `checkout` v7, `setup-uv` v10.3.0, `action-gh-release` v3.
+- Core 3.24.0: no loose functions or regular expressions; `Subjects`, `CredentialsFile` and
+  the other new classes replace module functions.
+- GitHub Actions up to date: `checkout` v7, `setup-uv` v10.3.0, `action-gh-release` v3.
 
 ## [1.110.0] — 2026-10-14
 
-### Novedades
-- es: Cada servidor nuevo tiene su propia contraseña de base de datos, generada al
-  instalarlo; ya no existe una contraseña por defecto compartida.
-- en: Each new server gets its own database password, generated when it is installed;
-  there is no longer a shared default password.
-
 ### Security
-- **Core 3.23.0.** Sin contraseña de superusuario de PostgreSQL conocida: si la
-  configuración no trae una, el servidor genera una aleatoria y la guarda en
-  `{data_dir}/secrets/postgres-superuser` (0600). La plantilla `agent.toml` que el agente
-  copia cuando no hay configuración ya no trae `change_me`.
+- **Core 3.23.0.** No known PostgreSQL superuser password: if the configuration does not
+  have one, the server generates a random one and stores it in
+  `{data_dir}/secrets/postgres-superuser` (0600). The `agent.toml` template the agent copies
+  when there is no configuration no longer carries `change_me`.
 
 ### Changed
-- El latido mide el servidor con `ServerMetrics` (`daemon/metrics.py`) en vez de una tupla
-  de nueve valores; la ronda de copias recibe su mantenimiento por un protocolo.
-- **Cero avisos de lint, tipos y formato** en `src`, `tests` y `scripts`, sin silenciar
-  nada; tipos propios para `nkeys`. `make check` ejecuta lint, formato, tipos y tests, y
-  el CI de cada push y el del release ejecutan exactamente eso.
+- The heartbeat measures the server with `ServerMetrics` (`daemon/metrics.py`) instead of a
+  tuple of nine values; the backup round receives its maintenance through a protocol.
+- **Zero lint, type and format warnings** in `src`, `tests` and `scripts`, without silencing
+  anything; own types for `nkeys`. `make check` runs lint, format, types and tests, and the
+  CI of every push and of the release run exactly that.
 
 ## [1.109.0] — 2026-10-13
 
-### Novedades
-- es: La prueba semanal de restauración de copias ya no marca como fallidas copias que se
-  restauran bien. Si una falla de verdad, la alerta dice qué error tuvo.
-- en: The weekly backup restore test no longer marks as failed backups that restore
-  fine. When one really fails, the alert says which error it had.
-
 ### Fixed
-- Core 3.22.2: la prueba de restauración no cuenta el `SET transaction_timeout` que escribe
-  el `pg_dump` 18 de las imágenes de Odoo y que PostgreSQL 16 no conoce.
+- Core 3.22.2: the restore test does not count the `SET transaction_timeout` that `pg_dump`
+  18 from the Odoo images writes and that PostgreSQL 16 does not know.
 
 ## [1.108.0] — 2026-10-13
 
-### Novedades
-- es: Actualizar los submódulos de un proyecto ya no falla la primera vez con «could not
-  read … with the key at …». Antes había que pulsar de nuevo para que funcionara.
-- en: Updating a project's submodules no longer fails the first time with «could not read
-  … with the key at …». Before, it took a second click to go through.
-
 ### Fixed
-- **gitd 0.4.1.** Al actualizar un entorno, el `git fetch` desde el pool del repositorio
-  intentaba traer también los submódulos cuyo commit fijado cambiaba (`on-demand`, lo que
-  git hace por defecto), y sus pools aún no tenían ese commit: gitd los trae justo después.
-  El fetch fallaba con «Errors during submodule fetch» y el segundo intento pasaba porque
-  las ramas ya se habían movido. Ahora no entra en los submódulos.
-- **Core 3.22.1.** Un fallo que no es de acceso dice el repositorio y lo que git dijo, en
-  lugar de culpar a la clave del proyecto.
+- **gitd 0.4.1.** When updating an environment, the `git fetch` from the repository's pool
+  also tried to fetch the submodules whose pinned commit changed (`on-demand`, which is what
+  git does by default), and their pools did not have that commit yet: gitd fetches them right
+  afterwards. The fetch failed with "Errors during submodule fetch" and the second attempt
+  passed because the branches had already moved. It no longer enters the submodules.
+- **Core 3.22.1.** A failure that is not an access failure names the repository and what git
+  said, instead of blaming the project's key.
 
 ### Changed
-- Core 3.22.0. Al firmar una plataforma, `scripts/release_rings.py` ya no escribe
-  `internal_servers` en el manifiesto, y el anillo `internal` ya no existe: el primero es
-  `canary`.
+- Core 3.22.0. When signing a platform, `scripts/release_rings.py` no longer writes
+  `internal_servers` in the manifest, and the `internal` ring no longer exists: the first one
+  is `canary`.
 
 ## [1.107.0] — 2026-10-13
 
-### Novedades
-- es: Las versiones de Odoo que ofrece el panel salen de la plataforma publicada: una
-  versión nueva aparece en cuanto la plataforma trae su imagen, sin actualizar el panel.
-  Un proyecto ya no se crea con una versión supuesta si no se indica ninguna.
-- en: The Odoo versions the panel offers come from the published platform: a new version
-  shows up as soon as the platform carries its image, with no panel update. A project is
-  no longer created on an assumed version when none is given.
-
 ### Changed
 - Core 3.21.0.
-- `platform.toml` tiene `[preview] odoo`, las versiones que Odoo aún no lanzó; firmar la
-  plataforma se niega si una no tiene imagen.
+- `platform.toml` has `[preview] odoo`, the versions Odoo has not released yet; signing the
+  platform refuses if one has no image.
 
 ## [1.106.0] — 2026-10-13
 
-### Novedades
-- es: Un servidor recién instalado queda al día desde el primer momento: toma la
-  plataforma publicada en cuanto arranca, sin esperar su turno ni la ventana de
-  mantenimiento, porque todavía no tiene entornos que cortar.
-- en: A server just installed is up to date from the start: it takes the published
-  platform as soon as it starts, without waiting for its turn or the maintenance window,
-  since it has no environments yet to cut off.
-- es: La región de un servidor ya no se rellena con «etc-utc» cuando su zona horaria es
-  UTC: queda vacía y el panel dice «sin región».
-- en: A server's region is no longer filled in as “etc-utc” when its time zone is UTC: it
-  stays empty and the panel says “no region”.
-
 ### Changed
-- `PlatformWatcher.first_platform`: sin plataforma y sin entornos, la ronda se da por
-  alcanzada y dentro de la ventana.
-- `install.sh`: `detect_region` deja vacías `UTC` y las zonas `Etc/*`.
+- `PlatformWatcher.first_platform`: with no platform and no environments, the round counts as
+  reached and inside the window.
+- `install.sh`: `detect_region` leaves `UTC` and the `Etc/*` zones empty.
 
 ## [1.105.0] — 2026-10-12
 
-### Novedades
-- es: Consola en producción, si un dueño la activa en los ajustes de la organización:
-  abrirla pide un código que aprueba un administrador del proyecto, y abre en solo
-  lectura, con un usuario de base de datos propio de cada sesión. Para cambiar datos se
-  pulsa «Permitir cambios», que pide otro código, hace antes una copia de la base y avisa
-  a los dueños; todo lo que se ejecuta queda registrado. Nunca se instalan módulos ni se
-  publica código desde ahí.
-- en: Console on production, when an owner turns it on in the organization settings:
-  opening it takes a code an admin of the project approves, and it opens read only, with
-  a database user of each session's own. Changing data takes “Allow changes”, which asks
-  for another code, backs up the database first and tells the owners; everything run
-  there is recorded. Modules are never installed and code is never published from there.
-
 ### Added
-- Core 3.20.0. Anuncia `console/production/1`.
+- Core 3.20.0. Announces `console/production/1`.
 
 ## [1.104.0] — 2026-10-11
 
-### Novedades
-- es: Clonación de un entorno a partir de una de sus copias de seguridad completas, además de
-  su estado actual.
-- en: An environment can be cloned from one of its full backups, as well as from its
-  current state.
-
 ### Added
-- Core 3.18.0. Anuncia `clone/from-backup`.
+- Core 3.18.0. Announces `clone/from-backup`.
 
 ### Removed
-- El aviso por `[updates]` en `agent.toml`: los horarios se ponen desde el panel desde 1.97.0.
+- The warning for `[updates]` in `agent.toml`: schedules have been set from the panel since
+  1.97.0.
 
 ## [1.103.1] — 2026-10-11
 
-### Novedades
-- es: La prueba de restauración semanal ya funciona; antes fallaba en todos los
-  servidores sin llegar a restaurar la copia.
-- en: The weekly restore test now works; it used to fail on every server before the
-  backup was restored.
-
 ### Fixed
-- Core 3.16.1: la prueba entra como el superusuario de la plataforma.
+- Core 3.16.1: the test connects as the platform's superuser.
 
 ## [1.103.0] — 2026-10-10
 
-### Novedades
-- es: La lista de copias de seguridad indica dónde está cada copia y por qué se
-  conserva, y una restauración puede tomar la copia del servidor, de la ubicación
-  principal o de la inmutable.
-- en: The backup list shows where each copy is and why it is kept, and a restore can
-  take the copy from the server, the primary location or the immutable one.
-
 ### Added
-- Core 3.16.0. Anuncia `backup/origin`.
+- Core 3.16.0. Announces `backup/origin`.
 
 ## [1.102.1] — 2026-10-10
 
-### Novedades
-- es: Corrige la actualización a 1.102.0, que se deshacía en los servidores con
-  respaldos guardados. Trae todo lo de 1.102.0.
-- en: Fixes the update to 1.102.0, which was rolled back on servers that had backups
-  stored. Brings everything in 1.102.0.
-
 ### Fixed
-- Core 3.15.1: la migración de la huella de los backups arranca sobre una base con
-  backups.
+- Core 3.15.1: the backup fingerprint migration starts on a database that has backups.
 
 ## [1.102.0] — 2026-10-10
 
-### Novedades
-- es: Los respaldos se cuidan solos cada hora: las copias que no subieron se reintentan,
-  los predeploy caducan a las 24 horas (6 en desarrollo) y una copia sospechosamente
-  pequeña ya no desplaza a las buenas.
-- en: Backups now look after themselves every hour: uploads that failed are retried,
-  pre-deploy backups expire after 24 hours (6 in development) and a suspiciously small
-  backup no longer pushes out the good ones.
-
 ### Added
-- **Ronda de respaldos cada hora** (`daemon/backup_round.py`) para todos los entornos
-  activos, de producción y de desarrollo: reintenta las subidas del último día, aplica la
-  retención y libera disco si hace falta. Un paso que falla no detiene los demás.
-- Anuncia `backup/verify`: el orquestador puede pedirle una restauración de prueba.
+- **Hourly backup round** (`daemon/backup_round.py`) for all active environments, production
+  and development: it retries the uploads of the last day, applies retention and frees disk
+  space if needed. A step that fails does not stop the others.
+- Announces `backup/verify`: the orchestrator can ask it for a test restore.
 - Core 3.15.0.
 
 ## [1.101.1] — 2026-10-10
 
-### Novedades
-- es: Los pull requests que publica la consola siguen una estructura fija en tu idioma
-  (título y secciones) y se firman como Dooservice; los commits de la IA llevan a
-  Dooservice como coautor.
-- en: Pull requests published from the console follow a fixed structure in your language
-  (title and sections) and are signed by Dooservice; commits made by the AI are
-  co-authored by Dooservice.
-
 ### Changed
-- **`dooservice publish` comprueba el pull request antes de empujar** (core 3.14.2): título
-  `[TAG] modulo: resumen` y las secciones `Resumen`, `Motivo`, `Cambios`, `Cómo probar`,
-  `Despliegue`, `Riesgos` y `Referencias` en el idioma de quien publica; si no se
-  cumplen, no publica y dice qué falta. Cada pull request termina con «🤖 Generado con
-  Dooservice». El coautor lo pone la imagen de la consola del 10 oct 2026.
+- **`dooservice publish` checks the pull request before pushing** (core 3.14.2): title
+  `[TAG] module: summary` and the `Summary`, `Reason`, `Changes`, `How to test`,
+  `Deployment`, `Risks` and `References` sections in the publisher's language; if they are not
+  met, it does not publish and says what is missing. Every pull request ends with
+  "🤖 Generated with Dooservice". The co-author is added by the console image from 10 Oct
+  2026.
 - Core 3.14.2.
 
 ## [1.101.0] — 2026-10-10
 
-### Novedades
-- es: Se corrige la actualización de PostgreSQL dentro de su misma versión, que no se
-  completaba con las imágenes publicadas a partir del 9 de octubre.
-- en: Fixed PostgreSQL updates within the same version, which did not complete with the
-  images published from October 9.
-
 ### Fixed
-- **PostgreSQL se actualiza dentro de su mayor** (core 3.14.1). Con las etiquetas fechadas
-  (`16-20261009-3`), el agente creía que la imagen nueva era de otra mayor y se negaba a
-  cambiarla: «that needs a guided migration», sin tocar el contenedor. Como el paso quedaba
-  fallido para esa plataforma, tampoco migraba los entornos. Esta versión firma una
-  plataforma nueva, que vuelve a intentarlo.
+- **PostgreSQL updates within its major version** (core 3.14.1). With dated tags
+  (`16-20261009-3`), the agent believed the new image was of another major version and
+  refused to change it: "that needs a guided migration", without touching the container. As
+  the step stayed failed for that platform, it did not migrate the environments either. This
+  version signs a new platform, which tries again.
 - Core 3.14.1.
 
 ## [1.100.0] — 2026-10-10
 
-### Novedades
-- es: Las operaciones de mantenimiento comienzan al abrirse la ventana configurada, en lugar
-  de hacerlo dentro de la hora siguiente.
-- en: Maintenance operations now start when the configured window opens, instead of within
-  the following hour.
-
 ### Changed
-- **La ronda de plataforma corre también al abrirse la ventana de mantenimiento.** Antes
-  corría cada hora desde que arrancó el agente, y una ventana que abría entre dos rondas
-  esperaba hasta una hora: el panel decía 19:01 y el cambio llegaba a las 19:4x. Ahora espera
-  lo que llegue antes, la hora o la apertura de la ventana más 30 s, leída en la zona del
-  servidor (`daemon/next_round.py`).
+- **The platform round also runs when the maintenance window opens.** It used to run every
+  hour from when the agent started, and a window that opened between two rounds waited up to
+  an hour: the panel said 19:01 and the change arrived at 19:4x. Now it waits for whichever
+  comes first, the hour or the window's opening plus 30 s, read in the server's time zone
+  (`daemon/next_round.py`).
 
 ## [1.99.0] — 2026-10-09
 
-### Novedades
-- es: «Actualizar ahora» instala el agente y la plataforma publicada sin esperar a la etapa
-  del servidor. Las operaciones que interrumpen el servicio se realizan en la ventana de
-  mantenimiento.
-- en: “Update now” installs the agent and the published platform without waiting for the
-  server's stage. Operations that interrupt service run in the maintenance window.
-
 ### Changed
-- **«Actualizar ahora» trae también la plataforma.** El agente apunta la plataforma publicada
-  en `update/requested-platform` (core 3.13.0) y su ronda la toma al momento, aunque su anillo
-  no haya llegado: descarga y adopta las imágenes enseguida. PostgreSQL, PgDog y Traefik
-  esperan a la ventana de mantenimiento, que para esa plataforma rige aunque las
-  actualizaciones automáticas estén apagadas; los entornos, a su próximo despliegue. Solo esa
-  plataforma: la siguiente vuelve a ir por anillos. Capacidad `platform-now/1`.
-- El estado de la plataforma del latido se arma en `daemon/heartbeat_platform.py`.
+- **"Update now" also brings the platform.** The agent records the published platform in
+  `update/requested-platform` (core 3.13.0) and its round takes it immediately, even if its
+  ring has not been reached: it downloads and adopts the images right away. PostgreSQL, PgDog
+  and Traefik wait for the maintenance window, which for that platform applies even if
+  automatic updates are off; environments wait for their next deployment. Only that
+  platform: the next one goes back to going through rings. Capability `platform-now/1`.
+- The heartbeat's platform state is built in `daemon/heartbeat_platform.py`.
 - Core 3.13.0.
 
 ## [1.98.0] — 2026-10-09
 
-### Novedades
-- es: Mayor estabilidad de los entornos de desarrollo: se elimina un bloqueo que podía
-  dejarlos sin respuesta ante muchas solicitudes simultáneas.
-- en: Improved stability of development environments: a bottleneck that could leave them
-  unresponsive under many simultaneous requests has been removed.
-
 ### Fixed
-- **Al arrancar, el agente reescribe el `odoo.conf` de cada entorno que haya cambiado** (core
-  3.12.0, sin `dbfilter`) y reinicia en el momento los de desarrollo. Con el filtro, Odoo
-  listaba las bases en cada petición sin sesión, agotaba las tres conexiones a `postgres`
-  que da PgDog y un entorno sin workers se congelaba 15 s cada vez. Los de producción toman
-  el fichero nuevo en su próximo despliegue o renovación de imagen.
+- **At start, the agent rewrites the `odoo.conf` of every environment that has changed**
+  (core 3.12.0, without `dbfilter`) and immediately restarts the development ones. With the
+  filter, Odoo listed the databases on every request without a session, exhausted the three
+  connections to `postgres` that PgDog gives, and an environment without workers froze for
+  15 s each time. Production ones pick up the new file on their next deployment or image
+  renewal.
 - Core 3.12.0.
 
 ## [1.97.0] — 2026-10-09
 
-### Novedades
-- es: Configuración de los horarios de actualización de cada servidor desde el panel, en su
-  propia zona horaria, con una ventana de mantenimiento y una ventana opcional para el
-  agente.
-- en: Each server's update schedule can be configured from the panel, in its own time zone,
-  with a maintenance window and an optional window for the agent.
-- es: Las actualizaciones del agente se aplican en cuanto no hay tareas en curso, sin
-  interrupción del servicio.
-- en: Agent updates are applied as soon as no tasks are running, with no service
-  interruption.
-
 ### Changed
-- **Los horarios de actualización se ponen desde el panel, no en `agent.toml`.** El agente
-  guarda los que le manda el orquestador en `update/schedule.json` y los usan él y el
-  actualizador: zona horaria, actualizaciones automáticas, ventana de mantenimiento y ventana
-  del agente. Hasta recibirlos usa los valores por defecto: zona del sistema, automáticas,
-  mantenimiento de 02:00 a 05:00 y sin ventana de agente. `[updates]` de `agent.toml` ya no
-  se lee y, si sigue ahí, se avisa en el log; la plantilla ya no lo trae.
-- **El agente se actualiza a cualquier hora en que no tenga trabajos**, salvo que tenga una
-  ventana propia: reiniciarlo no corta ningún contenedor. Lo que sí corta servicio
-  (PostgreSQL, PgDog, Traefik y recrear entornos) sigue esperando a la ventana de
-  mantenimiento, ahora en la zona horaria del servidor y con su horario de verano.
-- El latido lleva el horario aplicado y la zona del sistema, y anuncia la capacidad
-  `schedule/1`.
-- **Novedades para el cliente, firmadas en el manifiesto.** Cada versión de este CHANGELOG
-  lleva una sección `### Novedades` con líneas `- es:` y `- en:`, y cada build de las
-  imágenes la suya en `docker-images/CHANGELOG.md`. `make bump` no etiqueta una versión sin
-  ellas y el workflow `platform` no firma un build sin ellas (`scripts/release_notes.py`). El
-  manifiesto conserva las anteriores; el panel muestra a cada servidor las que le llegan.
-- Las horas mínimas de cada anillo vienen del core (`Ring.minimum_hours`), el mismo dato con
-  el que el orquestador estima cuándo llega cada etapa.
+- **Update schedules are set from the panel, not in `agent.toml`.** The agent stores the ones
+  the orchestrator sends it in `update/schedule.json`, and both it and the updater use them:
+  time zone, automatic updates, maintenance window and agent window. Until it receives them it
+  uses the defaults: system zone, automatic, maintenance from 02:00 to 05:00 and no agent
+  window. `[updates]` in `agent.toml` is no longer read and, if it is still there, a warning
+  is logged; the template no longer carries it.
+- **The agent updates itself at any time it has no jobs**, unless it has a window of its own:
+  restarting it does not cut any container. What does cut service (PostgreSQL, PgDog, Traefik
+  and recreating environments) still waits for the maintenance window, now in the server's
+  time zone and with its daylight saving time.
+- The heartbeat carries the applied schedule and the system zone, and announces the
+  `schedule/1` capability.
+- **Release notes for the customer, signed in the manifest.** Each version of this CHANGELOG
+  carries a `### Novedades` section with `- es:` and `- en:` lines (they live in
+  RELEASE_NOTES.md now), and each build of the
+  images has its own in `docker-images/CHANGELOG.md`. `make bump` does not tag a version
+  without them and the `platform` workflow does not sign a build without them
+  (`scripts/release_notes.py`). The manifest keeps the previous ones; the panel shows each
+  server the ones that reach it.
+- The minimum hours of each ring come from the core (`Ring.minimum_hours`), the same data the
+  orchestrator uses to estimate when each stage arrives.
 - Core 3.11.0.
 
 ## [1.96.0] — 2026-10-09
 
 ### Changed
-- **El actualizador no reinicia el agente en mitad de un trabajo.** El agente escribe en
-  `update/busy.json` lo que está haciendo (trabajos, copias programadas, una ronda de la
-  plataforma) cada vez que cambia y con cada latido. El actualizador, con todo ya
-  descargado, espera hasta 20 minutos a que esté libre. Si no lo está, aplaza: la
-  actualización pedida desde el panel se vuelve a intentar en cuanto acaba esa ejecución y la
-  de la ventana, en la siguiente vuelta del temporizador. Un informe con más de 3 minutos se
-  da por un agente parado. `TimeoutStartSec` del servicio del actualizador pasa a 2400 s.
-  Rige desde la actualización siguiente a esta: la que instala 1.96.0 la hace todavía el
-  actualizador anterior.
-- **Al arrancar, el agente resuelve los trabajos que un reinicio dejó cortados** (core
-  3.10.0): deshace lo que creaba una clonación o un aprovisionamiento y los informa como
-  fallidos, en lugar de que sigan «en curso».
-- El latido lleva los ids de los trabajos en marcha (`running_jobs`), con los que el
-  orquestador cierra los que un agente antiguo dejó sin informar.
-- Un aprovisionamiento o una clonación que fallan se deshacen enteros: también el volumen,
-  la carpeta y la copia temporal.
+- **The updater does not restart the agent in the middle of a job.** The agent writes what it
+  is doing (jobs, scheduled backups, a platform round) to `update/busy.json` every time it
+  changes and with every heartbeat. The updater, with everything already downloaded, waits up
+  to 20 minutes for it to be free. If it is not, it defers: the update requested from the
+  panel is retried as soon as that run ends, and the window's one on the timer's next turn. A
+  report older than 3 minutes is taken as a stopped agent. The updater service's
+  `TimeoutStartSec` goes to 2400 s. It applies from the update after this one: the one that
+  installs 1.96.0 is still done by the previous updater.
+- **At start, the agent resolves the jobs a restart left cut off** (core 3.10.0): it undoes
+  what a clone or a provisioning was creating and reports them as failed, instead of leaving
+  them "in progress".
+- The heartbeat carries the ids of the running jobs (`running_jobs`), which the orchestrator
+  uses to close those an old agent left unreported.
+- A provisioning or a clone that fails is undone entirely: the volume, the folder and the
+  temporary copy too.
 - Core 3.10.0.
 
 ## [1.95.0] — 2026-10-09
 
-Necesita core 3.9.0.
+Requires core 3.9.0.
 
 ### Added
-- **La consola abre la IA en modo código o funcional**, según lo que se eligió en el panel.
-  En modo funcional el repositorio se monta en solo lectura y la IA solo configura.
+- **The console opens the AI in code or functional mode**, according to what was chosen in
+  the panel. In functional mode the repository is mounted read-only and the AI only
+  configures.
 
 ## [1.94.1] — 2026-10-10
 
 ### Fixed
-- **El latido no llevaba la plataforma adoptada ni las revisiones.** Al añadirle el agente y
-  gitd, el estado de la vuelta se copiaba campo por campo y los nuevos se quedaban fuera, así
-  que el panel no podía mostrar `Odoo 18.0 · rev. …` en cada entorno. Ahora se parte del estado
-  completo y solo se cambia lo que el agente añade.
+- **The heartbeat did not carry the adopted platform or the revisions.** When the agent and
+  gitd were added to it, the round's state was copied field by field and the new ones were
+  left out, so the panel could not show `Odoo 18.0 · rev. …` on each environment. Now it
+  starts from the complete state and changes only what the agent adds.
 
 ## [1.94.0] — 2026-10-10
 
-Necesita core 3.8.0.
+Requires core 3.8.0.
 
 ### Added
-- **`dooservice-agent images`** lista las imágenes de la plataforma en el servidor y su estado
-  —fijada, anterior, en uso o sobrante— e **`images clean`** borra lo sobrante sin tocar lo
-  demás. En lugar de `docker prune`, que borra lo que el agente acaba de descargar.
-- **`make rollback PLATFORM=…`** vuelve a las imágenes de una plataforma anterior, en el anillo
-  al que había llegado la actual. Cada plataforma publicada se guarda firmada en
-  `agent/platforms/<plataforma>.json` para eso. El agente no vuelve atrás: se arregla hacia
-  delante.
-- El resumen de cada ejecución que firma una plataforma dice qué trae, imagen por imagen.
-- `docs/imagenes.md`: las revisiones, construir, fijar, el ciclo de vida en el servidor, volver
-  atrás y lo que no hay que hacer.
+- **`dooservice-agent images`** lists the platform's images on the server and their state
+  (pinned, previous, in use or surplus) and **`images clean`** deletes the surplus without
+  touching the rest. Use it instead of `docker prune`, which deletes what the agent has just
+  downloaded.
+- **`make rollback PLATFORM=…`** goes back to the images of a previous platform, in the ring
+  the current one had reached. Every published platform is stored signed in
+  `agent/platforms/<platform>.json` for this. The agent does not go back: fixes go forward.
+- The summary of each run that signs a platform says what it brings, image by image.
+- `docs/imagenes.md`: revisions, building, pinning, the lifecycle on the server, going back
+  and what not to do.
 
 ### Changed
-- **Una release del agente ya no cambia imágenes**: lleva las de la plataforma publicada. Solo
-  `make platform` fija imágenes nuevas, así que un arreglo del agente nunca trae un Odoo nuevo.
-- La firma entiende las revisiones por fecha de `docker-images` (`18.0-20261010`,
-  `18.0-20261010-2`) además de las de fecha y hora.
+- **An agent release no longer changes images**: it carries those of the published platform.
+  Only `make platform` pins new images, so an agent fix never brings a new Odoo.
+- Signing understands `docker-images` date revisions (`18.0-20261010`, `18.0-20261010-2`) in
+  addition to date-and-time ones.
 
 ## [1.93.0] — 2026-10-09
 
-Necesita core 3.7.0 y trae gitd 0.4.0.
+Requires core 3.7.0 and brings gitd 0.4.0.
 
 ### Changed
-- `repo.branches` devuelve el commit de cada rama, para declarar como submódulo un
-  repositorio que GitHub no enseña a la app (fork de Odoo Enterprise).
+- `repo.branches` returns the commit of each branch, so a repository GitHub does not show to
+  the app (an Odoo Enterprise fork) can be declared as a submodule.
 
 ## [1.92.0] — 2026-10-09
 
-Necesita core 3.6.0.
+Requires core 3.6.0.
 
 ### Added
-- `repo.branches`: lista las ramas de un repositorio desde el servidor con la deploy key que
-  usaría un checkout, para los que GitHub no enseña a la app (fork de Odoo Enterprise).
+- `repo.branches`: lists a repository's branches from the server with the deploy key a
+  checkout would use, for repositories GitHub does not show to the app (an Odoo Enterprise
+  fork).
 
 ## [1.91.0] — 2026-10-09
 
-Necesita core 3.5.0 y trae gitd 0.3.0.
+Requires core 3.5.0 and brings gitd 0.3.0.
 
 ### Added
-- Liberar espacio desde el panel: quita las copias de repositorios que ningún entorno del
-  servidor usa y que llevan sin usarse 15 o 30 días. Las que un entorno usa no se tocan.
+- Free up space from the panel: removes the repository copies that no environment on the
+  server uses and that have gone unused for 15 or 30 days. Those an environment uses are not
+  touched.
 
 ## [1.90.0] — 2026-10-09
 
-Necesita core 3.4.0.
+Requires core 3.4.0.
 
 ### Fixed
-- Las imágenes de la plataforma se bajan por su nombre con fecha y se comprueba su digest,
-  así que en el servidor salen una sola vez y no también como `repositorio@sha256:…`. Las que
-  una versión anterior ya bajó por digest siguen saliendo duplicadas hasta que se borran.
+- The platform's images are pulled by their dated name and their digest is checked, so on the
+  server they appear only once and not also as `repository@sha256:…`. Those an earlier version
+  already pulled by digest still appear duplicated until they are deleted.
 
 ### Removed
-- `extra-addons`: los entornos ya no lo crean ni lo montan, y Odoo solo carga el
-  repositorio del proyecto con sus submódulos. Lo que hubiera en ese directorio se queda en
-  disco y deja de cargarse cuando se reescribe el `odoo.conf` del entorno.
+- `extra-addons`: environments no longer create or mount it, and Odoo loads only the
+  project's repository with its submodules. Whatever was in that directory stays on disk and
+  stops being loaded when the environment's `odoo.conf` is rewritten.
 
 ## [1.89.1] — 2026-10-09
 
-Necesita core 3.3.1.
+Requires core 3.3.1.
 
 ### Changed
-- Al firmar una plataforma, cada imagen nuestra lleva el nombre con el que la verán los
-  servidores: la etiqueta fechada de su build con el mismo digest (`18.0-20261015-1210`), o
-  su versión y la fecha de la plataforma si no la tiene. Una imagen que no cambia conserva su
-  nombre en las plataformas siguientes.
-- `docs/actualizaciones.md` explica cómo se llaman y se limpian las imágenes en un servidor.
+- When signing a platform, each of our images carries the name servers will see it under: the
+  dated tag of its build with the same digest (`18.0-20261015-1210`), or its version and the
+  platform's date if it has none. An image that does not change keeps its name in later
+  platforms.
+- `docs/actualizaciones.md` explains how images are named and cleaned on a server.
 
 ## [1.89.0] — 2026-10-09
 
-Cada repositorio se lee con la credencial que decide la plataforma, y todo el git del
-servidor pasa por gitd. Necesita core 3.3.0 y trae gitd 0.2.0.
+Each repository is read with the credential the platform decides, and all the server's git
+goes through gitd. Requires core 3.3.0 and brings gitd 0.2.0.
 
 ### Changed
-- gitd 0.2.0: lee cada repositorio con la credencial que se le manda, sin probar otras.
-- El token de la cuenta conectada solo se usa para los repositorios privados donde se
-  colabora; los públicos y los propios se leen con su clave.
-- `dooservice-agent git check` pregunta a gitd con las claves del proyecto.
+- gitd 0.2.0: reads each repository with the credential it is sent, without trying others.
+- The connected account's token is used only for private repositories where collaboration
+  happens; public and own ones are read with their key.
+- `dooservice-agent git check` asks gitd with the project's keys.
 
 ### Removed
-- El git local sin gitd y los repositorios añadidos junto al código.
+- Local git without gitd and repositories added alongside the code.
 
 ## [1.88.0] — 2026-10-09
 
-El servidor entero se actualiza con versión, por anillos y con vuelta atrás por pieza.
-Necesita core 3.2.0.
+The whole server updates with a version, by rings and with rollback per component. Requires
+core 3.2.0.
 
 ### Added
-- **Actualizador por pasos**: comprueba que hay espacio, descarga el agente y gitd antes de
-  tocar nada, instala el agente, espera a que reporte sano, instala gitd y comprueba que
-  responde en su socket; si no, vuelve al gitd anterior. Deja su estado en
-  `/var/lib/dooservice-updater/state.json`.
-- **Plataforma**: cada hora el agente lee el manifiesto firmado y lleva las imágenes y los
-  contenedores compartidos a lo que fija, sin cortar nada fuera de la ventana salvo que la
-  plataforma sea urgente. El latido dice dónde está.
-- **Anillos**: `internal` y `canary` por nombre (`AGENT_INTERNAL`, `AGENT_CANARY`), `early`
-  para los servidores cuyo dueño lo pidió, `all` para el resto. `make platform` firma una
-  plataforma nueva con las imágenes de `platform.toml`; `make promote RING=…` y `make halt`
-  la mueven o la paran; el workflow horario `rollout` la lleva al siguiente anillo cuando ha
-  pasado su tiempo y el orquestador dice que los servidores alcanzados están bien, y la
-  para si no.
-- **Prueba de actualización en el CI**: antes de publicar nada, el agente que corren hoy
-  los servidores se instala en el runner y se actualiza a la versión nueva con su propio
-  actualizador; falla si falta una unidad, si gitd no responde o si el agente no reporta.
-- Migraciones de la base del agente al arrancar (core 3.2.0).
+- **Step-by-step updater**: checks there is space, downloads the agent and gitd before
+  touching anything, installs the agent, waits for it to report healthy, installs gitd and
+  checks that it responds on its socket; if not, it goes back to the previous gitd. It keeps
+  its state in `/var/lib/dooservice-updater/state.json`.
+- **Platform**: every hour the agent reads the signed manifest and brings the images and the
+  shared containers to what it pins, without cutting anything outside the window unless the
+  platform is urgent. The heartbeat says where it is.
+- **Rings**: `internal` and `canary` by name (`AGENT_INTERNAL`, `AGENT_CANARY`), `early` for
+  the servers whose owner asked for it, `all` for the rest. `make platform` signs a new
+  platform with the images in `platform.toml`; `make promote RING=…` and `make halt` move or
+  stop it; the hourly `rollout` workflow takes it to the next ring when its time has passed
+  and the orchestrator says the servers reached are fine, and stops it if not.
+- **Update test in CI**: before publishing anything, the agent that servers run today is
+  installed on the runner and updated to the new version with its own updater; it fails if a
+  unit is missing, if gitd does not respond or if the agent does not report.
+- Agent database migrations at start (core 3.2.0).
 
 ### Changed
-- `make promote` ya no lleva `VERSION` ni `PERCENT` por defecto: mueve la plataforma
-  publicada a un anillo (`RING=`), con `PERCENT` solo para `all`.
+- `make promote` no longer carries `VERSION` or `PERCENT` by default: it moves the published
+  platform to a ring (`RING=`), with `PERCENT` only for `all`.
 
 ## [1.87.2] — 2026-10-09
 
 ### Fixed
-- **Una actualización buena terminaba con un error de zlib.** El actualizador escribía su
-  último mensaje con la consola de `rich`, que carga un módulo nuevo; para entonces el
-  proceso ya había sustituido su propio ejecutable, y PyInstaller lee los módulos que
-  faltan de ese archivo, que ya es el nuevo. La instalación estaba hecha; solo fallaba el
-  mensaje. Ahora sale por `logging`, ya cargado. Se nota a partir de la actualización que
-  haga esta versión.
+- **A good update ended with a zlib error.** The updater wrote its last message with the
+  `rich` console, which loads a new module; by then the process had already replaced its own
+  executable, and PyInstaller reads missing modules from that file, which is now the new one.
+  The installation was done; only the message failed. Now it goes out through `logging`,
+  already loaded. It shows from the update this version performs.
 
 ## [1.87.1] — 2026-10-09
 
 ### Fixed
-- **gitd quedaba instalado sin su servicio** en un servidor cuyo agente llegó a 1.87.0 sin
-  pasar por `agent install` (con `update.sh`, por ejemplo): el binario estaba, la unidad
-  de systemd no, y el actualizador decía que gitd estaba instalado. Ahora escribe las
-  unidades antes de activarlo, y si `agent install` o `systemctl` fallan, el log dice lo
-  que contestaron en lugar de darlo por hecho.
+- **gitd was left installed without its service** on a server whose agent reached 1.87.0
+  without going through `agent install` (with `update.sh`, for example): the binary was
+  there, the systemd unit was not, and the updater said gitd was installed. Now it writes
+  the units before enabling it, and if `agent install` or `systemctl` fail, the log says what
+  they answered instead of taking it for granted.
 
 ## [1.87.0] — 2026-10-09
 
 ### Added
-- **gitd viaja con el agente.** El release publica la versión de `GITD_VERSION` junto al
-  agente y la firma en el mismo manifiesto; el actualizador la instala cuando su hash
-  cambia y reinicia `dooservice-gitd`. `agent install` escribe su unidad y
-  `/etc/dooservice/gitd.toml` desde el directorio de datos del agente. Si gitd no se
-  instala o no responde, el agente sigue haciendo git por su cuenta.
-- El git de los entornos pasa por gitd cuando responde (core 3.1.0): un pool por
-  repositorio, entornos que ocupan solo su código, forks y Enterprise leídos con el token
-  sin claves, y los clones de antes adoptados la primera vez que se tocan.
-- **Publicar desde la consola** (`dooservice publish`) y desde el panel: ramas nuevas y
-  pull requests en el proyecto y en los submódulos que cambiaron.
-- Las conversaciones de IA de la consola se guardan por persona y entorno, y se retoman.
-- El latido informa si gitd está instalado, qué versión responde y lo que ocupan sus pools.
-- El instalador lanza el actualizador al terminar, para que gitd llegue sin esperar una hora.
+- **gitd travels with the agent.** The release publishes the version in `GITD_VERSION` next
+  to the agent and signs it in the same manifest; the updater installs it when its hash
+  changes and restarts `dooservice-gitd`. `agent install` writes its unit and
+  `/etc/dooservice/gitd.toml` from the agent's data directory. If gitd is not installed or
+  does not respond, the agent keeps doing git on its own.
+- The environments' git goes through gitd when it responds (core 3.1.0): one pool per
+  repository, environments that take up only their code, forks and Enterprise read with the
+  token without keys, and earlier clones adopted the first time they are touched.
+- **Publishing from the console** (`dooservice publish`) and from the panel: new branches and
+  pull requests in the project and in the submodules that changed.
+- The console's AI conversations are stored per person and environment, and can be resumed.
+- The heartbeat reports whether gitd is installed, which version responds and how much its
+  pools take up.
+- The installer launches the updater when it finishes, so gitd arrives without waiting an
+  hour.
 
 ### Changed
 - Core 3.1.0.
@@ -1271,882 +720,881 @@ Necesita core 3.2.0.
 ## [1.86.0] — 2026-10-08
 
 ### Changed
-- **El binario pasa de 45,7 MB a 29,9 MB.** Incluía `boto3`, `botocore` y `structlog`
-  sin usarlos: las copias se suben por URLs que firma el orquestador, así que el
-  servidor nunca necesita un cliente de almacenamiento.
-- **Las claves de los submódulos se buscan solo por el repositorio que abren.** Las
-  generadas antes del core 2.5.0 se guardaban con el hash de la dirección y ya no se
-  encuentran: un servidor que las tenga debe renombrarlas antes de recibir esta versión
-  (en dooservice-agent-1 ya se hizo).
+- **The binary goes from 45.7 MB to 29.9 MB.** It included `boto3`, `botocore` and
+  `structlog` without using them: backups are uploaded through URLs the orchestrator signs,
+  so the server never needs a storage client.
+- **Submodule keys are looked up only by the repository they open.** Those generated before
+  core 2.5.0 were stored with the hash of the address and are no longer found: a server that
+  has them must rename them before receiving this version (already done on
+  dooservice-agent-1).
 
 ### Fixed
-- Clonar solo acepta direcciones que nombran un repositorio: `ext::` y `file://` se
-  rechazan antes de llegar a git.
-- Arrancar, parar o restaurar un entorno que no tiene contenedor dice eso, en vez de
-  fallar en Docker con un error sin sentido.
-- Crear o clonar un entorno con repositorio pero sin el nombre del repositorio dice eso,
-  en vez de intentar clonar `git@github.com:None.git`.
+- Cloning accepts only addresses that name a repository: `ext::` and `file://` are rejected
+  before reaching git.
+- Starting, stopping or restoring an environment that has no container says so, instead of
+  failing in Docker with a meaningless error.
+- Creating or cloning an environment with a repository but without the repository's name says
+  so, instead of trying to clone `git@github.com:None.git`.
 
 ## [1.85.1] — 2026-10-05
 
 ### Fixed
-- `update.sh` en un agente anterior a 1.85.0 intentaba delegar en un actualizador que ese
-  agente no tiene ("Unknown command update"): la CLI responde bien a `--help` aunque el
-  comando no exista. Ahora decide por el número de versión.
+- `update.sh` on an agent older than 1.85.0 tried to delegate to an updater that agent does
+  not have ("Unknown command update"): the CLI answers `--help` fine even if the command does
+  not exist. Now it decides by the version number.
 
 ## [1.85.0] — 2026-10-05
 
 ### Added
-- **El agente se actualiza solo.** Un temporizador de systemd (`dooservice-agent-update.timer`)
-  comprueba cada hora el manifiesto de releases firmado e instala la versión nueva dentro de
-  la ventana de mantenimiento del servidor (por defecto de 2 a 5, hora local; `[updates]`
-  en `agent.toml`). Una versión urgente no espera a la ventana y una por debajo de la mínima
-  se instala aunque `automatic = false`.
-- **Solo instala lo que firma la plataforma.** El manifiesto va firmado con ed25519 y el
-  binario se comprueba con el hash que lleva; quien controle el servidor de descargas no
-  puede colar otro binario.
-- **Vuelta atrás automática.** Tras reiniciar, el actualizador espera a que el agente
-  informe que está sano en la versión nueva; si en 3 minutos no lo hace, vuelve a poner el
-  binario anterior y no reintenta esa versión por su cuenta.
-- **"Actualizar ahora" desde el panel** (`agent.update`): el agente deja una petición que
-  un `.path` de systemd convierte en una ejecución del actualizador como root.
-- Despliegue por fases: los servidores canario reciben la versión al etiquetarla y
-  `make promote VERSION=… PERCENT=…` la lleva al resto; `URGENT=true` y `MIN=…` para una
-  actualización de seguridad.
-- El latido informa la versión del agente y la versión de la que tuvo que volver atrás.
-- `update.sh` delega en el actualizador del agente cuando ya lo tiene.
-- El release pasa los tests antes de construir.
+- **The agent updates itself.** A systemd timer (`dooservice-agent-update.timer`) checks the
+  signed release manifest every hour and installs the new version within the server's
+  maintenance window (by default 2 to 5, local time; `[updates]` in `agent.toml`). An urgent
+  version does not wait for the window and one below the minimum is installed even if
+  `automatic = false`.
+- **It installs only what the platform signs.** The manifest is signed with ed25519 and the
+  binary is checked against the hash it carries; whoever controls the download server cannot
+  slip in another binary.
+- **Automatic rollback.** After restarting, the updater waits for the agent to report it is
+  healthy on the new version; if it does not within 3 minutes, it puts the previous binary
+  back and does not retry that version on its own.
+- **"Update now" from the panel** (`agent.update`): the agent leaves a request that a systemd
+  `.path` turns into a run of the updater as root.
+- Phased deployment: canary servers receive the version when it is tagged and
+  `make promote VERSION=… PERCENT=…` takes it to the rest; `URGENT=true` and `MIN=…` for a
+  security update.
+- The heartbeat reports the agent's version and the version it had to roll back from.
+- `update.sh` delegates to the agent's updater when it already has one.
+- The release runs the tests before building.
 
 ## [1.84.0] — 2026-10-05
 
 ### Security
-- **Ningún nombre puede sacar un borrado de su carpeta** (core 2.8.0): borrar un proyecto o
-  un entorno se niega si la ruta no queda dentro de la carpeta de proyectos, y los proyectos
-  nuevos solo admiten nombres en minúsculas, dígitos y guiones.
+- **No name can take a deletion out of its folder** (core 2.8.0): deleting a project or an
+  environment is refused if the path does not end up inside the projects folder, and new
+  projects accept only names in lowercase letters, digits and hyphens.
 
 ## [1.83.0] — 2026-10-05
 
 ### Fixed
-- **Restaurar y hacer rollback ya no destruyen producción** (core 2.7.0): se valida la copia
-  antes de parar nada, se hace una copia completa del entorno antes de cargar y una copia de
-  solo base de datos conserva los adjuntos. El rollback se niega si falta la copia de su
-  revisión, y reconstruir producción hace una copia antes.
+- **Restoring and rolling back no longer destroy production** (core 2.7.0): the backup is
+  validated before stopping anything, a full backup of the environment is made before
+  loading, and a database-only backup keeps the attachments. Rollback is refused if the
+  backup of its revision is missing, and rebuilding production makes a backup first.
 
 ### Security
-- **La renovación de credenciales demuestra tener la seed**: firma el instante con la clave
-  que nunca sale del servidor, además de enviar el JWT.
-- **Los resultados llevan el id del agente** en el subject (core 2.7.0).
-- **El instalador y `update.sh` comprueban el hash del binario** antes de ejecutarlo; la
-  release publica `dooservice-agent.sha256` junto al binario.
-- **El nombre del servidor se normaliza**: minúsculas, letras, dígitos y guiones, como una
-  etiqueta DNS. Un hostname con puntos dejaba al servidor sin aparecer en línea.
+- **Credential renewal proves it holds the seed**: it signs the instant with the key that
+  never leaves the server, in addition to sending the JWT.
+- **Results carry the agent's id** in the subject (core 2.7.0).
+- **The installer and `update.sh` check the binary's hash** before running it; the release
+  publishes `dooservice-agent.sha256` next to the binary.
+- **The server name is normalized**: lowercase, letters, digits and hyphens, like a DNS
+  label. A hostname with dots left the server not showing as online.
 
 ## [1.82.1] — 2026-10-04
 
 ### Changed
-- **La purga deja dos copias por entorno** (core 2.6.1): la última y la última
-  pre-despliegue. Antes conservaba todas las pre-despliegue que señalaba un despliegue.
+- **The purge leaves two backups per environment** (core 2.6.1): the latest and the latest
+  pre-deployment one. It used to keep all the pre-deployment backups that a deployment
+  pointed to.
 
 ## [1.82.0] — 2026-10-04
 
 ### Fixed
-- **Las copias grandes suben** (core 2.6.0). La subida se tiraba entera en cuanto una sola
-  de sus partes de 50 MB fallaba, así que las copias de varios gigas casi nunca llegaban al
-  bucket y se quedaban en el disco del servidor como su única copia. Cada parte se reintenta
-  ahora hasta cuatro veces, y una subida que se abandona se aborta en vez de dejar sus
-  partes ocupando el bucket.
+- **Large backups upload** (core 2.6.0). The upload was thrown away entirely as soon as a
+  single one of its 50 MB parts failed, so backups of several gigabytes almost never reached
+  the bucket and stayed on the server's disk as their only copy. Each part is now retried up
+  to four times, and an upload that is abandoned is aborted instead of leaving its parts
+  taking up space in the bucket.
 
 ### Added
-- **Purga puntual de copias.** El trabajo de retención acepta `latest_only` —dejar cada
-  entorno con su copia más reciente, conservando las que señala un despliegue— y
-  `forget_history` —borrar los registros de copias que ya no tienen archivo—. El agente lo
-  anuncia en el latido como `retention/purge`.
+- **One-off backup purge.** The retention job accepts `latest_only` (leave each environment
+  with its most recent backup, keeping those a deployment points to) and `forget_history`
+  (delete the records of backups that no longer have a file). The agent announces it in the
+  heartbeat as `retention/purge`.
 
 ## [1.81.3] — 2026-10-02
 
 ### Fixed
-- **«Esperando clave» en submódulos con su clave ya autorizada** (core 2.5.3). La sonda
-  buscaba la clave del repositorio solo con el nombre nuevo, y las de los servidores en
-  marcha están escritas con el anterior: no las encontraba, probaba únicamente la del
-  proyecto —que en GitHub solo abre el repositorio principal, porque una clave de
-  despliegue es de un repositorio— y contestaba que hace falta credencial.
-- `dooservice-agent repo probe` llamaba a un método que ya no existe.
+- **"Waiting for key" on submodules whose key was already authorized** (core 2.5.3). The
+  probe looked for the repository's key only under the new name, and those of running
+  servers are written with the old one: it did not find them, tried only the project's key
+  (which on GitHub opens only the main repository, because a deploy key belongs to one
+  repository) and answered that a credential is needed.
+- `dooservice-agent repo probe` called a method that no longer exists.
 
-### Notes
-- Las claves se generan y se instalan como `dooservice-<proyecto>-deploy`, la del
-  proyecto y la de cada repositorio. Las emitidas antes de ese cambio llevan
-  `dooservice-submodule` escrito dentro; es solo la etiqueta y siguen funcionando, así
-  que no hay que regenerar ni reautorizar nada en GitHub.
+### Changed
+- Keys are generated and installed as `dooservice-<project>-deploy`, both the project's and
+  each repository's. Those issued before that change have `dooservice-submodule` written
+  inside; it is only the label and they keep working, so nothing has to be regenerated or
+  reauthorized on GitHub.
 
 ## [1.81.2] — 2026-10-02
 
 ### Fixed
-- **Comprobar el acceso a un repositorio fallaba en todos** (core 2.5.2). Cada sonda
-  contestaba `'function' object has no attribute 'probe'`, así que la pantalla de addons
-  dejaba todos los repositorios en «sin comprobar» —incluidos los que ya estaban
-  comprobados y funcionando— y volver a darle a «Comprobar claves» no arreglaba nada
-  porque el fallo estaba en el agente. Lo rompí en 1.81.0. Lo mismo en
-  `dooservice-agent repo probe`.
+- **Checking access to a repository failed for all of them** (core 2.5.2). Every probe
+  answered `'function' object has no attribute 'probe'`, so the addons screen left every
+  repository as "unchecked" (including those already checked and working) and pressing
+  "Check keys" again fixed nothing because the fault was in the agent. I broke it in 1.81.0.
+  The same in `dooservice-agent repo probe`.
 
 ## [1.81.1] — 2026-10-02
 
 ### Fixed
-- **El `git.pull` se caía antes de hacer nada** (core 2.5.1). `AttributeError` sobre
-  `pending_submodules`, con el submódulo ya sincronizado y la copia de seguridad ya
-  hecha, así que el despliegue no llegaba a ocurrir. Lo rompí en 1.81.0 al renombrar ese
-  campo. **Todo servidor en 1.81.0 tiene que actualizar a esta.**
+- **`git.pull` crashed before doing anything** (core 2.5.1). `AttributeError` on
+  `pending_submodules`, with the submodule already synchronized and the backup already made,
+  so the deployment never happened. I broke it in 1.81.0 by renaming that field. **Every
+  server on 1.81.0 must update to this one.**
 
 ## [1.81.0] — 2026-09-27
 
 ### Fixed
-- **Los submódulos vuelven a traerse con git** (core 2.5.0). `--depth 1` en un submódulo
-  significa el commit que fija el superproyecto, y libgit2 lo leía como la punta de una
-  rama: un commit fijado que no fuera la punta volvía como `object not found`. Estaba así
-  desde 1.74.0.
-- **La clave de despliegue se encuentra escriba el cliente la dirección como la escriba.**
-  Se guardaba bajo el hash del texto de la URL, así que una clave generada para la forma
-  SSH era invisible para un checkout que leía la forma HTTPS en el `.gitmodules`: el
-  submódulo salía «esperando clave» con la clave ya pegada en GitHub. Las claves ya
-  escritas se siguen leyendo: no hay nada que remigrar en los servidores.
+- **Submodules are fetched with git again** (core 2.5.0). `--depth 1` on a submodule means
+  the commit the superproject pins, and libgit2 read it as the tip of a branch: a pinned
+  commit that was not the tip came back as `object not found`. It had been like this since
+  1.74.0.
+- **The deploy key is found however the customer writes the address.** It was stored under
+  the hash of the URL text, so a key generated for the SSH form was invisible to a checkout
+  that read the HTTPS form in `.gitmodules`: the submodule showed "waiting for key" with the
+  key already pasted into GitHub. Keys already written are still read: there is nothing to
+  migrate on servers.
 
-### Requires
-- **`git` instalado en el servidor**, como antes de 1.74.0. Es lo que trae los submódulos
-  bien, y se ejecuta con hooks, fsmonitor y los transportes `file://` y `ext::` apagados
-  desde la línea de órdenes.
-
+### Upgrading
+- **`git` installed on the server**, as before 1.74.0. It is what brings submodules in
+  properly, and it is run with hooks, fsmonitor and the `file://` and `ext::` transports
+  turned off from the command line.
 ## [1.80.0] — 2026-09-26
 
 ### Removed
-- **Las sesiones de configuración** (core 2.4.0). El agente ya no atiende `session.read`,
-  `session.plan` ni `session.propose`: la funcionalidad se retira entera.
+- **Configuration sessions** (core 2.4.0). The agent no longer handles `session.read`,
+  `session.plan` or `session.propose`: the feature is removed entirely.
 
 ## [1.79.1] — 2026-09-26
 
 ### Fixed
-- **Las sesiones de configuración no llegaban a abrir el puente** (core 2.3.1). Leer el
-  entorno y preparar el plan fallaban los dos con «type object 'EnvironmentRepository'
-  has no attribute 'get_by_id'». Actualizar el agente a esta versión es lo que lo
-  arregla en el servidor.
+- **Configuration sessions never managed to open the bridge** (core 2.3.1). Reading the
+  environment and preparing the plan both failed with "type object 'EnvironmentRepository'
+  has no attribute 'get_by_id'". Updating the agent to this version is what fixes it on
+  the server.
 
 ## [1.79.0] — 2026-09-26
 
 ### Changed
-- **La clave del modelo ya no se pone en el `agent.toml`** (core 2.3.0). El bloque
-  `[sdk.ai]` desaparece: la cuenta la configura cada organización desde la plataforma y
-  viaja con el trabajo. Si la tenías puesta en un servidor, quítala: ya no se lee.
+- **The model key is no longer set in `agent.toml`** (core 2.3.0). The `[sdk.ai]` block is
+  gone: each organization configures the account from the platform and it travels with the
+  job. If you had it set on a server, remove it: it is no longer read.
 
 ## [1.78.0] — 2026-09-26
 
 ### Added
-- **El agente atiende las sesiones de configuración** (core 2.2.0): lee el entorno,
-  propone el plan y convierte una petición en acciones. Nada de eso escribe en Odoo.
-- Hace falta poner la clave del proveedor en el `agent.toml` del servidor:
+- **The agent handles configuration sessions** (core 2.2.0): it reads the environment,
+  proposes the plan and turns a request into actions. None of this writes to Odoo.
+- The provider key must be set in the server's `agent.toml`:
 
       [sdk.ai]
       api_key = "…"
       model   = "claude-sonnet-5"
 
-  Sin ella el servidor contesta que no puede, en vez de abrir una sesión que no piensa.
+  Without it the server replies that it cannot, instead of opening a session that does not
+  think.
 
 ## [1.77.0] — 2026-09-26
 
 ### Removed
-- **El agente deja de levantar casos de IA** (core 2.0.0). Con ellos se van los trabajos
-  de pases, fotografías de configuración y guiones de prueba. Lo que dejaron en disco se
-  sigue borrando al arrancar, como desde 1.72.0.
+- **The agent stops running AI cases** (core 2.0.0). With them go the pass jobs,
+  configuration snapshots and test scripts. What they left on disk is still deleted at
+  startup, as since 1.72.0.
 
-El puente sobre `odoo shell` se conserva: es lo que usará la sesión de configuración que
-viene.
+The bridge over `odoo shell` is kept: it is what the upcoming configuration session will
+use.
 
 ## [1.76.0] — 2026-09-23
 
 ### Fixed
-- **Las conexiones del bus de websockets y del cron dejan de reciclarse cada hora**
-  (core 1.62.0), los pools de un servidor entero caben en su PostgreSQL, y el proxy deja
-  de cortar los websockets a los cinco minutos. Un entorno creado o reconstruido desde
-  esta versión escribe además su `max_cron_threads`, sus tiempos de websocket y el
-  `db_maxconn` que le corresponde.
+- **Websocket bus and cron connections are no longer recycled every hour** (core 1.62.0),
+  the pools of an entire server fit within its PostgreSQL, and the proxy stops cutting
+  websockets after five minutes. An environment created or rebuilt from this version on
+  also writes its `max_cron_threads`, its websocket timeouts and the `db_maxconn` that
+  corresponds to it.
 
 ## [1.75.0] — 2026-09-22
 
 ### Fixed
-- **Lo que 1.73.0 y 1.74.0 decían traer, esta vez dentro del binario.** Las dos se
-  etiquetaron con el código sin commitear, así que se publicaron con el número nuevo y el
-  programa de 1.72.0: ni repaso de montajes al arrancar, ni `env remount`. `make bump`
-  ahora se niega a etiquetar si queda algo sin commitear, que es lo único que distinguía
-  una release de verdad de una vacía.
+- **What 1.73.0 and 1.74.0 claimed to ship is now actually inside the binary.** Both were
+  tagged with uncommitted code, so they were published with the new number and the 1.72.0
+  program: no mount sweep at startup, no `env remount`. `make bump` now refuses to tag if
+  anything is uncommitted, which is the only thing that distinguished a real release from
+  an empty one.
 
 ## [1.74.0] — 2026-09-22
 
 ### Added
-- **`dooservice-agent env remount`**: el mismo repaso de montajes que hace el agente al
-  arrancar, lanzado a mano y con una tabla de qué se hizo con cada entorno. El de arranque
-  ocurre donde nadie mira; este contesta.
+- **`dooservice-agent env remount`**: the same mount sweep the agent runs at startup,
+  launched by hand and with a table of what was done for each environment. The startup one
+  happens where nobody is looking; this one answers.
 
 ### Fixed
-- **El repaso de arranque ahora deja rastro siempre** (core 1.61.0), y encuentra el
-  contenedor por su nombre cuando el identificador guardado ya no existe.
+- **The startup sweep now always leaves a trace** (core 1.61.0), and finds the container
+  by its name when the stored identifier no longer exists.
 
 ## [1.73.0] — 2026-09-22
 
 ### Fixed
-- **Al arrancar, el agente rehace los contenedores que no montan los addons** (core
-  1.60.0). Los entornos creados antes de que los addons se repartieran en `/mnt/addons` y
-  `/mnt/extra-addons` no cargaban ninguno de los dos por mucho que el código estuviera en
-  el servidor: un contenedor conserva los montajes con los que nació. Se reescribe su
-  `odoo.conf`, se reapunta `addons_path` y se vuelve a crear el contenedor. No se borra
-  ningún directorio, los datos están en un volumen nombrado que sobrevive, y un entorno
-  parado se queda parado. Corre en segundo plano, así que el servidor contesta al
-  orquestador mientras tanto.
+- **At startup, the agent recreates containers that do not mount the addons** (core
+  1.60.0). Environments created before the addons were split across `/mnt/addons` and
+  `/mnt/extra-addons` loaded neither of them no matter how much the code was on the
+  server: a container keeps the mounts it was born with. Its `odoo.conf` is rewritten,
+  `addons_path` is repointed and the container is created again. No directory is deleted,
+  the data lives in a named volume that survives, and a stopped environment stays
+  stopped. It runs in the background, so the server answers the orchestrator in the
+  meantime.
 
 ## [1.72.0] — 2026-09-21
 
 ### Fixed
-- **Cuando clonar o traer el código falla, el error dice contra qué repositorio y con qué
-  clave se intentó** (core 1.59.0). Antes solo llegaba lo que contesta el otro extremo,
-  que no menciona ninguna de las dos cosas.
+- **When cloning or fetching the code fails, the error says which repository and which key
+  were tried** (core 1.59.0). Before, only what the other end replies arrived, which
+  mentions neither.
 
 ## [1.71.0] — 2026-09-21
 
 ### Fixed
-- **Clonar o reconstruir un entorno sin la clave del proyecto dice qué falta**, en vez del
-  `remote rejected authentication: Failed getting response` que contesta el otro extremo
-  cuando se le ofrece una clave que no está en disco (core 1.58.1).
+- **Cloning or rebuilding an environment without the project key says what is missing**,
+  instead of the `remote rejected authentication: Failed getting response` that the other
+  end replies when offered a key that is not on disk (core 1.58.1).
 
 ## [1.70.0] — 2026-09-21
 
 ### Fixed
-- **El volcado de la copia previa deja de morir esperando una conexión.** Un Odoo pedía
-  más conexiones de las que el pooler reparte y se quedaba con el pool entero; ahora se
-  ajusta a lo que hay y deja sitio para volcar, restaurar y crear bases (core 1.57.0).
+- **The pre-backup dump no longer dies waiting for a connection.** An Odoo asked for more
+  connections than the pooler hands out and kept the entire pool; it now adjusts to what is
+  available and leaves room to dump, restore and create databases (core 1.57.0).
 
 ### Added
-- **Traer un repositorio suelto**: lo que se acaba de añadir, o lo que pide el botón de su
-  fila, sin revisar los demás.
+- **Fetching a single repository**: the one just added, or the one requested by the button
+  on its row, without checking the others.
 
 ## [1.69.0] — 2026-09-21
 
 ### Fixed
-- **Los backups y las restauraciones dejan de quedarse sin conexión.** Hablaban con
-  PostgreSQL por la puerta de atrás mientras el entorno lo hace por el pooler, y en un
-  servidor con `max_connections` ajustado eso acaba en "remaining connection slots are
-  reserved for roles with the SUPERUSER attribute" (core 1.56.0).
+- **Backups and restores no longer run out of connections.** They talked to PostgreSQL
+  through the back door while the environment goes through the pooler, and on a server
+  with a tight `max_connections` that ends in "remaining connection slots are reserved for
+  roles with the SUPERUSER attribute" (core 1.56.0).
 
 ## [1.68.0] — 2026-09-21
 
 ### Removed
-- **Los módulos que trae cada repositorio dejan de contarse y de reportarse** (core
-  1.55.0). Lo que Odoo necesita —las carpetas del `addons_path`— no cambia.
+- **The modules each repository brings are no longer counted or reported** (core 1.55.0).
+  What Odoo needs —the folders in `addons_path`— does not change.
 
 ## [1.67.0] — 2026-09-20
 
 ### Changed
-- **Un submódulo se trae por SSH con su clave y un addon añadido por HTTPS con la cuenta**,
-  sin cruces: ninguna credencial se ofrece ya por un transporte que no la entiende
-  (core 1.54.0).
+- **A submodule is fetched over SSH with its key and an added addon over HTTPS with the
+  account**, with no mix-ups: no credential is offered anymore over a transport that does
+  not understand it (core 1.54.0).
 
 ## [1.66.0] — 2026-09-20
 
 ### Fixed
-- **Comprobar el acceso a un repositorio privado dejaba de funcionar para todo el
-  entorno.** Preguntar por la dirección HTTPS con claves SSH levantaba
-  `invalid credential type` y el trabajo moría antes de probar la dirección `git@…` que sí
-  abre: trece submódulos figuraban como "esperando clave" mientras se clonaban cada día
-  (core 1.53.0).
+- **Checking access to a private repository stopped working for the whole environment.**
+  Asking about the HTTPS address with SSH keys raised `invalid credential type` and the
+  job died before trying the `git@…` address that does open: thirteen submodules showed as
+  "waiting for key" while they were being cloned every day (core 1.53.0).
 
 ## [1.65.0] — 2026-09-20
 
 ### Added
-- **El registro dice con qué claves se preguntó por cada repositorio** y qué contestó el
-  servidor, para poder mirarlo con `journalctl -u dooservice-agent` (core 1.52.0).
+- **The log says which keys were used to query each repository** and what the server
+  replied, so it can be inspected with `journalctl -u dooservice-agent` (core 1.52.0).
 
 ## [1.64.0] — 2026-09-20
 
 ### Added
-- **`dooservice-agent git check <url> --project <proyecto>`**: pregunta a un repositorio
-  desde el propio servidor y dice con qué clave se intentó, qué contestó y qué ramas tiene.
-  También imprime si el libgit2 de este binario trae soporte de SSH, que es lo único que
-  explicaría que `git` clone un repositorio y el agente no pueda ni mirarlo.
+- **`dooservice-agent git check <url> --project <project>`**: queries a repository from the
+  server itself and says which key was tried, what it replied and which branches it has. It
+  also prints whether the libgit2 in this binary includes SSH support, which is the only
+  thing that would explain `git` cloning a repository while the agent cannot even look at
+  it.
 
 ## [1.63.0] — 2026-09-20
 
 ### Fixed
-- **Comprobar el acceso a un submódulo prueba las mismas claves que clonarlo**: la suya y
-  la del proyecto, en ese orden. Los repositorios autorizados con la clave del proyecto
-  dejan de figurar como "esperando clave" mientras se clonan sin problema (core 1.51.0).
+- **Checking access to a submodule tries the same keys as cloning it**: its own and the
+  project's, in that order. Repositories authorized with the project key stop showing as
+  "waiting for key" while they clone without problems (core 1.51.0).
 
 ## [1.62.0] — 2026-09-20
 
 ### Changed
-- **Las claves de submódulo se llaman `dooservice-<proyecto>`**, como la del repositorio
-  principal, para reconocerlas en la lista de claves de despliegue de GitHub
-  (core 1.50.0).
+- **Submodule keys are named `dooservice-<project>`**, like the main repository's, so they
+  can be recognized in GitHub's list of deploy keys (core 1.50.0).
 
 ## [1.61.3] — 2026-09-20
 
 ### Fixed
-- **Sincronizar un repositorio añadido dejaba de fallar con `'str' object has no
-  attribute 'exists'`**, y dos repositorios que se llaman igual dejan de compartir
-  carpeta (core 1.49.3).
+- **Syncing an added repository no longer fails with `'str' object has no attribute
+  'exists'`**, and two repositories with the same name no longer share a folder
+  (core 1.49.3).
 
 ## [1.61.2] — 2026-09-20
 
 ### Fixed
-- **Sincronizar los submódulos y abrir una consola de operador fallaban** llamando a
-  métodos que la reescritura del servicio de git se había llevado (core 1.49.1).
+- **Syncing submodules and opening an operator console failed** by calling methods that
+  the rewrite of the git service had taken away (core 1.49.1).
 
 ## [1.61.1] — 2026-09-20
 
 ### Added
-- **Al comprobar un repositorio, este servidor dice también qué ramas tiene** y cuál
-  llama suya, leídas de la misma conexión que ya abría para saber si podía leerlo
-  (core 1.49.0). Así la rama se elige de una lista en vez de escribirse de memoria.
+- **When checking a repository, this server also says which branches it has** and which one
+  it calls its own, read from the same connection it already opened to find out whether it
+  could read it (core 1.49.0). This way the branch is chosen from a list instead of being
+  typed from memory.
 
 ## [1.61.0] — 2026-09-20
 
 ### Added
-- **Este servidor publica su clave de sellado en cada latido**, y con ella el orquestador
-  le manda credenciales que solo él puede abrir: ni el broker ni una copia de la base del
-  orquestador las leen. La mitad privada se hace aquí la primera vez y no sale de este
-  disco (core 1.48.0).
-- **Los addons de un entorno se montan en dos rutas**: `/mnt/addons` para el repositorio
-  del proyecto y `/mnt/extra-addons` para lo que la plataforma añade, una carpeta por
-  repositorio. Un entorno que ya existe sigue funcionando como está; toma las dos rutas
-  cuando se vuelve a crear su contenedor.
+- **This server publishes its sealing key in every heartbeat**, and with it the
+  orchestrator sends it credentials that only it can open: neither the broker nor a copy of
+  the orchestrator's database can read them. The private half is generated here the first
+  time and never leaves this disk (core 1.48.0).
+- **An environment's addons are mounted on two paths**: `/mnt/addons` for the project's
+  repository and `/mnt/extra-addons` for what the platform adds, one folder per repository.
+  An environment that already exists keeps working as it is; it takes both paths when its
+  container is created again.
 
 ### Changed
-- Clonar y traer código pasan por libgit2 en vez de por la línea de comandos, así que una
-  credencial ya no es una cadena visible en la lista de procesos de la máquina.
+- Cloning and fetching code go through libgit2 instead of the command line, so a credential
+  is no longer a string visible in the machine's process list.
 
 ## [1.60.0] — 2026-09-20
 
 ### Fixed
-- **Una comparación entre dos entornos salía con cinco diferencias que nadie hizo**: el
-  secreto de la base, su uuid, su fecha de creación, la dirección a la que responde y la
-  marca del neutralizador. Son la identidad de cada base, no su configuración, y ya no se
-  fotografían (core 1.47.0).
+- **A comparison between two environments came out with five differences nobody made**: the
+  database secret, its uuid, its creation date, the address it answers to and the
+  neutralizer mark. They are each database's identity, not its configuration, and are no
+  longer snapshotted (core 1.47.0).
 
 ## [1.59.0] — 2026-09-20
 
 ### Fixed
-- **Fotografiar un entorno fallaba con `payload.py: No such file or directory`.** El puente
-  montaba su programa desde el árbol de código del SDK, que no existe cuando el agente es
-  un binario: Docker creaba el directorio vacío y el contenedor moría desde dentro. Ahora
-  ese programa viaja dentro del binario, se escribe en `{data_dir}/bridge` la primera vez
-  que hace falta y se reescribe al actualizar el agente (core 1.46.0).
+- **Snapshotting an environment failed with `payload.py: No such file or directory`.** The
+  bridge mounted its program from the SDK's source tree, which does not exist when the agent
+  is a binary: Docker created the empty directory and the container died from the inside.
+  Now that program ships inside the binary, is written to `{data_dir}/bridge` the first time
+  it is needed and is rewritten when the agent is updated (core 1.46.0).
 
 ### Added
-- `dooservice-agent bridge check` — escribe el programa del puente y dice dónde quedó.
-  Sirve para comprobar de un vistazo que este servidor puede abrir un puente, en lugar de
-  descubrirlo cuando alguien pide una fotografía.
+- `dooservice-agent bridge check` — writes the bridge program and says where it ended up.
+  It checks at a glance that this server can open a bridge, instead of finding out when
+  someone asks for a snapshot.
 
 ## [1.58.0] — 2026-09-19
 
 ### Added
-- **Los trabajos del modo funcional** (core 1.45.0). Este servidor ya sabe fotografiar la
-  configuración de un entorno, comparar dos fotos, barrer lo que cambió fuera del catálogo,
-  ensayar un pase sobre un clon, llevarlo a producción con copia previa y reversión, correr
-  un guion de pruebas y atender el turno de un caso.
-- **El gestor de casos junto al de consolas.** Un corredor por caso, sin shell y sin acceso
-  a la base: lo que quiera saber del Odoo del cliente lo pide por el puente, y lo que sale
-  de este servidor son referencias a registros, nunca sus filas.
+- **The functional mode jobs** (core 1.45.0). This server can now snapshot an environment's
+  configuration, compare two snapshots, sweep what changed outside the catalog, rehearse a
+  pass on a clone, take it to production with a prior backup and rollback, run a test script
+  and handle a case's turn.
+- **The case manager alongside the console manager.** One runner per case, with no shell and
+  no database access: whatever it wants to know about the customer's Odoo it asks for
+  through the bridge, and what leaves this server are references to records, never their
+  rows.
 
 ### Changed
-- Necesita la imagen `ghcr.io/dooservice/dooservice-case-runner:1` para los turnos de caso
-  y el borrador de un guion. El resto del modo funcional no depende de ella.
+- It needs the image `ghcr.io/dooservice/dooservice-case-runner:1` for case turns and a
+  script draft. The rest of the functional mode does not depend on it.
 
 ## [1.57.0] — 2026-09-18
 
 ### Fixed
-- **Un proyecto publicado no respondía aunque el túnel estuviera arriba** (core 1.44.0).
-  Faltaba la ruta hacia el relé por la interfaz del túnel, así que este servidor
-  contestaba por su puerta de enlace de siempre y la respuesta se perdía en el router
-  del cliente. Se aplica al volver a publicar el proyecto, sin tocar nada a mano.
+- **A published project did not respond even though the tunnel was up** (core 1.44.0). The
+  route to the relay through the tunnel interface was missing, so this server answered
+  through its usual gateway and the response got lost in the customer's router. It is
+  applied when the project is published again, with nothing to touch by hand.
 
 ## [1.56.1] — 2026-09-18
 
 ### Fixed
-- **Actualizar no reescribía la unidad de systemd.** El actualizador llamaba a un
-  comando que no existe —es `agent install`, no `systemd install`— y encima callaba el
-  fallo, así que un servidor actualizado a 1.56.0 se quedaba con la unidad anterior: sin
-  `CAP_NET_ADMIN`, y por tanto sin poder abrir el túnel hacia el relé. Ahora lo hace
-  bien y, si falla, lo dice y explica qué ejecutar.
+- **Updating did not rewrite the systemd unit.** The updater called a command that does not
+  exist —it is `agent install`, not `systemd install`— and on top of that silenced the
+  failure, so a server updated to 1.56.0 kept the previous unit: without `CAP_NET_ADMIN`,
+  and therefore unable to open the tunnel to the relay. It now does it correctly and, if it
+  fails, says so and explains what to run.
 
-### How to apply
-- Quien ya actualizó a 1.56.0 no necesita reinstalar: basta
+### Upgrading
+- Anyone who already updated to 1.56.0 does not need to reinstall: it is enough to run
   `sudo dooservice-agent agent install && sudo systemctl restart dooservice-agent`.
 
 ## [1.56.0] — 2026-09-18
 
 ### Added
-- **Un servidor privado puede abrir un túnel de salida hacia un relé** (core 1.43.0), que
-  es lo que permite publicar uno de sus proyectos en internet sin abrir un solo puerto
-  en el router del cliente. El servidor genera su clave, la privada no sale de la
-  máquina, y el túnel solo acepta tráfico del relé.
-- El servicio pide ahora `CAP_NET_ADMIN` —una capacidad concreta, no root— porque crear
-  una interfaz de red lo requiere, y el instalador añade `wireguard-tools`. Los
-  servidores ya instalados reciben ambas cosas al actualizar con `update.sh`, que
-  reescribe también la unidad de systemd.
+- **A private server can open an outbound tunnel to a relay** (core 1.43.0), which is what
+  allows publishing one of its projects on the internet without opening a single port on
+  the customer's router. The server generates its key, the private half never leaves the
+  machine, and the tunnel only accepts traffic from the relay.
+- The service now requests `CAP_NET_ADMIN` —a specific capability, not root— because
+  creating a network interface requires it, and the installer adds `wireguard-tools`.
+  Servers already installed receive both when updating with `update.sh`, which also
+  rewrites the systemd unit.
 
 ## [1.55.0] — 2026-09-18
 
 ### Fixed
-- **El instalador de Windows abre los puertos 80 y 443 en el firewall de Windows.** Solo
-  ajustaba el firewall de Hyper-V, y con red *mirrored* una petición a la dirección del
-  equipo la filtra antes el firewall de Windows, que bloquea todo lo entrante sin regla
-  explícita: dentro de Ubuntu todo respondía y desde cualquier otro equipo de la red la
-  conexión ni llegaba a establecerse. Las reglas se limitan a la red local, que es donde
-  vive este servidor. Si ya lo instalaste, vuelve a ejecutar el script o crea las reglas
-  a mano.
-- **El propio equipo también alcanza sus instancias.** El `.wslconfig` que escribe el
-  instalador añade `hostAddressLoopback=true`: sin esa clave, una petición desde Windows
-  a su propia dirección no llega a Ubuntu, así que todos los equipos de la red abrían los
-  entornos menos el que hace de servidor. Ya no hace falta tocar el fichero `hosts`.
+- **The Windows installer opens ports 80 and 443 in the Windows firewall.** It only adjusted
+  the Hyper-V firewall, and with *mirrored* networking a request to the machine's address is
+  filtered first by the Windows firewall, which blocks everything inbound without an
+  explicit rule: inside Ubuntu everything responded and from any other machine on the
+  network the connection never even got established. The rules are limited to the local
+  network, which is where this server lives. If you already installed it, run the script
+  again or create the rules by hand.
+- **The machine itself also reaches its instances.** The `.wslconfig` that the installer
+  writes adds `hostAddressLoopback=true`: without that key, a request from Windows to its
+  own address does not reach Ubuntu, so every machine on the network opened the
+  environments except the one acting as the server. It is no longer necessary to touch the
+  `hosts` file.
 
 ## [1.54.0] — 2026-09-18
 
 ### Fixed
-- **Un entorno con workers ya responde en un servidor privado** (core 1.42.0). Su router
-  de long polling nombraba un emisor de certificados que en modo privado no existe, y
-  Traefik descarta sin ruido el router entero: el entorno se quedaba sin ruta y la
-  petición HTTPS moría por tiempo de espera. Los entornos ya creados lo reciben al
-  volver a desplegarse.
+- **An environment with workers now responds on a private server** (core 1.42.0). Its long
+  polling router named a certificate issuer that does not exist in private mode, and
+  Traefik silently drops the whole router: the environment was left without a route and the
+  HTTPS request died by timeout. Environments already created receive the fix when they are
+  deployed again.
 
 ## [1.53.0] — 2026-09-18
 
 ### Fixed
-- **Un servidor privado ya no intenta validar sus dominios por HTTP-01.** El alta le dice
-  ahora de dónde salen sus certificados y `bootstrap configure` lo aplica, así que una
-  máquina instalada con `--private` arranca esperando el certificado que emite el
-  orquestador validando por DNS, en vez de pedirle a Let's Encrypt que alcance una
-  dirección de la red local. Requiere orchestrator 17.8.0; contra uno anterior, que no
-  manda ese dato, se comporta como antes.
+- **A private server no longer tries to validate its domains over HTTP-01.** Enrollment now
+  tells it where its certificates come from and `bootstrap configure` applies it, so a
+  machine installed with `--private` starts up waiting for the certificate that the
+  orchestrator issues by validating over DNS, instead of asking Let's Encrypt to reach a
+  local network address. Requires orchestrator 17.8.0; against an earlier one, which does
+  not send that data, it behaves as before.
 
 ## [1.52.0] — 2026-09-18
 
 ### Fixed
-- **PgDog deja de aparecer como «unhealthy»** y **Postgres deja de matar las conexiones del
-  pool** (core 1.41.0). Lo primero era una comprobación de salud que usaba una herramienta
-  que su imagen no trae; lo segundo, un `idle_session_timeout` que cerraba conexiones
-  agrupadas y devolvía el error a Odoo. Los servidores ya instalados lo reciben al recrear
-  esos dos contenedores: `docker rm -f dooservice-pgdog dooservice-postgres-backend` y
-  `dooservice-agent bootstrap start`. Los datos están en su volumen y no se tocan.
+- **PgDog no longer shows as "unhealthy"** and **Postgres no longer kills the pool's
+  connections** (core 1.41.0). The first was a health check that used a tool its image does
+  not include; the second, an `idle_session_timeout` that closed pooled connections and
+  returned the error to Odoo. Servers already installed receive the fix by recreating those
+  two containers: `docker rm -f dooservice-pgdog dooservice-postgres-backend` and
+  `dooservice-agent bootstrap start`. The data is in its volume and is not touched.
 
 ## [1.51.8] — 2026-09-18
 
 ### Added
-- **El instalador comprueba el 80 y el 443 antes de empezar**, conectándose a ellos en vez
-  de mirar la tabla de sockets: en WSL con red en modo espejo, lo que ocupa el puerto vive
-  del lado de Windows —el filtro web de FortiClient, IIS, cualquier servidor local— y no
-  aparece en la tabla de esta máquina. Si algo responde, se detiene antes de tocar nada y
-  dice qué mirar. Si quien responde es el proxy de este mismo servidor, sigue: reinstalar
-  una máquina que ya funciona no es motivo para negarse.
+- **The installer checks ports 80 and 443 before starting**, by connecting to them instead
+  of looking at the socket table: in WSL with mirrored networking, whatever occupies the
+  port lives on the Windows side —FortiClient's web filter, IIS, any local server— and does
+  not appear in this machine's table. If something responds, it stops before touching
+  anything and says what to look at. If what responds is this very server's proxy, it
+  continues: reinstalling a machine that already works is no reason to refuse.
 
 ## [1.51.7] — 2026-09-18
 
 ### Fixed
-- **El error de la infraestructura daba por hecha una causa que no era.** Decía que casi
-  siempre es la máquina sin llegar al registro, y en un Windows con WSL lo normal es que
-  sean los puertos: Traefik responde en el 80 y el 443 y no puede compartirlos. Ahora el
-  mensaje cuenta las dos, cada una con el comando para comprobarla.
+- **The infrastructure error assumed a cause that was not the right one.** It said it is
+  almost always the machine failing to reach the registry, and on Windows with WSL it is
+  usually the ports: Traefik answers on 80 and 443 and cannot share them. The message now
+  describes both, each with the command to check it.
 
 ### Added
-- **El instalador de Windows mira el 80 y el 443 antes de empezar** y, si están ocupados,
-  dice con qué nombre —IIS, el servicio de publicación web, lo que sea— en vez de dejar
-  que falle ocho pasos después como un error de Docker. Con la red en modo espejo, los
-  puertos de Windows son los del servidor.
+- **The Windows installer checks 80 and 443 before starting** and, if they are occupied,
+  says by what name —IIS, the web publishing service, whatever it is— instead of letting it
+  fail eight steps later as a Docker error. With mirrored networking, Windows' ports are the
+  server's ports.
 
 ## [1.51.6] — 2026-09-18
 
 ### Fixed
-- **Una instalación que se cortaba a mitad dejaba el agente sin poder leer sus
-  credenciales.** El paso que entrega el directorio de datos al usuario del servicio iba
-  después de levantar Postgres, PgDog y Traefik, así que si algo fallaba ahí —una imagen
-  que no se pudo bajar, por ejemplo— las credenciales que el alta acababa de escribir
-  seguían siendo de root, y el agente arrancaba y moría en bucle con un `Permission
-  denied` que no decía de dónde venía. Ahora se entregan antes de levantar nada, y otra
-  vez al terminar para recoger lo que esos servicios escriben. El mensaje de error de ese
-  paso incluye también el `chown`, para quien tenga una máquina a medio instalar.
+- **An installation that was cut off halfway left the agent unable to read its
+  credentials.** The step that hands the data directory over to the service user ran after
+  bringing up Postgres, PgDog and Traefik, so if something failed there —an image that
+  could not be pulled, for example— the credentials that enrollment had just written were
+  still owned by root, and the agent started and died in a loop with a `Permission
+  denied` that did not say where it came from. They are now handed over before anything is
+  brought up, and again at the end to pick up what those services write. The error message
+  for that step also includes the `chown`, for anyone with a half-installed machine.
 
 ## [1.51.5] — 2026-09-18
 
 ### Changed
-- **El instalador ya no pregunta nada.** La región, la dirección de NATS y la dirección de
-  este servidor eran tres preguntas con la respuesta ya sabida, y cada una era una
-  oportunidad más de contestar mal: la dirección venía rellenada con la pública, así que un
-  portátil que aceptara ese valor publicaba sus instancias en su propio router. Ahora la
-  dirección se detecta —la pública, o la de su red cuando se instala con `--private`—, la
-  región sale de la zona horaria de la máquina y NATS es la de la plataforma. Los tres
-  siguen pudiendo darse con `--ip`, `--region` y `--nats`.
+- **The installer no longer asks anything.** The region, the NATS address and this server's
+  address were three questions with a known answer, and each was one more chance to answer
+  wrong: the address came prefilled with the public one, so a laptop that accepted that
+  value published its instances on its own router. Now the address is detected —the public
+  one, or the one on its network when installed with `--private`—, the region comes from
+  the machine's time zone and NATS is the platform's. All three can still be given with
+  `--ip`, `--region` and `--nats`.
 
 ### Fixed
-- **El instalador de Windows cerraba la ventana al fallar.** Terminaba con `exit`, y como
-  se ejecuta dentro de la sesión de PowerShell de quien lo lanza, eso cierra su consola —y
-  con ella el mensaje que explicaba qué había pasado, que era lo único que necesitaba
-  leer—. Ahora se detiene dejando la ventana abierta.
+- **The Windows installer closed the window on failure.** It ended with `exit`, and since it
+  runs inside the PowerShell session of whoever launches it, that closes their console
+  —and with it the message explaining what had happened, which was the only thing they
+  needed to read—. It now stops and leaves the window open.
 
 ## [1.51.4] — 2026-09-18
 
 ### Fixed
-- **El instalador de Windows no veía los Ubuntu ya instalados.** Dos motivos, los dos
-  arreglados: en una reescritura se perdió la línea que pedía la lista, así que la lista
-  estaba vacía y todas las opciones salían como «instalar uno nuevo»; y `wsl.exe` contesta
-  sus listados en UTF-16, que PowerShell lee como si fuera otra cosa y devuelve nombres
-  con un carácter nulo entre cada letra, que no coinciden con nada. Ahora se lee con la
-  codificación correcta y se restablece la anterior.
-- Una distribución que nunca se ha abierto no contesta qué versión es; en vez de
-  ignorarla, aparece en la lista como «version unknown». El instalador de dentro se niega
-  igual si resulta ser demasiado antigua, así que probar no cuesta nada.
+- **The Windows installer did not see the Ubuntu installations already present.** Two
+  causes, both fixed: in a rewrite the line that requested the list was lost, so the list
+  was empty and every option showed as "install a new one"; and `wsl.exe` answers its
+  listings in UTF-16, which PowerShell reads as something else and returns names with a
+  null character between each letter, which match nothing. It is now read with the correct
+  encoding and the previous one is restored.
+- A distribution that has never been opened does not answer which version it is; instead of
+  ignoring it, it appears in the list as "version unknown". The installer inside refuses
+  all the same if it turns out to be too old, so trying costs nothing.
 
 ## [1.51.3] — 2026-09-18
 
 ### Fixed
-- **El instalador de Windows pregunta en qué Ubuntu instalar.** Antes buscaba exactamente
-  `Ubuntu-24.04`, así que una máquina con `Ubuntu` a secas acababa con una segunda
-  distribución al lado sin que nadie lo pidiera. Ahora mira qué versión tiene cada una,
-  descarta las anteriores a la 24.04 —sin tocarlas— y enseña una lista con las que sirven
-  y con las que podrían instalarse nuevas, para elegir. Cada distribución es una máquina
-  aparte, con sus ficheros y su Docker, y en cuál vive el servidor no es una decisión que
-  tomar por nadie. Con una sola opción no pregunta, y `DOOSERVICE_DISTRO` la elige sin
-  preguntar.
-- **No borra, renombra ni sustituye ninguna distribución.** Si hace falta una nueva, se
-  instala al lado y se dice.
-- **Ubuntu 22.04 dejó de anunciarse como compatible**, en Linux y en Windows. Nunca lo
-  fue: el agente es un binario construido sobre 24.04, así que en una 22.04 no llega ni a
-  arrancar. Ahora el instalador lo dice y se detiene, en vez de dejar un servidor que no
-  levanta. De 24.04 en adelante; por encima de 26.04 avisa de que no está probado.
+- **The Windows installer asks which Ubuntu to install on.** It used to look for exactly
+  `Ubuntu-24.04`, so a machine with a plain `Ubuntu` ended up with a second distribution
+  alongside it without anyone asking. It now checks which version each one has, discards
+  those older than 24.04 —without touching them— and shows a list with the ones that work
+  and the ones that could be newly installed, to choose from. Each distribution is a
+  separate machine, with its own files and its own Docker, and which one hosts the server is
+  not a decision to make for anyone. With a single option it does not ask, and
+  `DOOSERVICE_DISTRO` selects one without asking.
+- **It does not delete, rename or replace any distribution.** If a new one is needed, it is
+  installed alongside and that is stated.
+- **Ubuntu 22.04 is no longer advertised as supported**, on Linux and on Windows. It never
+  was: the agent is a binary built on 24.04, so on a 22.04 it does not even start. The
+  installer now says so and stops, instead of leaving a server that does not come up. From
+  24.04 onward; above 26.04 it warns that it is untested.
 
 ## [1.51.1] — 2026-09-18
 
 ### Fixed
-- **El instalador de Windows salía con caracteres rotos.** El script viaja como texto plano
-  y la consola de PowerShell no lo decodifica como UTF-8, así que los recuadros y las
-  marcas de las secciones aparecían como pares de símbolos. Ahora todo lo que imprime es
-  ASCII.
+- **The Windows installer printed broken characters.** The script travels as plain text and
+  the PowerShell console does not decode it as UTF-8, so the boxes and section marks
+  appeared as pairs of symbols. Everything it prints is now ASCII.
 
 ## [1.51.0] — 2026-09-18
 
 ### Added
-- **`--uninstall` en el instalador.** Deshace lo que dejó puesto, en el orden que mantiene
-  la máquina en pie mientras ocurre: el servicio, después lo que ese servicio levantaba
-  —Postgres, PgDog y Traefik— y por último el binario y su usuario. **Las instancias y sus
-  bases de datos se quedan**, porque un servidor se retira de la plataforma mucho más a
-  menudo de lo que alguien quiere destruir lo que hay dentro. Con `--purge` se borra
-  también eso: contenedores, volúmenes y `/var/lib/dooservice`, sin vuelta atrás. Docker no
-  se toca, que no es solo suyo.
+- **`--uninstall` in the installer.** It undoes what it set up, in the order that keeps the
+  machine up while it happens: the service, then what that service brought up —Postgres,
+  PgDog and Traefik— and finally the binary and its user. **The instances and their
+  databases stay**, because a server is withdrawn from the platform far more often than
+  someone wants to destroy what is inside. With `--purge` that is deleted too: containers,
+  volumes and `/var/lib/dooservice`, with no way back. Docker is not touched, since it does
+  not belong only to the agent.
 
 ## [1.50.1] — 2026-09-18
 
 ### Fixed
-- **`install-wsl.ps1` se publica con el resto.** El script para Windows entró en la 1.50.0
-  pero el paso que lo sube a `get.dooservice.sh` no, así que el comando que enseñaba el
-  panel descargaba un fichero que no estaba. Esta versión no cambia nada más: existe para
-  que salga publicado.
+- **`install-wsl.ps1` is published with the rest.** The Windows script was included in 1.50.0
+  but the step that uploads it to `get.dooservice.sh` was not, so the command the panel
+  showed downloaded a file that was not there. This version changes nothing else: it exists
+  so that it gets published.
 
 ## [1.50.0] — 2026-09-18
 
 ### Added
-- **`--private` en el instalador.** Toma la dirección que la máquina tiene en su propia red
-  en lugar de preguntarle a internet —que devuelve el router que comparte toda la oficina—
-  y le dice al orchestrator que este servidor es privado, así que aparece en el panel como
-  lo que es sin que nadie tenga que ir a cambiarlo.
-- **`install-wsl.ps1`, el instalador para Windows.** Comprueba que el Windows es 11,
-  instala WSL con Ubuntu si falta, deja la red de WSL en modo espejo —sin eso, lo que
-  escucha dentro es invisible para el resto de la red, que es justo donde tienen que
-  llegar las instancias— abre el cortafuegos de Hyper-V y ejecuta dentro el instalador de
-  siempre con `--private`. Es la mitad del trabajo que Linux no puede hacer por sí mismo.
+- **`--private` in the installer.** It takes the address the machine has on its own network
+  instead of asking the internet —which returns the router shared by the whole office— and
+  tells the orchestrator that this server is private, so it appears in the panel as what it
+  is without anyone having to change it.
+- **`install-wsl.ps1`, the Windows installer.** It checks that Windows is 11, installs WSL
+  with Ubuntu if missing, sets WSL networking to mirrored mode —without that, whatever
+  listens inside is invisible to the rest of the network, which is exactly where the
+  instances need to be reached— opens the Hyper-V firewall and runs the usual installer
+  inside with `--private`. It is the half of the work that Linux cannot do by itself.
 
 ### Changed
-- El instalador avisa si la versión de Ubuntu no es una de las probadas (22.04 o 24.04) y
-  explica, cuando no es Ubuntu, por qué no puede seguir.
+- The installer warns if the Ubuntu version is not one of the tested ones (22.04 or 24.04)
+  and explains, when it is not Ubuntu, why it cannot continue.
 
 ## [1.49.0] — 2026-09-18
 
 ### Fixed
-- **Si la infraestructura no arranca, el instalador dice por qué y dónde seguir.** Bajar las
-  tres imágenes es lo primero que hace la máquina contra internet, y lo primero que falla
-  cuando su red no es lo que parece. Antes se cortaba con un error de la librería de Docker
-  que además mentía —«No such image», sobre una imagen que sí existe (core 1.40.0)—. Ahora
-  el mensaje trae el motivo real, el `docker pull` con el que comprobarlo, qué mirar según
-  lo que responda, y los dos comandos con los que terminar la instalación sin repetirla: el
-  agente ya está instalado y el servidor ya está reclamado.
+- **If the infrastructure does not start, the installer says why and where to continue.**
+  Pulling the three images is the first thing the machine does against the internet, and
+  the first thing to fail when its network is not what it seems. Before, it stopped with a
+  Docker library error that also lied —"No such image", about an image that does exist
+  (core 1.40.0)—. Now the message carries the real reason, the `docker pull` to check it,
+  what to look at depending on the response, and the two commands to finish the
+  installation without repeating it: the agent is already installed and the server is
+  already claimed.
 
 ## [1.48.0] — 2026-09-18
 
 ### Removed
-- **El servicio de capturas** (core 1.39.0): corría en todos los servidores, respondía en
-  el subdominio de la máquina y sostenía un certificado para él, y nadie le pedía nunca una
-  captura. Al actualizar, el agente lo retira de la máquina; el orchestrator retira el
-  registro DNS que lo apuntaba. `dooservice bootstrap status` ya no lo lista.
+- **The screenshot service** (core 1.39.0): it ran on every server, answered on the
+  machine's subdomain and held a certificate for it, and nobody ever asked it for a
+  screenshot. On update, the agent removes it from the machine; the orchestrator removes the
+  DNS record that pointed at it. `dooservice bootstrap status` no longer lists it.
 
 ## [1.47.0] — 2026-09-17
 
 ### Changed
-- **El instalador ya no pregunta cuando no hay nadie a quien preguntar.** Una máquina
-  recién creada ejecuta `install.sh` desde cloud-init, antes de que nadie entre por SSH:
-  ahí no hay terminal, y cada pregunta sin responder abortaba la instalación con un
-  `/dev/tty: No such device or address`. Ahora, sin terminal, vale el valor por defecto
-  —la IP la detecta él mismo, como siempre— y una pregunta que no lo tiene se convierte en
-  un error claro diciendo qué opción falta. Con terminal no cambia nada.
+- **The installer no longer asks when there is nobody to ask.** A newly created machine runs
+  `install.sh` from cloud-init, before anyone logs in over SSH: there is no terminal there,
+  and every unanswered question aborted the installation with `/dev/tty: No such device or
+  address`. Now, without a terminal, the default value is used —the IP is detected by the
+  installer itself, as always— and a question that has no default becomes a clear error
+  saying which option is missing. With a terminal nothing changes.
 
 ### Removed
-- `ask_secret` y `confirm`, que no los llamaba nadie.
+- `ask_secret` and `confirm`, which nobody called.
 
 ## [1.46.1] — 2026-09-17
 
 ### Fixed
-- **Los entornos de Odoo 20 respondían 502** (core 1.38.1): Odoo 20 escucha por defecto
-  solo dentro de su contenedor, así que el proxy no lo alcanzaba. Los entornos existentes
-  lo reciben al reconstruirse; los nuevos, desde que nacen.
-- El healthcheck del contenedor ya no pregunta a `localhost`, que daba `healthy` aunque el
-  entorno fuera inalcanzable.
+- **Odoo 20 environments responded 502** (core 1.38.1): Odoo 20 listens by default only
+  inside its container, so the proxy could not reach it. Existing environments receive the
+  fix when rebuilt; new ones, from the moment they are born.
+- The container healthcheck no longer queries `localhost`, which reported `healthy` even
+  when the environment was unreachable.
 
 ## [1.46.0] — 2026-09-17
 
 ### Fixed
-- **El filtro de base de datos de los entornos** (core 1.38.0): el `odoo.conf` lo escribía
-  con un nombre que Odoo no reconoce. Los entornos que ya existen lo reciben al
-  reconstruirse; los nuevos, desde el primer arranque.
+- **The environments' database filter** (core 1.38.0): `odoo.conf` wrote it under a name that
+  Odoo does not recognize. Environments that already exist receive the fix when rebuilt; new
+  ones, from the first start.
 
 ### Added
-- **Odoo 20.** No hizo falta cambiar nada aquí: la versión ya era una cadena libre. El
-  servidor descarga `dooservice-odoo:20.0` y `dooservice-operator:20.0` al crear el primer
-  entorno de esa versión.
+- **Odoo 20.** Nothing needed to change here: the version was already a free-form string. The
+  server downloads `dooservice-odoo:20.0` and `dooservice-operator:20.0` when creating the
+  first environment of that version.
 
 ## [1.45.0] — 2026-09-16
 
 ### Removed
-- **El agente implementador de IA** (core 1.37.0). El agente deja de atender casos y
-  conjuntos de cambios y ya no se suscribe a sus temas NATS. La consola con Claude Code y
-  opencode no cambia.
+- **The AI implementer agent** (core 1.37.0). The agent stops handling cases and changesets
+  and no longer subscribes to their NATS topics. The console with Claude Code and opencode
+  does not change.
 
 ### Changed
-- **Al arrancar borra lo que dejaron los casos** en el servidor: sus conversaciones y la
-  tabla que devolvía los datos personales reales a los marcadores. Nada los usa ya.
+- **At startup it deletes what the cases left behind** on the server: their conversations and
+  the table that returned real personal data to the placeholders. Nothing uses them anymore.
 
 ## [1.44.1] — 2026-09-16
 
 ### Fixed
-- **Ensayar y aplicar funcionan desde el binario.** El script que ejecuta los pasos dentro
-  de Odoo no se importa, se lee del disco, y PyInstaller solo empaqueta lo importado: el
-  binario no lo llevaba y todo ensayo fallaba con `No such file or directory`. Ahora va en
-  el spec como dato. Incluye core 1.36.1.
+- **Rehearsing and applying work from the binary.** The script that runs the steps inside
+  Odoo is not imported, it is read from disk, and PyInstaller only packages what is
+  imported: the binary did not include it and every rehearsal failed with `No such file or
+  directory`. It now goes in the spec as data. Includes core 1.36.1.
 
 ## [1.44.0] — 2026-09-16
 
 ### Added
-- **Ensaya y aplica conjuntos de cambios** (core 1.36.0). Atiende `ai.changeset.rehearse`
-  y `ai.changeset.apply`: ejecuta los pasos de un plan con el ORM de Odoo en un contenedor
-  de un solo uso junto al entorno, nunca ensaya en producción y, al aplicar, hace copia de
-  seguridad, comprueba que producción no cambió desde el ensayo y restaura la copia si un
-  paso falla.
+- **Rehearses and applies changesets** (core 1.36.0). It handles `ai.changeset.rehearse` and
+  `ai.changeset.apply`: it runs a plan's steps with Odoo's ORM in a single-use container next
+  to the environment, never rehearses in production and, when applying, makes a backup,
+  checks that production has not changed since the rehearsal and restores the backup if a
+  step fails.
 
 ## [1.43.1] — 2026-09-16
 
 ### Fixed
-- **`--name` en el instalador ya decide el nombre del servidor.** El alta ocurre antes de
-  escribir la configuración, así que el nombre no llegaba a ella y el servidor se reclamaba
-  con el `hostname`: quedaba dado de alta con un nombre y corriendo con otro, con unas
-  credenciales NATS que rechazaban todas sus suscripciones y el servicio reiniciándose en
-  bucle. El instalador pasa ahora el nombre al alta, y `dooservice-agent enroll` acepta
-  `--name` para reclamar un servidor a mano con el nombre correcto.
+- **`--name` in the installer now decides the server's name.** Enrollment happens before the
+  configuration is written, so the name never reached it and the server was claimed with the
+  `hostname`: it was registered under one name and running under another, with NATS
+  credentials that rejected all its subscriptions and the service restarting in a loop. The
+  installer now passes the name to enrollment, and `dooservice-agent enroll` accepts `--name`
+  to claim a server by hand with the correct name.
 
 ## [1.43.0] — 2026-09-16
 
 ### Added
-- **Certificado en servidores sin puertos abiertos** (core 1.35.0): el agente genera su
-  clave privada, que no sale de la máquina, entrega una CSR al orchestrator y sirve el
-  certificado que le devuelve. Traefik lo recoge de un directorio vigilado, así que la
-  renovación no corta ninguna conexión. Necesita `openssl`, que Ubuntu ya trae.
+- **Certificate on servers with no open ports** (core 1.35.0): the agent generates its
+  private key, which never leaves the machine, hands a CSR to the orchestrator and serves
+  the certificate it returns. Traefik picks it up from a watched directory, so renewal cuts
+  no connection. It needs `openssl`, which Ubuntu already includes.
 
 ## [1.42.0] — 2026-09-15
 
 ### Added
-- **Casos de implementación y perfil de empresa** (core 1.34.0): el agente pasa a cada turno
-  el agente del caso (`implementer`) y el perfil de empresa, publica el plan de configuración
-  que propone el runner y atiende `ai.profile.discover`, que arranca el runner en modo perfil
-  con el rol de solo lectura del entorno. Necesita la imagen
-  `ghcr.io/dooservice/dooservice-case-runner:1` en su versión 1.1.0: en un servidor que ya
-  tenía la anterior hay que actualizarla con `docker pull`.
+- **Implementation cases and company profile** (core 1.34.0): the agent passes each turn the
+  case's agent (`implementer`) and the company profile, publishes the configuration plan the
+  runner proposes and handles `ai.profile.discover`, which starts the runner in profile mode
+  with the environment's read-only role. It needs the image
+  `ghcr.io/dooservice/dooservice-case-runner:1` at version 1.1.0: on a server that already had
+  the previous one it must be updated with `docker pull`.
 
 ## [1.41.0] — 2026-09-15
 
 ### Added
-- **Casos de IA de solo lectura** (core 1.33.0): el agente responde preguntas de negocio
-  sobre producción y desarrollo con un runner endurecido por pregunta, con Anthropic u
-  OpenAI según el caso. Anuncia `ai-case/1` solo si su conexión NATS tiene los subjects de
-  casos, y al arrancar limpia los runners que dejó una ejecución anterior. Hace falta la
-  imagen `ghcr.io/dooservice/dooservice-case-runner:1` en el servidor; si no está, la
-  descarga la primera vez.
+- **Read-only AI cases** (core 1.33.0): the agent answers business questions about
+  production and development with a hardened runner per question, with Anthropic or OpenAI
+  depending on the case. It advertises `ai-case/1` only if its NATS connection has the case
+  subjects, and at startup it cleans up the runners left by a previous run. The image
+  `ghcr.io/dooservice/dooservice-case-runner:1` is required on the server; if it is not
+  there, it is downloaded the first time.
 
 ## [1.40.0] — 2026-09-15
 
 ### Added
-- **La IA de la consola responde en el idioma del usuario** (core 1.32.0): el agente pasa
-  al contenedor operator el idioma con el que se abrió la consola.
+- **The console AI answers in the user's language** (core 1.32.0): the agent passes the
+  operator container the language the console was opened with.
 
 ## [1.39.0] — 2026-09-15
 
 ### Changed
-- **Claude Code y opencode abren también en entornos sin repositorio** (core 1.31.0),
-  en modo configuración. El operator de esos entornos monta los addons vacíos y de solo
-  lectura, así que no se puede instalar código que el entorno no tiene.
+- **Claude Code and opencode also open in environments without a repository** (core 1.31.0),
+  in configuration mode. The operator of those environments mounts the addons empty and
+  read-only, so code the environment does not have cannot be installed.
 
 ## [1.38.0] — 2026-09-15
 
 ### Changed
-- **Límite de memoria de Odoo en megabytes exactos** (core 1.30.0), no redondeado a
-  gigabytes enteros: es lo mismo que reserva el orchestrator, y en un servidor pequeño
-  deja caber un entorno de desarrollo junto a una producción. Aplica a los contenedores
-  creados o reconstruidos desde esta versión.
+- **Odoo memory limit in exact megabytes** (core 1.30.0), not rounded to whole gigabytes: it
+  is the same as what the orchestrator reserves, and on a small server it leaves room for a
+  development environment next to a production one. It applies to containers created or
+  rebuilt from this version on.
 
 ### Fixed
-- **Un clon ya no copia los workers del entorno de origen** (core 1.30.0): usa los que
-  manda el orchestrator.
+- **A clone no longer copies the workers of the source environment** (core 1.30.0): it uses
+  the ones the orchestrator sends.
 
 ## [1.37.0] — 2026-09-11
 
 ### Removed
-- **La consola `odoo`** (core 1.29.0). El agente ya no abre shells dentro del contenedor
-  que sirve un entorno; toda consola corre en su contenedor operator.
+- **The `odoo` console** (core 1.29.0). The agent no longer opens shells inside the container
+  that serves an environment; every console runs in its operator container.
 
 ### Fixed
-- **opencode no arrancaba en la consola** (core 1.29.0): `/tmp` del operator se monta
-  ahora con `exec`, donde opencode desempaqueta y carga su biblioteca nativa.
+- **opencode did not start in the console** (core 1.29.0): the operator's `/tmp` is now
+  mounted with `exec`, where opencode unpacks and loads its native library.
 
 ## [1.36.0] — 2026-09-11
 
 ### Added
-- **Consolas operator: terminal, Claude Code y opencode** (core 1.28.0). El daemon pasa
-  al gestor de consolas el directorio de sus sockets y el descargador de imágenes
-  operator, que en segundo plano trae la imagen de cada versión de Odoo con entornos de
-  desarrollo en el servidor y la refresca cada seis horas.
+- **Operator consoles: terminal, Claude Code and opencode** (core 1.28.0). The daemon passes
+  the console manager the directory of its sockets and the operator image downloader, which
+  in the background fetches the image for each Odoo version with development environments
+  on the server and refreshes it every six hours.
 
-- **El heartbeat anuncia `operator/{versión}`** por cada imagen operator presente,
-  además de `console/1`: una consola en operator no se ofrece hasta que su imagen está.
+- **The heartbeat advertises `operator/{version}`** for each operator image present, in
+  addition to `console/1`: a console in operator is not offered until its image is there.
 
-- **Al arrancar limpia lo que dejó una ejecución anterior**: quita los operator y sus
-  redes que siguieran vivos y recupera y sanea sus copias de trabajo antes de atender
-  nada.
+- **At startup it cleans up what a previous run left behind**: it removes any operators and
+  their networks that are still alive and recovers and sanitizes their working copies before
+  handling anything.
 
 ## [1.35.0] — 2026-09-11
 
 ### Added
-- **El agente lleva consolas de terminal** (core 1.27.0). El daemon construye el gestor
-  de consolas en cuanto conecta a NATS, lo pasa al dispatcher para que `console.open` y
-  `console.close` lleguen a él, y cierra las sesiones vivas al apagarse, con motivo,
-  para que ninguna fila de auditoría del orchestrator se quede abierta.
+- **The agent provides terminal consoles** (core 1.27.0). The daemon builds the console
+  manager as soon as it connects to NATS, passes it to the dispatcher so that `console.open`
+  and `console.close` reach it, and closes live sessions on shutdown, with a reason, so that
+  no orchestrator audit row is left open.
 
-- **El heartbeat anuncia `console/1`**, pero solo si el JWT con el que conectó le
-  permite los sujetos de consola. Unas credenciales antiguas no los llevan, y la
-  conexión conserva el JWT con el que se autenticó hasta que reconecta: tras recibir
-  credenciales nuevas del orchestrator hace falta reiniciar el agente para que la
-  consola aparezca.
+- **The heartbeat advertises `console/1`**, but only if the JWT it connected with allows it
+  the console subjects. Old credentials do not carry them, and the connection keeps the JWT
+  it authenticated with until it reconnects: after receiving new credentials from the
+  orchestrator the agent must be restarted for the console to appear.
 
 ### Fixed
-- **Una consulta lenta dejaba al servidor sin responder a las demás** (core 1.27.0).
-  Cada consulta síncrona se atiende ahora en su propia tarea.
+- **A slow query left the server unable to answer the others** (core 1.27.0). Each
+  synchronous query is now handled in its own task.
 
 ## [1.34.3] — 2026-08-26
 
 ### Fixed
-- **Clonar un entorno seguía sin neutralizar sus módulos propios** (core 1.26.2). El
-  arreglo de 1.34.2 montaba el directorio de addons, pero en un clonado ese directorio
-  todavía no existe cuando se importan los datos: el repositorio se clona treinta pasos
-  después.
+- **Cloning an environment still did not neutralize its own modules** (core 1.26.2). The 1.34.2
+  fix mounted the addons directory, but in a clone that directory does not yet exist when the
+  data is imported: the repository is cloned thirty steps later.
 
-  Un clonado neutraliza ahora dos veces: al importar, que desactiva de inmediato los cron
-  y el correo de los módulos base, y otra vez tras clonar el repositorio, que es la que
-  aplica el `neutralize.sql` de cada módulo propio y de la OCA.
+  A clone now neutralizes twice: on import, which immediately disables the cron jobs and
+  email of the base modules, and again after cloning the repository, which applies the
+  `neutralize.sql` of each own module and each OCA module.
 
 ## [1.34.2] — 2026-08-26
 
 ### Fixed
-- **Neutralizar dejaba intactos todos los módulos que no son de Odoo** (core 1.26.1). Un
-  entorno clonado desde producción decía haberse neutralizado, y sus módulos propios y de
-  la OCA seguían con las credenciales, los cron y los servidores de correo de producción.
+- **Neutralizing left every non-Odoo module intact** (core 1.26.1). An environment cloned from
+  production claimed to be neutralized, and its own and OCA modules kept production's
+  credentials, cron jobs and mail servers.
 
-  El contenedor efímero que neutraliza montaba el `odoo.conf`, que nombra
-  `/mnt/extra-addons`, pero no montaba ese volumen. Odoo descarta con un aviso —no con un
-  error— cualquier ruta de `addons_path` que no exista en disco, así que neutralizaba solo
-  los módulos base sin fallar en ningún punto.
+  The ephemeral container that neutralizes mounted `odoo.conf`, which names
+  `/mnt/extra-addons`, but did not mount that volume. Odoo discards with a warning —not with
+  an error— any `addons_path` entry that does not exist on disk, so it neutralized only the
+  base modules without failing at any point.
 
-  Afecta a los dos caminos: el neutralize suelto y el del clonado. Los entornos clonados
-  antes de esta versión siguen sin neutralizar y hay que volver a neutralizarlos.
+  It affects both paths: the standalone neutralize and the clone's. Environments cloned
+  before this version are still not neutralized and must be neutralized again.
 
 ## [1.34.1] — 2026-08-26
 
 ### Changed
-- **Los backups nuevos se guardan bajo la organización a la que pertenece el servidor**
-  (core 1.26.0). Este lado manda el proyecto y el origen; la ruta la compone el
-  orchestrator, que es quien sabe de quién es este servidor. Lo ya subido no se mueve y
-  se sigue descargando igual.
+- **New backups are stored under the organization the server belongs to** (core 1.26.0). This
+  side sends the project and the origin; the path is composed by the orchestrator, which is
+  the one that knows whose this server is. What was already uploaded is not moved and is
+  still downloaded the same way.
 
-- El nombre del fichero pasa a ser `20260826T143000Z-scheduled-full.zip`: ordenable, y
-  con el origen a la vista sin tener que cruzarlo con la base.
+- The file name becomes `20260826T143000Z-scheduled-full.zip`: sortable, and with the origin
+  visible without having to cross-reference the database.
 
 ## [1.34.0] — 2026-08-26
 
 ### Changed
-- **Un entorno conserva un histórico, no un solo backup.** El planificador retiraba
-  todos los programados anteriores en cuanto había uno nuevo, así que quien descubría
-  el lunes que algo se rompió el viernes solo tenía el de anoche — con el problema ya
-  dentro.
+- **An environment keeps a history, not a single backup.** The scheduler removed all earlier
+  scheduled ones as soon as there was a new one, so someone who discovered on Monday that
+  something broke on Friday only had last night's — with the problem already inside.
 
-  Ahora se guardan 7 diarios, 4 semanales y 3 mensuales, más los 3 últimos pre-deploy y
-  los 5 últimos manuales (core 1.25.0). Se aplica después de cada backup programado, y
-  el orchestrator puede pedirla a demanda con `backup-storage --prune`.
+  Now 7 daily, 4 weekly and 3 monthly are kept, plus the last 3 pre-deploy and the last 5
+  manual ones (core 1.25.0). It is applied after each scheduled backup, and the orchestrator
+  can request it on demand with `backup-storage --prune`.
 
-  Un backup que un despliegue todavía necesita para revertir no se retira aunque le
-  toque por antigüedad: eso es lo que hace que una revisión reversible lo siga siendo.
+  A backup that a deployment still needs to roll back is not removed even if its age says
+  otherwise: that is what keeps a revision reversible.
 
 ## [1.33.1] — 2026-08-26
 
 ### Fixed
-- **Un servidor podía quedarse guardando los backups en su disco sin decir por qué.**
-  Si le faltaba el `orchestrator_url`, o no encontraba su identidad de NATS, no pedía
-  destinos y no registraba nada. Un backup que se queda en el servidor porque así lo
-  decide el plan y otro que se queda por un fallo de configuración se veían idénticos,
-  y la diferencia solo aparecía al intentar descargarlo. Ahora lo dice en el log, con
-  el motivo concreto (core 1.24.1).
+- **A server could end up keeping backups on its own disk without saying why.** If it was
+  missing `orchestrator_url`, or could not find its NATS identity, it did not ask for
+  destinations and logged nothing. A backup that stays on the server because the plan says
+  so and one that stays because of a configuration failure looked identical, and the
+  difference only showed up when trying to download it. It now says so in the log, with the
+  specific reason (core 1.24.1).
 
-- **`orchestrator_url` se lee de un solo sitio.** Va en el nivel raíz del `agent.toml`,
-  el mismo que se usa para enrolar y renovar credenciales. El SDK dejó de leerlo
-  también de la tabla `[sdk]`, donde TOML lo asignaba si la línea quedaba por debajo de
-  la cabecera de sección — y donde el agente lo sobrescribía después con el valor vacío
-  de la raíz (core 1.24.2).
+- **`orchestrator_url` is read from a single place.** It goes at the root level of
+  `agent.toml`, the same one used to enroll and renew credentials. The SDK stopped also
+  reading it from the `[sdk]` table, where TOML assigned it if the line fell below the
+  section header — and where the agent then overwrote it with the empty value from the
+  root (core 1.24.2).
 
 ### Upgrading
-Comprueba que la clave está **antes** de `[sdk]`. Este comando lo dice:
+Check that the key is **before** `[sdk]`. This command tells you:
 
-    awk '/^\[/{s=$0} /orchestrator_url/{print NR": "(s==""?"RAIZ (correcto)":"dentro de "s" (mover arriba)")}' /var/lib/dooservice/agent.toml
+    awk '/^\[/{s=$0} /orchestrator_url/{print NR": "(s==""?"ROOT (correct)":"inside "s" (move up)")}' /var/lib/dooservice/agent.toml
 
-Y para ver a dónde va un backup, o por qué no va a ninguna parte:
+And to see where a backup goes, or why it goes nowhere:
 
     sudo journalctl -u dooservice-agent --since "10 min ago" | grep -i backup
 
 ## [1.33.0] — 2026-08-26
 
 ### Changed
-- **Este servidor ya no guarda credenciales de almacenamiento.** `[sdk.s3]` desaparece
-  del `agent.toml` y el instalador deja de preguntar por S3. Era la última clave en
-  texto plano en una máquina que administra su cliente.
+- **This server no longer stores storage credentials.** `[sdk.s3]` disappears from
+  `agent.toml` and the installer stops asking about S3. It was the last plaintext key on a
+  machine that its customer administers.
 
-  Los backups siguen subiéndose desde aquí, porque es donde están los ficheros: lo que
-  cambia es que el agente pregunta al orchestrator dónde ponerlos y sube con las URLs
-  firmadas que recibe. Sin orchestrator al que preguntar, o con una organización cuyo
-  plan mantiene los backups en su servidor, el fichero se queda en este disco — que es
-  donde vivían todos antes de que hubiera otro sitio.
+  Backups are still uploaded from here, because that is where the files are: what changes is
+  that the agent asks the orchestrator where to put them and uploads with the signed URLs it
+  receives. With no orchestrator to ask, or with an organization whose plan keeps backups on
+  its server, the file stays on this disk — which is where they all lived before there was
+  anywhere else.
 
 ### Fixed
-- **Un backup automático que fallaba dejaba al entorno sin ninguno.** El planificador
-  borraba los backups programados anteriores *antes* de crear el nuevo, así que un
-  fallo se llevaba por delante la copia que quedaba, justo en el momento en que más
-  falta hacía. Ahora crea primero y retira después.
+- **An automatic backup that failed left the environment with none.** The scheduler deleted
+  the previous scheduled backups *before* creating the new one, so a failure took away the
+  copy that was left, exactly when it was needed most. It now creates first and removes
+  afterwards.
 
 ### Upgrading
-Borra `[sdk.s3]` del `agent.toml` — se ignora, pero es donde está la clave. Comprueba
-que ya no queda ninguna:
+Delete `[sdk.s3]` from `agent.toml` — it is ignored, but it is where the key is. Check that
+none remains:
 
     sudo grep -n "secret_key\|access_key" /var/lib/dooservice/agent.toml
 
@@ -2342,9 +1790,7 @@ domain already in its database.
   waits for the dashboard. A pool machine has no dashboard offering them, because it
   hosts several organizations and one of them changing these would change them for
   the rest.
-
-### Requires
-- core 1.16.0.
+- Requires core 1.16.0.
 
 ---
 
@@ -2394,9 +1840,7 @@ domain already in its database.
   On a shared pool machine the file remains the only place these are set. The
   dashboard does not offer them, because one tenant changing the proxy would be
   changing it for every other tenant on the same server.
-
-### Requires
-- core 1.15.0 and orchestrator 11.2.0.
+- Requires core 1.15.0 and orchestrator 11.2.0.
 
 ---
 
@@ -2445,15 +1889,12 @@ domain already in its database.
   This replaces the GitHub release as the download path. The repository is
   private, so a release asset needs a token an installer piped from curl cannot
   carry.
-
-### Requires
-- Repository variable `R2_BUCKET`, and secrets `CLOUDFLARE_API_TOKEN` (with
-  Workers R2 Storage: Edit) and `CLOUDFLARE_ACCOUNT_ID`.
+- Requires the repository variable `R2_BUCKET`, and the secrets `CLOUDFLARE_API_TOKEN`
+  (with Workers R2 Storage: Edit) and `CLOUDFLARE_ACCOUNT_ID`.
 
 ---
 
 ## [1.18.0] — 2026-08-12
-
 ### Changed
 - **The installer rewritten.** It claims the server first, so a spent or mistyped
   token costs seconds instead of a filled-in questionnaire, and everything after
@@ -2496,7 +1937,7 @@ domain already in its database.
 
 ## [1.16.0] — 2026-08-12
 
-### Removed — breaking
+### Removed
 - **`nats_user`, `nats_password` and `enrollment_token` are gone from the config.**
   The server accepts a credentials file or nothing, so the first two could not
   connect. The token buys one enrollment and is refused ever after: it is an
@@ -2647,11 +2088,10 @@ every boot. Moving it there left the old path behind; this removes it.
   `{data_dir}/enrollment.json` so a restart never replays a spent token. A failed or
   unreachable enrollment is logged and startup continues: an agent that exits instead
   would be a server nobody can reach to fix.
-
-### Compatibility
 - Nothing changes for agents this platform runs: leave `enrollment_token` empty and the
   agent behaves exactly as before.
 - Requires an orchestrator that serves `POST /api/v2/agents/enroll`.
+
 
 ---
 
@@ -2747,12 +2187,6 @@ every boot. Moving it there left the old path behind; this removes it.
 
 ### Fixed
 - `--help` and `--version` now show the correct version instead of `0.0.0`
-
----
-
-## [1.1.1] — 2026-05-22
-
-### Fixed
 - Capture container now creates correctly on `bootstrap start` / `bootstrap rebuild`
 - Updated `dooservice/core` dependency to `1.2.1`
 
