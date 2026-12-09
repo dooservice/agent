@@ -13,6 +13,9 @@ each language, is in [RELEASE_NOTES.md](RELEASE_NOTES.md).
 - The tunnel to a relay: no server ever opened one. The installer and the updater no longer
   install `wireguard-tools`, and the service no longer holds `CAP_NET_ADMIN`. Core 3.61.0.
 
+### Security
+- filelock 4.4.1, for its advisories.
+
 ## [1.149.0] — 2026-12-09
 
 ### Changed
