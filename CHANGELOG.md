@@ -7,6 +7,8 @@ each language, is in [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
 ## [Unreleased]
 
+## [1.147.0] — 2026-12-09
+
 ### Changed
 - A new server is installed to reach NATS encrypted, at `tls://nats.dooservice.sh:4443` through
   the proxy, instead of plain text on 4222. Servers already enrolled moved there when their

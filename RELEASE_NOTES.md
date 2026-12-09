@@ -7,6 +7,15 @@ Each release has one line per change and language (`- es: …`, `- en: …`, the
 `de`); a long line continues indented. A release is not signed without its notes, and a text
 corrected here reaches the panel at the next signing.
 
+## [1.147.0] — 2026-12-09
+
+- es: Los servidores nuevos se conectan a Dooservice siempre cifrados, como ya lo hacían los existentes.
+- en: New servers always connect to Dooservice encrypted, as existing ones already did.
+- pt: Os novos servidores se conectam ao Dooservice sempre criptografados, como os existentes já faziam.
+- fr: Les nouveaux serveurs se connectent toujours à Dooservice de façon chiffrée, comme le faisaient déjà les serveurs existants.
+- it: I nuovi server si collegano a Dooservice sempre cifrati, come già facevano quelli esistenti.
+- de: Neue Server verbinden sich immer verschlüsselt mit Dooservice, wie es die bestehenden bereits taten.
+
 ## [1.146.0] — 2026-12-02
 
 - es: Una base de datos nueva creada sin contraseña de administrador ya no queda con «admin»: recibe una contraseña aleatoria y entras con «Conectar».
