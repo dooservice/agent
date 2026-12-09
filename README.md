@@ -100,7 +100,7 @@ the region from the timezone, the name from the hostname — or already knows.
 
 Servers keep themselves up to date — the agent, gitd, the images and the shared
 containers — ring by ring, in their maintenance window. How, when, and what to do when it
-stops: [docs/actualizaciones.md](docs/actualizaciones.md). By hand, an agent from before
+stops: [docs/updates.md](docs/updates.md). By hand, an agent from before
 1.85.0 can still be updated with:
 
 ```bash
@@ -195,9 +195,9 @@ root on. It does not any more.
 
 Releasing, rings, the hourly rollout and its brake, urgent security updates, what each
 server does step by step, and where to look when something goes wrong:
-[docs/actualizaciones.md](docs/actualizaciones.md). The platform's Docker images — revisions,
+[docs/updates.md](docs/updates.md). The platform's Docker images — revisions,
 building, pinning, their life on a server and `dooservice-agent images`:
-[docs/imagenes.md](docs/imagenes.md).
+[docs/images.md](docs/images.md).
 
 ## Development
 
@@ -209,7 +209,8 @@ make agent-build  # the standalone binary, via PyInstaller
 ```
 
 Releases are cut with `make bump VERSION=x.y.z`, which requires a matching entry
-in [`CHANGELOG.md`](CHANGELOG.md). Pushing the tag builds the binary and
+in [`CHANGELOG.md`](CHANGELOG.md), the technical history, and in
+[`RELEASE_NOTES.md`](RELEASE_NOTES.md), what the panel tells people in each language. Pushing the tag builds the binary and
 publishes it, with the installer, to `get.dooservice.sh`.
 
 ## License
