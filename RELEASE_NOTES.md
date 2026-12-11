@@ -7,6 +7,15 @@ Each release has one line per change and language (`- es: …`, `- en: …`, the
 `de`); a long line continues indented. A release is not signed without its notes, and a text
 corrected here reaches the panel at the next signing.
 
+## [1.153.0] — 2026-12-11
+
+- es: Quedan fuera los últimos restos de funciones retiradas; nada cambia en cómo trabajas.
+- en: The last leftovers of retired features are gone; nothing changes in how you work.
+- pt: Saem os últimos restos de funções retiradas; nada muda na forma como você trabalha.
+- fr: Les derniers restes de fonctions retirées disparaissent ; rien ne change dans votre façon de travailler.
+- it: Spariscono gli ultimi resti di funzioni ritirate; nulla cambia nel tuo modo di lavorare.
+- de: Die letzten Reste entfernter Funktionen sind weg; an deiner Arbeitsweise ändert sich nichts.
+
 ## [1.152.0] — 2026-12-11
 
 - es: El agente es más ligero: ya no busca restos de funciones retiradas; nada cambia en cómo trabajas.

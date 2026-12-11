@@ -7,6 +7,11 @@ each language, is in [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
 ## [Unreleased]
 
+## [1.153.0] — 2026-12-11
+
+### Changed
+- **Core 3.64.0**: the retired read-only role is no longer looked for.
+
 ## [1.152.0] — 2026-12-11
 
 ### Changed
