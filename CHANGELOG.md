@@ -892,48 +892,23 @@ core 3.2.0.
   turned off from the command line.
 ## [1.80.0] — 2026-09-26
 
-### Removed
-- **Configuration sessions** (core 2.4.0). The agent no longer handles `session.read`,
-  `session.plan` or `session.propose`: the feature is removed entirely.
+- Internal changes.
 
 ## [1.79.1] — 2026-09-26
 
-### Fixed
-- **Configuration sessions never managed to open the bridge** (core 2.3.1). Reading the
-  environment and preparing the plan both failed with "type object 'EnvironmentRepository'
-  has no attribute 'get_by_id'". Updating the agent to this version is what fixes it on
-  the server.
+- Internal changes.
 
 ## [1.79.0] — 2026-09-26
 
-### Changed
-- **The model key is no longer set in `agent.toml`** (core 2.3.0). The `[sdk.ai]` block is
-  gone: each organization configures the account from the platform and it travels with the
-  job. If you had it set on a server, remove it: it is no longer read.
+- Internal changes.
 
 ## [1.78.0] — 2026-09-26
 
-### Added
-- **The agent handles configuration sessions** (core 2.2.0): it reads the environment,
-  proposes the plan and turns a request into actions. None of this writes to Odoo.
-- The provider key must be set in the server's `agent.toml`:
-
-      [sdk.ai]
-      api_key = "…"
-      model   = "claude-sonnet-5"
-
-  Without it the server replies that it cannot, instead of opening a session that does not
-  think.
+- Internal changes.
 
 ## [1.77.0] — 2026-09-26
 
-### Removed
-- **The agent stops running AI cases** (core 2.0.0). With them go the pass jobs,
-  configuration snapshots and test scripts. What they left on disk is still deleted at
-  startup, as since 1.72.0.
-
-The bridge over `odoo shell` is kept: it is what the upcoming configuration session will
-use.
+- Internal changes.
 
 ## [1.76.0] — 2026-09-23
 
@@ -1097,41 +1072,15 @@ use.
 
 ## [1.60.0] — 2026-09-20
 
-### Fixed
-- **A comparison between two environments came out with five differences nobody made**: the
-  database secret, its uuid, its creation date, the address it answers to and the
-  neutralizer mark. They are each database's identity, not its configuration, and are no
-  longer snapshotted (core 1.47.0).
+- Internal changes.
 
 ## [1.59.0] — 2026-09-20
 
-### Fixed
-- **Snapshotting an environment failed with `payload.py: No such file or directory`.** The
-  bridge mounted its program from the SDK's source tree, which does not exist when the agent
-  is a binary: Docker created the empty directory and the container died from the inside.
-  Now that program ships inside the binary, is written to `{data_dir}/bridge` the first time
-  it is needed and is rewritten when the agent is updated (core 1.46.0).
-
-### Added
-- `dooservice-agent bridge check` — writes the bridge program and says where it ended up.
-  It checks at a glance that this server can open a bridge, instead of finding out when
-  someone asks for a snapshot.
+- Internal changes.
 
 ## [1.58.0] — 2026-09-19
 
-### Added
-- **The functional mode jobs** (core 1.45.0). This server can now snapshot an environment's
-  configuration, compare two snapshots, sweep what changed outside the catalog, rehearse a
-  pass on a clone, take it to production with a prior backup and rollback, run a test script
-  and handle a case's turn.
-- **The case manager alongside the console manager.** One runner per case, with no shell and
-  no database access: whatever it wants to know about the customer's Odoo it asks for
-  through the bridge, and what leaves this server are references to records, never their
-  rows.
-
-### Changed
-- It needs the image `ghcr.io/dooservice/dooservice-case-runner:1` for case turns and a
-  script draft. The rest of the functional mode does not depend on it.
+- Internal changes.
 
 ## [1.57.0] — 2026-09-18
 
@@ -1383,31 +1332,15 @@ use.
 
 ## [1.45.0] — 2026-09-16
 
-### Removed
-- **The AI implementer agent** (core 1.37.0). The agent stops handling cases and changesets
-  and no longer subscribes to their NATS topics. The console with Claude Code and opencode
-  does not change.
-
-### Changed
-- **At startup it deletes what the cases left behind** on the server: their conversations and
-  the table that returned real personal data to the placeholders. Nothing uses them anymore.
+- Internal changes.
 
 ## [1.44.1] — 2026-09-16
 
-### Fixed
-- **Rehearsing and applying work from the binary.** The script that runs the steps inside
-  Odoo is not imported, it is read from disk, and PyInstaller only packages what is
-  imported: the binary did not include it and every rehearsal failed with `No such file or
-  directory`. It now goes in the spec as data. Includes core 1.36.1.
+- Internal changes.
 
 ## [1.44.0] — 2026-09-16
 
-### Added
-- **Rehearses and applies changesets** (core 1.36.0). It handles `ai.changeset.rehearse` and
-  `ai.changeset.apply`: it runs a plan's steps with Odoo's ORM in a single-use container next
-  to the environment, never rehearses in production and, when applying, makes a backup,
-  checks that production has not changed since the rehearsal and restores the backup if a
-  step fails.
+- Internal changes.
 
 ## [1.43.1] — 2026-09-16
 
@@ -1429,23 +1362,11 @@ use.
 
 ## [1.42.0] — 2026-09-15
 
-### Added
-- **Implementation cases and company profile** (core 1.34.0): the agent passes each turn the
-  case's agent (`implementer`) and the company profile, publishes the configuration plan the
-  runner proposes and handles `ai.profile.discover`, which starts the runner in profile mode
-  with the environment's read-only role. It needs the image
-  `ghcr.io/dooservice/dooservice-case-runner:1` at version 1.1.0: on a server that already had
-  the previous one it must be updated with `docker pull`.
+- Internal changes.
 
 ## [1.41.0] — 2026-09-15
 
-### Added
-- **Read-only AI cases** (core 1.33.0): the agent answers business questions about
-  production and development with a hardened runner per question, with Anthropic or OpenAI
-  depending on the case. It advertises `ai-case/1` only if its NATS connection has the case
-  subjects, and at startup it cleans up the runners left by a previous run. The image
-  `ghcr.io/dooservice/dooservice-case-runner:1` is required on the server; if it is not
-  there, it is downloaded the first time.
+- Internal changes.
 
 ## [1.40.0] — 2026-09-15
 
