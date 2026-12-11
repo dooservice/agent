@@ -578,10 +578,7 @@ each language, is in [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
 Requires core 3.9.0.
 
-### Added
-- **The console opens the AI in code or functional mode**, according to what was chosen in
-  the panel. In functional mode the repository is mounted read-only and the AI only
-  configures.
+- Internal changes.
 
 ## [1.94.1] — 2026-10-10
 
