@@ -266,29 +266,23 @@ each language, is in [RELEASE_NOTES.md](RELEASE_NOTES.md).
 ## [1.122.0] — 2026-10-17
 
 ### Removed
-- **Core 3.35.0.** The agent stops handling `business.*` jobs, announcing `business/1` and
-  running the layer's nightly round. The `bridge` command is removed, along with what the
-  binary packaged for the bridge and a hidden import of a module that no longer existed
-  (`dooservice_sdk.proxy.traefik`).
+- **Core 3.35.0.** A hidden import of a module that no longer existed
+  (`dooservice_sdk.proxy.traefik`) is removed.
 
 ## [1.121.2] — 2026-10-16
 
 ### Changed
-- **Core 3.34.2.** The model's replies are fitted to the requested shape before being read.
+- **Core 3.34.2.**
 
 ## [1.121.1] — 2026-10-16
 
 ### Changed
-- **Core 3.34.1.** What the platform decides in a record is discarded from the model's reply
-  before it is read.
+- **Core 3.34.1.**
 
 ## [1.121.0] — 2026-10-16
 
 ### Changed
-- **Core 3.34.0.** The agent handles `business.*` jobs and announces `business/1`; the
-  nightly round is run by `BusinessNightly` and restarts the environments with a
-  configuration written for the window. `brain/ask`, `assistant/config`, `brain/build` and
-  `brain/automate` are no longer announced.
+- **Core 3.34.0.**
 
 ## [1.120.1] — 2026-10-16
 
@@ -308,8 +302,7 @@ each language, is in [RELEASE_NOTES.md](RELEASE_NOTES.md).
 ## [1.119.0] — 2026-10-15
 
 ### Added
-- **Core 3.32.0.** The assistant's replies carry their pieces (`cards`) and ratings are
-  stored as `feedback` memory.
+- **Core 3.32.0.**
 
 ## [1.118.1] — 2026-10-15
 
@@ -344,15 +337,12 @@ each language, is in [RELEASE_NOTES.md](RELEASE_NOTES.md).
 ## [1.115.0] — 2026-10-15
 
 ### Changed
-- **Core 3.28.0.** Usage reading by grouped counts and evidence-based writing.
+- **Core 3.28.0.**
 
 ## [1.114.0] — 2026-10-15
 
 ### Added
-- **Core 3.27.0**: `assistant.configure` and `brain.build` jobs.
-- Always announces `brain/ask` and `assistant/config`, and `brain/build` and `brain/automate`
-  with the consoles, which is where the operator's images are. Core 3.27.0 also brings
-  `brain.propose` and `brain.proposal`.
+- **Core 3.27.0.**
 
 ## [1.113.1] — 2026-10-15
 
@@ -365,8 +355,7 @@ each language, is in [RELEASE_NOTES.md](RELEASE_NOTES.md).
 ## [1.113.0] — 2026-10-15
 
 ### Added
-- **Core 3.25.0.** Nightly reading of the brains in the maintenance window
-  (`BrainNightly`), and the `brain.*` jobs. The binary includes `dooservice_sdk.brain`.
+- **Core 3.25.0.**
 
 ### Changed
 - One `constants.py` per package; the capabilities it announces are `AgentCapability`. The
