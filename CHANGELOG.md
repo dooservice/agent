@@ -7,6 +7,11 @@ each language, is in [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
 ## [Unreleased]
 
+## [1.152.0] — 2026-12-11
+
+### Changed
+- **Core 3.63.0**: the cleanup of retired features goes.
+
 ## [1.151.0] — 2026-12-09
 
 ### Fixed

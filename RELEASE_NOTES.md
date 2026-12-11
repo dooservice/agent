@@ -7,6 +7,15 @@ Each release has one line per change and language (`- es: …`, `- en: …`, the
 `de`); a long line continues indented. A release is not signed without its notes, and a text
 corrected here reaches the panel at the next signing.
 
+## [1.152.0] — 2026-12-11
+
+- es: El agente es más ligero: ya no busca restos de funciones retiradas; nada cambia en cómo trabajas.
+- en: The agent is lighter: it no longer looks for leftovers of retired features; nothing changes in how you work.
+- pt: O agente é mais leve: já não procura restos de funções retiradas; nada muda na forma como você trabalha.
+- fr: L'agent est plus léger : il ne cherche plus les restes de fonctions retirées ; rien ne change dans votre façon de travailler.
+- it: L'agente è più leggero: non cerca più i resti di funzioni ritirate; nulla cambia nel tuo modo di lavorare.
+- de: Der Agent ist schlanker: Er sucht nicht mehr nach Resten entfernter Funktionen; an deiner Arbeitsweise ändert sich nichts.
+
 ## [1.151.0] — 2026-12-09
 
 - es: Si una actualización empieza mientras otra está en curso, ahora espera a que termine en lugar de fallar.
