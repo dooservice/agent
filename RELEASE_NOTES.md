@@ -368,37 +368,23 @@ corrected here reaches the panel at the next signing.
 
 ## [1.122.0] — 2026-10-17
 
-- es: La Capa de negocio se retira. Cuando cada entorno toma su próxima imagen de Odoo, se
-  desinstala el módulo «Dooservice» de su base y se borra lo que la capa había dejado en el
-  servidor.
-- en: The Business layer is retired. As each environment takes its next Odoo image, the
-  "Dooservice" module is uninstalled from its database and whatever the layer left on the
-  server is removed.
+- es: Cambios internos.
+- en: Internal changes.
 
 ## [1.121.2] — 2026-10-16
 
-- es: «Proponer procesos» y las demás tareas con IA aceptan pequeñas variaciones de formato en
-  la respuesta del modelo, como un dato suelto donde se esperaba una lista.
-- en: "Propose processes" and the other AI tasks accept small format variations in the model's
-  answer, such as a single value where a list was expected.
+- es: Cambios internos.
+- en: Internal changes.
 
 ## [1.121.1] — 2026-10-16
 
-- es: «Proponer procesos» ya no falla cuando la IA rellena por su cuenta datos que pone la
-  plataforma, como la versión de la ficha.
-- en: "Propose processes" no longer fails when the AI fills in on its own what the platform
-  sets, such as the form's version.
+- es: Cambios internos.
+- en: Internal changes.
 
 ## [1.121.0] — 2026-10-16
 
-- es: Llega la Capa de negocio: tus consultas, incidencias y cambios se abren como tickets
-  desde el propio Odoo, cada proceso de tu empresa tiene su ficha con sus casos de prueba, y
-  todo cambio de configuración se ensaya primero en una copia y se aplica a producción solo
-  cuando lo apruebas.
-- en: The Business layer arrives: your questions, incidents and changes open as tickets from
-  Odoo itself, each process of your company has its form with its test cases, and every
-  configuration change is rehearsed on a copy first and applied to production only once you
-  approve it.
+- es: Cambios internos.
+- en: Internal changes.
 
 ## [1.120.1] — 2026-10-16
 
@@ -411,12 +397,10 @@ corrected here reaches the panel at the next signing.
 
 - es: Limpieza automática: cada servidor quita solo lo que dejaron los entornos y proyectos
   borrados (contenedores, bases, carpetas, imágenes y certificados). En el panel, en
-  Almacenamiento, verás el historial y podrás limpiar al momento. Además, el módulo del
-  asistente de Odoo se actualiza solo cuando un entorno recibe una imagen nueva.
+  Almacenamiento, verás el historial y podrás limpiar al momento.
 - en: Automatic cleaning: each server removes only what deleted environments and projects
   left behind (containers, databases, folders, images and certificates). In the panel,
-  under Storage, you see the history and can clean right away. The Odoo assistant's module
-  also updates itself when an environment takes a new image.
+  under Storage, you see the history and can clean right away.
 
 ## [1.119.1] — 2026-10-16
 
@@ -428,19 +412,13 @@ corrected here reaches the panel at the next signing.
 
 ## [1.119.0] — 2026-10-15
 
-- es: El asistente de Odoo responde con botones: elige una opción, envía o corrige una
-  solicitud, mira un gráfico contado con tus permisos o el diagrama del proceso, y valora
-  la respuesta. Nada se crea ni se envía sin pulsar un botón que lo diga.
-- en: The Odoo assistant answers with buttons: pick an option, send or correct a request,
-  see a chart counted with your own access or the process diagram, and rate the answer.
-  Nothing is created or sent without pressing a button that says so.
+- es: Cambios internos.
+- en: Internal changes.
 
 ## [1.118.1] — 2026-10-15
 
-- es: «Hecho a mano en Odoo» muestra solo lo creado desde las pantallas de Odoo; ya no
-  aparecen las tareas programadas de Odoo ni las del asistente.
-- en: “Made by hand in Odoo” shows only what was made from Odoo's screens; Odoo's own
-  scheduled actions and the assistant's no longer show there.
+- es: Cambios internos.
+- en: Internal changes.
 
 ## [1.118.0] — 2026-10-15
 
@@ -477,43 +455,13 @@ corrected here reaches the panel at the next signing.
 
 ## [1.115.0] — 2026-10-15
 
-- es: Cerebro del proyecto: los procesos describen cómo trabaja tu empresa en Odoo, con sus
-  cifras y su configuración (diarios, planes, niveles de seguimiento), y ya no incluyen
-  aplicaciones instaladas que no se usan. Pulsa «Redactar de nuevo» para rehacerlos.
-- en: Project brain: processes describe how your company works in Odoo, with its own
-  figures and setup (journals, plans, follow-up levels), and no longer include installed
-  apps nobody uses. Press “Draft again” to rewrite them.
+- es: Cambios internos.
+- en: Internal changes.
 
 ## [1.114.0] — 2026-10-15
 
-- es: Asistente Dooservice en Odoo: tus usuarios preguntan a Dooservice desde Conversaciones
-  cómo funciona la empresa, con respuestas basadas en los procesos que revisó tu consultora.
-  Se activa desde el panel, que deja la clave en el servidor sin pasar por la base de datos.
-- es: Solicitudes desde Odoo: una vista, un tablero o un informe que pide un usuario se
-  construye solo en el entorno de desarrollo, sobre una base sin datos reales, y queda
-  listo para que tu consultora lo revise.
-- en: Dooservice Assistant in Odoo: your users ask Dooservice in Discuss how the company
-  works, with answers based on the processes your consultant reviewed. It is turned on from
-  the panel, which leaves the key on the server without going through the database.
-- en: Requests from Odoo: a view, board or report a user asks for is built on its own in the
-  development environment, on a database without real data, and is ready for your
-  consultant to review.
-- es: Tu consultora puede activar también solicitudes de avisos, tareas programadas y campos
-  nuevos, y pasar a un módulo lo que se creó a mano en Odoo sin tocar tus datos. Siempre
-  revisa el código antes de aprobarlas.
-- es: El cerebro del proyecto propone mejoras a partir de lo que se preguntó, se pidió y se
-  cambió a mano.
-- en: Your consultant can also turn on requests for notices, scheduled tasks and new fields,
-  and take what was made by hand in Odoo into a module without touching your data. They
-  always review the code before approving them.
-- es: Al pasar a un módulo lo hecho a mano, el código y las condiciones que escribió alguien en
-  Odoo no se envían a la IA: se copian tal cual, y se marcan las líneas que podrían tener una
-  contraseña o una clave para que tu consultora las revise.
-- en: When what was made by hand goes into a module, the code and conditions somebody wrote
-  in Odoo are not sent to the AI: they are copied as they are, and lines that might hold a
-  password or a key are flagged for your consultant to review.
-- en: The project's brain proposes improvements from what was asked, requested and changed
-  by hand.
+- es: Cambios internos.
+- en: Internal changes.
 
 ## [1.113.1] — 2026-10-15
 
@@ -525,12 +473,8 @@ corrected here reaches the panel at the next signing.
 
 ## [1.113.0] — 2026-10-15
 
-- es: Cerebro del proyecto: el servidor lee cada noche y después de cada despliegue cómo
-  está configurada la producción de cada proyecto, sin leer ningún registro, y lo guarda
-  en el propio servidor. Se ve en la pestaña Cerebro del proyecto.
-- en: Project brain: every night and after each deploy the server reads how each
-  project's production is set up, without reading any record, and keeps it on the server
-  itself. It shows in the project's Brain tab.
+- es: Cambios internos.
+- en: Internal changes.
 
 ## [1.112.0] — 2026-10-14
 
