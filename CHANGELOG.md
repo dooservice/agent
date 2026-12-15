@@ -5,6 +5,14 @@ All notable changes to `dooservice-agent` are documented here. The format follow
 [Semantic Versioning](https://semver.org/). What the panel tells people about each release, in
 each language, is in [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
+## [1.156.0] — 2026-12-15
+
+### Added
+- Announces `backup/vault-files`: with a vault that keeps files, the weekly off-site copy sends the nightly backup plus only the files the vault's current generation lacks.
+
+### Changed
+- Core 3.67.0.
+
 ## [1.155.0] — 2026-12-15
 
 ### Added

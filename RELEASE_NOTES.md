@@ -7,6 +7,15 @@ Each release has one line per change and language (`- es: …`, `- en: …`, the
 `de`); a long line continues indented. A release is not signed without its notes, and a text
 corrected here reaches the panel at the next signing.
 
+## [1.156.0] — 2026-12-15
+
+- es: La copia semanal fuera del servidor ahora sube solo los archivos nuevos en lugar de todo el almacén de archivos cada semana.
+- en: The weekly off-site copy now uploads only new files instead of the whole file store every week.
+- pt: A cópia semanal fora do servidor agora envia só os arquivos novos, em vez de todo o armazenamento de arquivos a cada semana.
+- fr: La copie hebdomadaire hors du serveur n'envoie plus que les nouveaux fichiers au lieu de tout le stockage de fichiers chaque semaine.
+- it: La copia settimanale fuori dal server ora carica solo i file nuovi invece di tutto l'archivio dei file ogni settimana.
+- de: Die wöchentliche Kopie außerhalb des Servers lädt jetzt nur neue Dateien hoch statt jede Woche den ganzen Dateispeicher.
+
 ## [1.155.0] — 2026-12-15
 
 - es: Ya puedes reiniciar un entorno desde el panel sin reconstruirlo.
