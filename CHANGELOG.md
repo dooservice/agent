@@ -7,6 +7,14 @@ each language, is in [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
 ## [Unreleased]
 
+### Changed
+- The heartbeat reads its metrics, gitd, usage and shared containers side by side, and the CPU
+  reading no longer holds the event loop.
+
+### Removed
+- The heartbeat no longer announces `results/agent` and `nats/tls`: nothing reads them.
+- The one-time cleanup of the retired AI cases, which every server has run.
+
 ## [1.153.0] — 2026-12-11
 
 ### Changed
