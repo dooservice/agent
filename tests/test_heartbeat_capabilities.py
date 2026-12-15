@@ -29,6 +29,7 @@ ALWAYS = {
     AgentCapability.ODOO_QUERY,
     AgentCapability.WORKSPACES,
     AgentCapability.ENV_RESTART,
+    AgentCapability.VAULT_FILES,
 }
 
 

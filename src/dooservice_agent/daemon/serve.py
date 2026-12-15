@@ -132,7 +132,8 @@ class HeartbeatSender:
         restoring from a place somebody picks and cloning from a backup are announced
         always: they need nothing the connection may lack, only an agent recent enough to
         know what they mean, and so are reaching an environment's Odoo through the ORM and AI
-        agents' workspaces of a project's code, and restarting an environment's container.
+        agents' workspaces of a project's code, restarting an environment's container and
+        sending the vault a backup's filestore files.
         """
         consoles = self.consoles.capabilities() if self.transport.can_serve_consoles() else []
         if consoles:
@@ -154,6 +155,7 @@ class HeartbeatSender:
             AgentCapability.ODOO_QUERY,
             AgentCapability.WORKSPACES,
             AgentCapability.ENV_RESTART,
+            AgentCapability.VAULT_FILES,
         ]
 
     async def infrastructure(self) -> dict[str, str] | None:
