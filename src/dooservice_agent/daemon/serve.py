@@ -68,8 +68,9 @@ class HeartbeatSender:
     async def run(self) -> None:
         while True:
             try:
-                metrics = await ServerMetrics.read(self.start_time, await self.data_root())
-                gitd = await self.gitd_state()
+                metrics, gitd, usage, infrastructure = await asyncio.gather(
+                    self.metrics(), self.gitd_state(), self.collect_usage(), self.infrastructure()
+                )
                 await self.transport.send_heartbeat(
                     uptime_seconds=metrics.uptime_seconds,
                     last_backup_at=metrics.last_backup_at,
@@ -80,7 +81,7 @@ class HeartbeatSender:
                     mem_total_gb=metrics.mem_total_gb,
                     disk_used_gb=metrics.disk_used_gb,
                     disk_total_gb=metrics.disk_total_gb,
-                    usage=await self.collect_usage(),
+                    usage=usage,
                     capabilities=self.capabilities(),
                     sealing_key=Sealing(self.sdk.config.data_dir).public(),
                     agent_version=AGENT_VERSION,
@@ -88,7 +89,7 @@ class HeartbeatSender:
                     gitd=gitd,
                     platform=await self.platform.live_state(gitd),
                     running_jobs=self.work.jobs(),
-                    infrastructure=await self.infrastructure(),
+                    infrastructure=infrastructure,
                 )
                 self.report_healthy()
                 self.work.report()
@@ -161,6 +162,9 @@ class HeartbeatSender:
         except Exception:
             log.exception("Failed to read the shared containers for heartbeat")
             return None
+
+    async def metrics(self) -> ServerMetrics:
+        return await ServerMetrics.read(self.start_time, await self.data_root())
 
     async def data_root(self) -> str:
         """Asked once: where Docker keeps its data does not change while the agent runs."""

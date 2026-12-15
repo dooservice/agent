@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from dataclasses import dataclass
 import logging
 import time
@@ -34,7 +35,7 @@ class ServerMetrics:
     async def read(cls, started_at: float, data_root: str = "") -> ServerMetrics:
         metrics = cls(uptime_seconds=int(time.monotonic() - started_at))
         await metrics.read_backup()
-        metrics.read_load(data_root)
+        await asyncio.to_thread(metrics.read_load, data_root)
         return metrics
 
     async def read_backup(self) -> None:
