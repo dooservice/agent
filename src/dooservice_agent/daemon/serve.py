@@ -6,7 +6,6 @@ import asyncio
 import contextlib
 import logging
 from pathlib import Path
-import shutil
 import sys
 import time
 
@@ -46,22 +45,6 @@ from .scheduler import BackupScheduler
 from .work import WorkInProgress
 
 log = logging.getLogger(__name__)
-
-
-class RetiredCases:
-    """What the AI cases left on this server, removed the first time it starts without them.
-
-    Each case kept its conversation and the table that turns placeholders back into
-    real names, emails and tax ids. Nothing reads them any more, and personal data that
-    serves no purpose is not something to leave lying on a customer's disk.
-    """
-
-    @staticmethod
-    def remove(data_dir: Path) -> None:
-        cases = data_dir / "cases"
-        if cases.exists():
-            shutil.rmtree(cases, ignore_errors=True)
-            log.info("Removed what the retired AI cases left in %s", cases)
 
 
 class HeartbeatSender:
@@ -339,7 +322,6 @@ class AgentDaemon:
             images = OperatorImages(sdk.docker, AgentDaemon.development_versions, sdk.pins)
             consoles = ConsoleManager(agent_id, transport.nc, sdk.docker, config.sdk.consoles_dir, images)
             await consoles.recover()
-            RetiredCases.remove(config.sdk.data_dir)
             dispatcher = WorkflowDispatcher(sdk, scheduler, consoles)
             platform = PlatformWatcher(config, agent_id, sdk, consoles)
             work = WorkInProgress(dispatcher, scheduler, platform)
