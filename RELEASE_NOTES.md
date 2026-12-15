@@ -7,6 +7,15 @@ Each release has one line per change and language (`- es: …`, `- en: …`, the
 `de`); a long line continues indented. A release is not signed without its notes, and a text
 corrected here reaches the panel at the next signing.
 
+## [1.155.0] — 2026-12-15
+
+- es: Ya puedes reiniciar un entorno desde el panel sin reconstruirlo.
+- en: You can now restart an environment from the panel without rebuilding it.
+- pt: Agora você pode reiniciar um ambiente pelo painel sem reconstruí-lo.
+- fr: Vous pouvez désormais redémarrer un environnement depuis le panneau sans le reconstruire.
+- it: Ora puoi riavviare un ambiente dal pannello senza ricostruirlo.
+- de: Du kannst eine Umgebung jetzt im Panel neu starten, ohne sie neu aufzubauen.
+
 ## [1.154.0] — 2026-12-15
 
 - es: Los despliegues ya no fallan si abriste el repositorio con VS Code. Restaurar deja Odoo en línea hasta el último momento, y clonar y crear entornos es más rápido.

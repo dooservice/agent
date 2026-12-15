@@ -5,6 +5,11 @@ All notable changes to `dooservice-agent` are documented here. The format follow
 [Semantic Versioning](https://semver.org/). What the panel tells people about each release, in
 each language, is in [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
+## [1.155.0] — 2026-12-15
+
+### Added
+- **Core 3.66.0**: environments can be restarted without a rebuild; the heartbeat announces `env/restart`.
+
 ## [1.154.0] — 2026-12-15
 
 ### Changed
