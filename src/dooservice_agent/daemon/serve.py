@@ -13,7 +13,6 @@ from dooservice_git.gitd import GitdClient
 from dooservice_transport.agent import AgentTransport
 from dooservice_transport.protocol.messages import EnvironmentUsage, GitdState, JobSubmit
 from dooservice_transport.subjects import Subjects
-from dooservice_transport.tls import NatsTls
 
 from dooservice_db_agent.repositories import EnvironmentRepository
 from dooservice_models import EnvironmentMode, LifecycleState
@@ -132,16 +131,11 @@ class HeartbeatSender:
         restoring from a place somebody picks and cloning from a backup are announced
         always: they need nothing the connection may lack, only an agent recent enough to
         know what they mean, and so are reaching an environment's Odoo through the ORM and AI
-        agents' workspaces of a project's code. So are results that carry this agent's id,
-        which the orchestrator answers by narrowing what this agent may publish to its own
-        results. `nats/tls` says the connection to NATS is
-        encrypted, which the platform counts before it closes its plain-text port.
+        agents' workspaces of a project's code.
         """
         consoles = self.consoles.capabilities() if self.transport.can_serve_consoles() else []
         if consoles:
             consoles = [*consoles, AgentCapability.PRODUCTION_CONSOLE]
-        if NatsTls.encrypted(self.transport.nats_url):
-            consoles = [*consoles, AgentCapability.NATS_TLS]
         return [
             *consoles,
             AgentCapability.BACKUP_HISTORY,
@@ -149,7 +143,6 @@ class HeartbeatSender:
             AgentCapability.BACKUP_ORIGIN,
             AgentCapability.BACKUP_EXPORT,
             AgentCapability.CLONE_FROM_BACKUP,
-            AgentCapability.RESULTS,
             AgentCapability.PLATFORM,
             AgentCapability.SCHEDULE,
             AgentCapability.TAKE_NOW,
