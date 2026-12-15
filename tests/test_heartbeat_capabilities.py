@@ -28,6 +28,7 @@ ALWAYS = {
     AgentCapability.COLLECTOR,
     AgentCapability.ODOO_QUERY,
     AgentCapability.WORKSPACES,
+    AgentCapability.ENV_RESTART,
 }
 
 
