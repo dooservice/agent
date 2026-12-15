@@ -5,9 +5,13 @@ All notable changes to `dooservice-agent` are documented here. The format follow
 [Semantic Versioning](https://semver.org/). What the panel tells people about each release, in
 each language, is in [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
-## [Unreleased]
+## [1.154.0] — 2026-12-15
 
 ### Changed
+- **Core 3.65.0**: restoring keeps Odoo running until the swap; cloning and creating an
+  environment run their steps side by side; a refused Git setting is named; backups taken in
+  the same second get their own names; checking a large backup no longer stalls the agent.
+- **gitd 1.1.0**: a workspace where VS Code recorded its merge base is no longer refused.
 - The heartbeat reads its metrics, gitd, usage and shared containers side by side, and the CPU
   reading no longer holds the event loop.
 

@@ -7,6 +7,15 @@ Each release has one line per change and language (`- es: …`, `- en: …`, the
 `de`); a long line continues indented. A release is not signed without its notes, and a text
 corrected here reaches the panel at the next signing.
 
+## [1.154.0] — 2026-12-15
+
+- es: Los despliegues ya no fallan si abriste el repositorio con VS Code. Restaurar deja Odoo en línea hasta el último momento, y clonar y crear entornos es más rápido.
+- en: Deployments no longer fail if you opened the repository with VS Code. Restoring keeps Odoo online until the last moment, and cloning and creating environments is faster.
+- pt: As implantações já não falham se você abriu o repositório com o VS Code. Restaurar mantém o Odoo online até o último momento, e clonar e criar ambientes é mais rápido.
+- fr: Les déploiements n'échouent plus si vous avez ouvert le dépôt avec VS Code. La restauration garde Odoo en ligne jusqu'au dernier moment, et cloner ou créer un environnement est plus rapide.
+- it: I deploy non falliscono più se hai aperto il repository con VS Code. Il ripristino lascia Odoo online fino all'ultimo momento, e clonare e creare ambienti è più veloce.
+- de: Deployments schlagen nicht mehr fehl, wenn du das Repository mit VS Code geöffnet hast. Beim Wiederherstellen bleibt Odoo bis zum letzten Moment online, und Klonen und Anlegen von Umgebungen geht schneller.
+
 ## [1.153.0] — 2026-12-11
 
 - es: Quedan fuera los últimos restos de funciones retiradas; nada cambia en cómo trabajas.
