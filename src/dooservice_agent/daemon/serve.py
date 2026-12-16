@@ -152,7 +152,7 @@ class HeartbeatSender:
             AgentCapability.STATUS_PAGES,
             AgentCapability.APPLY_SHARED,
             AgentCapability.COLLECTOR,
-            AgentCapability.ODOO_QUERY,
+            AgentCapability.ODOO_AS_USER,
             AgentCapability.WORKSPACES,
             AgentCapability.ENV_RESTART,
             AgentCapability.VAULT_FILES,
