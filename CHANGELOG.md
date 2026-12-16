@@ -5,6 +5,11 @@ All notable changes to `dooservice-agent` are documented here. The format follow
 [Semantic Versioning](https://semver.org/). What the panel tells people about each release, in
 each language, is in [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
+## [1.157.0] — 2026-12-16
+
+### Changed
+- Core 3.68.0: AI reads of an environment's Odoo go to the `dooservice_connect` module as the Odoo user the person authorized, instead of through `odoo shell`. Announces `odoo/as-user` instead of `odoo/query`.
+
 ## [1.156.0] — 2026-12-15
 
 ### Added

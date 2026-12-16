@@ -7,6 +7,15 @@ Each release has one line per change and language (`- es: …`, `- en: …`, the
 `de`); a long line continues indented. A release is not signed without its notes, and a text
 corrected here reaches the panel at the next signing.
 
+## [1.157.0] — 2026-12-16
+
+- es: Tu IA lee Odoo con tu propio usuario y tus permisos, después de que lo autorices dentro de Odoo.
+- en: Your AI reads Odoo as your own user, with your permissions, once you authorize it inside Odoo.
+- pt: Sua IA lê o Odoo com o seu próprio usuário e as suas permissões, depois que você autorizar dentro do Odoo.
+- fr: Votre IA lit Odoo avec votre propre utilisateur et vos droits, une fois que vous l'avez autorisée dans Odoo.
+- it: La tua IA legge Odoo con il tuo utente e i tuoi permessi, dopo che l'hai autorizzata dentro Odoo.
+- de: Deine KI liest Odoo mit deinem eigenen Benutzer und deinen Rechten, sobald du es in Odoo erlaubst.
+
 ## [1.156.0] — 2026-12-15
 
 - es: La copia semanal fuera del servidor ahora sube solo los archivos nuevos en lugar de todo el almacén de archivos cada semana.
